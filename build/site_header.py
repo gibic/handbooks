@@ -45,6 +45,10 @@ def header_html(prefix, current):
         f'<span class="sh-brand-text">Handbooks</span></a>\n'
         f'  <nav aria-label="Handbooks"><ul class="sh-links">\n{links}\n  </ul></nav>\n'
         f"</div>\n"
+        f"<script>(function(){{var l=document.querySelector('.sh-links'),"
+        f"a=l&&l.querySelector('[aria-current]');"
+        f"if(!a)return;var x=a.getBoundingClientRect().left-l.getBoundingClientRect().left;"
+        f"if(x+a.offsetWidth>l.clientWidth-24)l.scrollLeft=x-(l.clientWidth-a.offsetWidth)/2;}})();</script>\n"
         f"{END}"
     )
 

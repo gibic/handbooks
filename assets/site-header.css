@@ -24,7 +24,7 @@
 .sh-links {
   flex: 1 1 auto; min-width: 0;
   display: flex; gap: 2px; margin: 0; padding: 0; list-style: none;
-  overflow-x: auto; scrollbar-width: none;
+  overflow-x: auto; scrollbar-width: none; padding-right: 24px;
   -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
           mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
 }
