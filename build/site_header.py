@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Put the shared sticky header at the top of every page of the site.
+
+Edit HANDBOOKS below to add, rename or remove a handbook, then run:
+
+    python3 build/site_header.py
+
+It replaces whatever sits between the site-header markers in each page, so it
+is safe to run again. build/build.py runs it too.
+"""
+import html
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# (folder, short label shown in the header, full title)
+HANDBOOKS = [
+    ("react-typescript", "React + TypeScript", "React and TypeScript for beginners"),
+    ("node-hono", "Node.js + Hono", "Node.js and Hono for beginners"),
+    ("go", "Go", "Go for beginners"),
+    ("laci-api", "Laci API", "Laci API handbook: learn Bun, Hono and SQLite"),
+    ("payload-beginners", "Payload CMS", "Payload CMS for beginners"),
+]
+
+START = "<!-- site-header:start -->"
+END = "<!-- site-header:end -->"
+BLOCK = re.compile(re.escape(START) + r".*?" + re.escape(END), re.S)
+CURRENT = ' aria-current="page"'
+CSS_LINK = re.compile(r'\s*<link rel="stylesheet" href="[^"]*assets/site-header\.css">')
+
+
+def header_html(prefix, current):
+    items = [(f"{prefix}index.html", "All handbooks", "All handbooks", current is None)]
+    items += [(f"{prefix}{d}/index.html", short, full, current == d) for d, short, full in HANDBOOKS]
+    links = "\n".join(
+        f'    <li><a href="{href}" title="{html.escape(full)}"'
+        f'{CURRENT if here else ""}>{html.escape(short)}</a></li>'
+        for href, short, full, here in items
+    )
+    return (
+        f"{START}\n"
+        f'<div class="sh" role="banner">\n'
+        f'  <a class="sh-brand" href="{prefix}index.html" aria-label="Handbooks home">'
+        f'<span class="sh-brand-text">Handbooks</span></a>\n'
+        f'  <nav aria-label="Handbooks"><ul class="sh-links">\n{links}\n  </ul></nav>\n'
+        f"</div>\n"
+        f"{END}"
+    )
+
+
+def apply(page):
+    rel = page.relative_to(ROOT)
+    depth = len(rel.parts) - 1
+    prefix = "../" * depth
+    current = rel.parts[0] if depth else None
+    text = page.read_text(encoding="utf-8")
+
+    css = f'<link rel="stylesheet" href="{prefix}assets/site-header.css">'
+    text = CSS_LINK.sub("", text)
+    text = text.replace("</head>", f"{css}\n</head>", 1)
+
+    block = header_html(prefix, current)
+    if BLOCK.search(text):
+        text = BLOCK.sub(lambda _: block, text, count=1)
+    else:
+        text = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + "\n" + block, text, count=1)
+    page.write_text(text, encoding="utf-8")
+    return rel
+
+
+def main():
+    pages = [ROOT / "index.html"]
+    for d, _, _ in HANDBOOKS:
+        pages += sorted((ROOT / d).glob("*.html"))
+    for p in pages:
+        print("header ->", apply(p))
+
+
+if __name__ == "__main__":
+    main()

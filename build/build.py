@@ -77,5 +77,9 @@ def build_book(book):
 
 
 if __name__ == "__main__":
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import site_header
     for b in BOOKS:
         build_book(b)
+    site_header.main()
