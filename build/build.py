@@ -32,13 +32,6 @@ BOOKS = [
             ("laci-api-07-appendices.md", "appendices.html", "Appendices"),
         ],
     },
-    {
-        "dir": "payload-tutorial",
-        "title": "Learn Payload CMS: a hands-on tutorial",
-        "pages": [
-            ("payload-tutorial.md", "index.html", "Learn Payload CMS: a hands-on tutorial"),
-        ],
-    },
 ]
 
 
