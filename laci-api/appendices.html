@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appendices · Laci API handbook: learn Bun, Hono and
+SQLite</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    background-color: #232629;
+    color: #7a7c7d;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #7a7c7d;  padding-left: 4px; }
+div.sourceCode
+  { color: #cfcfc2; background-color: #232629; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span { color: #cfcfc2; } /* Normal */
+code span.al { color: #95da4c; background-color: #4d1f24; font-weight: bold; } /* Alert */
+code span.an { color: #3f8058; } /* Annotation */
+code span.at { color: #2980b9; } /* Attribute */
+code span.bn { color: #f67400; } /* BaseN */
+code span.bu { color: #7f8c8d; } /* BuiltIn */
+code span.cf { color: #fdbc4b; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #3daee9; } /* Char */
+code span.cn { color: #27aeae; font-weight: bold; } /* Constant */
+code span.co { color: #7a7c7d; } /* Comment */
+code span.cv { color: #7f8c8d; } /* CommentVar */
+code span.do { color: #a43340; } /* Documentation */
+code span.dt { color: #2980b9; } /* DataType */
+code span.dv { color: #f67400; } /* DecVal */
+code span.er { color: #da4453; text-decoration: underline; } /* Error */
+code span.ex { color: #0099ff; font-weight: bold; } /* Extension */
+code span.fl { color: #f67400; } /* Float */
+code span.fu { color: #8e44ad; } /* Function */
+code span.im { color: #27ae60; } /* Import */
+code span.in { color: #c45b00; } /* Information */
+code span.kw { color: #cfcfc2; font-weight: bold; } /* Keyword */
+code span.op { color: #cfcfc2; } /* Operator */
+code span.ot { color: #27ae60; } /* Other */
+code span.pp { color: #27ae60; } /* Preprocessor */
+code span.re { color: #2980b9; background-color: #153042; } /* RegionMarker */
+code span.sc { color: #3daee9; } /* SpecialChar */
+code span.ss { color: #da4453; } /* SpecialString */
+code span.st { color: #f44f4f; } /* String */
+code span.va { color: #27aeae; } /* Variable */
+code span.vs { color: #da4453; } /* VerbatimString */
+code span.wa { color: #da4453; } /* Warning */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="../index.html">← All handbooks</a>
+  <span class="book">Laci API handbook: learn Bun, Hono and
+SQLite</span>
+</header>
+<div class="layout">
+<aside class="sidebar">
+  <nav class="parts" aria-label="Parts">
+    <p class="side-label">Parts</p>
+    <ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="part-1.html">Part 1: Getting started</a></li>
+      <li><a href="part-2.html">Part 2: Hono, the web layer</a></li>
+      <li><a href="part-3.html">Part 3: SQLite, the data layer</a></li>
+      <li><a href="part-4.html">Part 4: Users and security</a></li>
+      <li><a href="part-5.html">Part 5: Features on top</a></li>
+      <li><a href="part-6.html">Part 6: Testing and running it</a></li>
+      <li class="current"><a href="appendices.html">Appendices</a></li>
+    </ul>
+  </nav>
+  <nav class="toc" aria-label="On this page">
+    <p class="side-label">On this page</p>
+<ul>
+<li><a href="#appendices" id="toc-appendices">Appendices</a>
+<ul>
+<li><a href="#appendix-a-how-the-code-grew"
+id="toc-appendix-a-how-the-code-grew">Appendix A: How the code
+grew</a></li>
+<li><a href="#appendix-b-glossary" id="toc-appendix-b-glossary">Appendix
+B: Glossary</a></li>
+</ul></li>
+</ul>
+  </nav>
+</aside>
+<main class="content">
+<h1 id="appendices">Appendices</h1>
+<h2 id="appendix-a-how-the-code-grew">Appendix A: How the code grew</h2>
+<p>laci-api was built in 35 commits, from <code>6759833</code> (init) on
+Dec 11, 2026 to <code>ca3386c</code> on Dec 14, 2026. Reading an early
+commit shows a feature at its smallest, before later fixes made it
+longer. This table lists every commit, oldest first, with the chapter
+that explains it.</p>
+<h3 id="how-to-visit-a-commit">How to visit a commit</h3>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/gibic/laci-api.git</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> laci-api</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout 7cfc8b6        <span class="co"># any commit from the table</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">bun</span> install                 <span class="co"># packages can differ between commits</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># read the files, run them, compare with main</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout main           <span class="co"># back to the finished version</span></span></code></pre></div>
+<p>A few tips:</p>
+<ul>
+<li><code>git checkout &lt;commit&gt;</code> puts you in "detached HEAD"
+state. That's normal for reading; just don't commit there.</li>
+<li>Scripts and settings change over time, so read
+<code>package.json</code> and <code>src/env.ts</code> at that commit
+before running it.</li>
+<li>Older commits have fewer migrations. Use a separate database file,
+for example <code>DATABASE_URL=./data/old.db</code>, so your main
+<code>data/laci.db</code> isn't touched.</li>
+<li><code>git show &lt;commit&gt;</code> shows exactly what one commit
+changed, and <code>git diff 7cfc8b6 main -- src/app.ts</code> shows how
+one file grew.</li>
+</ul>
+<h3 id="all-35-commits">All 35 commits</h3>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Commit</th>
+<th>Date</th>
+<th>What changed</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><code>6759833</code></td>
+<td>Dec 11</td>
+<td>init: an empty Bun project</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><code>3d39e7e</code></td>
+<td>Dec 11</td>
+<td>add the hono package</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><code>7cfc8b6</code></td>
+<td>Dec 11</td>
+<td>first Hono server with a health check</td>
+<td>2, 3</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><code>4dc30c4</code></td>
+<td>Dec 11</td>
+<td>add the zod package</td>
+<td>6</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td><code>fb9fa92</code></td>
+<td>Dec 11</td>
+<td>load and check settings in <code>src/env.ts</code></td>
+<td>6</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td><code>589efc3</code></td>
+<td>Dec 11</td>
+<td>update dependencies</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td><code>28ee65f</code></td>
+<td>Dec 11</td>
+<td>SQLite setup, users table, first migration</td>
+<td>8, 10</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td><code>1514317</code></td>
+<td>Dec 11</td>
+<td><code>createApp</code>, health route, request id middleware</td>
+<td>4, 5</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td><code>22c47ff</code></td>
+<td>Dec 11</td>
+<td><code>AppError</code>, <code>onError</code>, 64 KB body limit</td>
+<td>5, 7</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td><code>1812770</code></td>
+<td>Dec 11</td>
+<td>add <code>@hono/zod-validator</code></td>
+<td>6</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td><code>e532aa3</code></td>
+<td>Dec 11</td>
+<td>register and login</td>
+<td>14</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td><code>40a7830</code></td>
+<td>Dec 11</td>
+<td>rate limits, JWT middleware, <code>GET /me</code></td>
+<td>15, 16</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td><code>3c81580</code></td>
+<td>Dec 11</td>
+<td>bookmarks table and indexes</td>
+<td>9</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td><code>ce384f8</code></td>
+<td>Dec 11</td>
+<td>bookmark routes (create, read, update, delete)</td>
+<td>12, 13</td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td><code>f7a65be</code></td>
+<td>Dec 11</td>
+<td>linkedom and the first SSRF guard</td>
+<td>17</td>
+</tr>
+<tr class="even">
+<td>16</td>
+<td><code>ecdeb48</code></td>
+<td>Dec 11</td>
+<td>tags and bookmark_tags tables</td>
+<td>9</td>
+</tr>
+<tr class="odd">
+<td>17</td>
+<td><code>cfb51d2</code></td>
+<td>Dec 11</td>
+<td>tag routes, URL and tag normalization</td>
+<td>12, 13</td>
+</tr>
+<tr class="even">
+<td>18</td>
+<td><code>a1553ab</code></td>
+<td>Dec 11</td>
+<td>normalize stored URLs during migration</td>
+<td>11</td>
+</tr>
+<tr class="odd">
+<td>19</td>
+<td><code>2afe27a</code></td>
+<td>Dec 11</td>
+<td>the typed CLI client</td>
+<td>20</td>
+</tr>
+<tr class="even">
+<td>20</td>
+<td><code>ad131d8</code></td>
+<td>Dec 11</td>
+<td>health check route (one line)</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td>21</td>
+<td><code>e2b22e3</code></td>
+<td>Dec 11</td>
+<td>real DNS lookup passed in <code>src/index.ts</code>, more bookmark
+tests</td>
+<td>4, 17</td>
+</tr>
+<tr class="even">
+<td>22</td>
+<td><code>7999ea6</code></td>
+<td>Dec 11</td>
+<td>tests split into files, shared helpers</td>
+<td>21</td>
+</tr>
+<tr class="odd">
+<td>23</td>
+<td><code>70364cc</code></td>
+<td>Dec 11</td>
+<td>health check reads the database</td>
+<td>8</td>
+</tr>
+<tr class="even">
+<td>24</td>
+<td><code>ce7f4a4</code></td>
+<td>Dec 11</td>
+<td>stricter URL checks in the SSRF guard and bookmark routes</td>
+<td>17</td>
+</tr>
+<tr class="odd">
+<td>25</td>
+<td><code>17bd8cc</code></td>
+<td>Dec 11</td>
+<td>README: API table, CLI, development</td>
+<td>1, 22</td>
+</tr>
+<tr class="even">
+<td>26</td>
+<td><code>8ac8925</code></td>
+<td>Dec 11</td>
+<td>CLAUDE.md commands</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>27</td>
+<td><code>c1de862</code></td>
+<td>Dec 11</td>
+<td>test: deleting a user removes their data</td>
+<td>9, 21</td>
+</tr>
+<tr class="even">
+<td>28</td>
+<td><code>31586f4</code></td>
+<td>Dec 13</td>
+<td>SSRF: block IPv6 ranges that carry an IPv4 address</td>
+<td>17</td>
+</tr>
+<tr class="odd">
+<td>29</td>
+<td><code>c3e9510</code></td>
+<td>Dec 13</td>
+<td>rate limits behind a trusted proxy</td>
+<td>16</td>
+</tr>
+<tr class="even">
+<td>30</td>
+<td><code>7ef93c5</code></td>
+<td>Dec 13</td>
+<td>revoke tokens with <code>token_version</code></td>
+<td>15</td>
+</tr>
+<tr class="odd">
+<td>31</td>
+<td><code>7b4a961</code></td>
+<td>Dec 14</td>
+<td>SSRF: block IPv4-translated and site-local IPv6</td>
+<td>17</td>
+</tr>
+<tr class="even">
+<td>32</td>
+<td><code>bd80fbf</code></td>
+<td>Dec 14</td>
+<td>save private and local links without fetching them</td>
+<td>17</td>
+</tr>
+<tr class="odd">
+<td>33</td>
+<td><code>5147372</code></td>
+<td>Dec 14</td>
+<td>import and export bookmark files</td>
+<td>19</td>
+</tr>
+<tr class="even">
+<td>34</td>
+<td><code>10a4079</code></td>
+<td>Dec 14</td>
+<td>description, image and icon from the page; refresh route</td>
+<td>18</td>
+</tr>
+<tr class="odd">
+<td>35</td>
+<td><code>ca3386c</code></td>
+<td>Dec 14</td>
+<td>change password, log out everywhere, delete account</td>
+<td>15</td>
+</tr>
+</tbody>
+</table>
+<p>The dates are the commit dates in the repo's own log.</p>
+<h2 id="appendix-b-glossary">Appendix B: Glossary</h2>
+<p>One line each, in the sense this handbook uses. The number is the
+chapter where the term matters most.</p>
+<ul>
+<li><strong>API</strong> (1): a set of URLs a program can call to read
+or change data, here answering in JSON.</li>
+<li><strong>argon2id</strong> (14): a slow, memory-hungry password
+hashing method, used through <code>Bun.password</code>.</li>
+<li><strong>async / await</strong> (0): a way to write code that waits
+for a result (a promise) without blocking everything else.</li>
+<li><strong>body limit</strong> (5): the largest request body the server
+accepts before answering 413.</li>
+<li><strong>bun:sqlite</strong> (8): Bun's built-in SQLite driver; it is
+synchronous.</li>
+<li><strong>cascade</strong> (9): <code>ON DELETE CASCADE</code>, which
+deletes child rows when the parent row is deleted.</li>
+<li><strong>CIDR range</strong> (16): a block of IP addresses written as
+address/size, such as <code>10.0.0.0/8</code>.</li>
+<li><strong>Context (<code>c</code>)</strong> (3): the object Hono
+passes to every handler, with the request and helpers like
+<code>c.json</code>.</li>
+<li><strong>cursor pagination</strong> (12): fetching the next page by
+"after this item" instead of by page number.</li>
+<li><strong>DNS</strong> (17): the system that turns a name like
+<code>example.com</code> into IP addresses.</li>
+<li><strong>DNS rebinding</strong> (17): a trick where a name answers
+with a safe address first and a private one later.</li>
+<li><strong>Drizzle ORM</strong> (10): a TypeScript library that writes
+SQL for you from typed table definitions.</li>
+<li><strong>drizzle-kit</strong> (11): Drizzle's command-line tool that
+generates migration files from the schema.</li>
+<li><strong>environment variable</strong> (22): a setting given to a
+program from outside, like <code>JWT_SECRET</code>.</li>
+<li><strong>foreign key</strong> (9): a column that must match a row in
+another table.</li>
+<li><strong>grapheme</strong> (18): one character as a reader sees it,
+which may be several UTF-16 units.</li>
+<li><strong>handler</strong> (3): the function that answers one
+route.</li>
+<li><strong>hash</strong> (14): a one-way scrambling of a password, so
+the real password is never stored.</li>
+<li><strong>hc / RPC client</strong> (20): Hono's client that knows your
+routes' types from <code>AppType</code>.</li>
+<li><strong>HTTP method</strong> (1): the verb of a request: GET, POST,
+PATCH, DELETE and others.</li>
+<li><strong>index</strong> (9, 12): a sorted lookup structure that makes
+queries fast and can enforce uniqueness.</li>
+<li><strong>in-memory database</strong> (21): SQLite opened as
+<code>":memory:"</code>, gone when the program ends.</li>
+<li><strong>JSON</strong> (0): the text format for data that APIs send
+and receive.</li>
+<li><strong>JWT</strong> (15): a signed token that says who you are and
+until when.</li>
+<li><strong>linkedom</strong> (18): a small library that builds a
+<code>document</code> from HTML on the server.</li>
+<li><strong>middleware</strong> (5): code that runs before and after
+handlers, such as checking a token.</li>
+<li><strong>migration</strong> (11): a numbered SQL file that changes
+the database from one version to the next.</li>
+<li><strong>mock / spy</strong> (21): a stand-in for a real function
+during a test.</li>
+<li><strong>normalize</strong> (12): turn different spellings of the
+same thing into one, such as <code>HTTPS://Example.com:443/</code> into
+<code>https://example.com/</code>.</li>
+<li><strong>ORM</strong> (10): Object-Relational Mapper, a library that
+maps tables to code.</li>
+<li><strong>pragma</strong> (10): a SQLite setting, such as
+<code>foreign_keys = ON</code>.</li>
+<li><strong>primary key</strong> (9): the column that uniquely names
+each row, here a UUIDv7 <code>id</code>.</li>
+<li><strong>rate limit</strong> (16): a cap on how many requests a
+client can make in a time window.</li>
+<li><strong>reverse proxy</strong> (22): a server like Nginx that
+receives requests first and passes them on.</li>
+<li><strong>route</strong> (3): a method plus a path, such as
+<code>GET /api/tags</code>, and its handler.</li>
+<li><strong>schema</strong> (6, 9): a description of a shape: a Zod
+schema checks input, a database schema defines tables.</li>
+<li><strong>SSRF</strong> (17): server-side request forgery, tricking a
+server into fetching an address it shouldn't.</li>
+<li><strong>status code</strong> (1): the number in a response that says
+how it went, such as 200, 404 or 429.</li>
+<li><strong>stream</strong> (18): data read in chunks as it arrives,
+instead of all at once.</li>
+<li><strong>sub-app</strong> (4): a smaller Hono app mounted under a
+path with <code>.route()</code>.</li>
+<li><strong>token version</strong> (15): a counter on each user; raising
+it makes every older token invalid.</li>
+<li><strong>transaction</strong> (13): a group of database changes that
+all happen or none do.</li>
+<li><strong>TypeScript</strong> (0): JavaScript with types, which Bun
+runs directly.</li>
+<li><strong>unique constraint</strong> (9): a rule that no two rows may
+share a value, such as one URL per user.</li>
+<li><strong>UUIDv7</strong> (9): a unique id that starts with a
+timestamp, so ids sort by creation time.</li>
+<li><strong>validation</strong> (6): checking that input has the right
+shape before using it.</li>
+<li><strong>WAL</strong> (10, 22): write-ahead logging, a SQLite mode
+that lets reads and writes happen at the same time.</li>
+</ul>
+<nav class="pager">
+<a class="prev" href="part-6.html">← Part 6: Testing and running it</a>
+
+</nav>
+</main>
+</div>
+</body>
+</html>

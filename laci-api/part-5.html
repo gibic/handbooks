@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 5: Features on top · Laci API handbook: learn Bun, Hono and
+SQLite</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    background-color: #232629;
+    color: #7a7c7d;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #7a7c7d;  padding-left: 4px; }
+div.sourceCode
+  { color: #cfcfc2; background-color: #232629; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span { color: #cfcfc2; } /* Normal */
+code span.al { color: #95da4c; background-color: #4d1f24; font-weight: bold; } /* Alert */
+code span.an { color: #3f8058; } /* Annotation */
+code span.at { color: #2980b9; } /* Attribute */
+code span.bn { color: #f67400; } /* BaseN */
+code span.bu { color: #7f8c8d; } /* BuiltIn */
+code span.cf { color: #fdbc4b; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #3daee9; } /* Char */
+code span.cn { color: #27aeae; font-weight: bold; } /* Constant */
+code span.co { color: #7a7c7d; } /* Comment */
+code span.cv { color: #7f8c8d; } /* CommentVar */
+code span.do { color: #a43340; } /* Documentation */
+code span.dt { color: #2980b9; } /* DataType */
+code span.dv { color: #f67400; } /* DecVal */
+code span.er { color: #da4453; text-decoration: underline; } /* Error */
+code span.ex { color: #0099ff; font-weight: bold; } /* Extension */
+code span.fl { color: #f67400; } /* Float */
+code span.fu { color: #8e44ad; } /* Function */
+code span.im { color: #27ae60; } /* Import */
+code span.in { color: #c45b00; } /* Information */
+code span.kw { color: #cfcfc2; font-weight: bold; } /* Keyword */
+code span.op { color: #cfcfc2; } /* Operator */
+code span.ot { color: #27ae60; } /* Other */
+code span.pp { color: #27ae60; } /* Preprocessor */
+code span.re { color: #2980b9; background-color: #153042; } /* RegionMarker */
+code span.sc { color: #3daee9; } /* SpecialChar */
+code span.ss { color: #da4453; } /* SpecialString */
+code span.st { color: #f44f4f; } /* String */
+code span.va { color: #27aeae; } /* Variable */
+code span.vs { color: #da4453; } /* VerbatimString */
+code span.wa { color: #da4453; } /* Warning */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="../index.html">← All handbooks</a>
+  <span class="book">Laci API handbook: learn Bun, Hono and
+SQLite</span>
+</header>
+<div class="layout">
+<aside class="sidebar">
+  <nav class="parts" aria-label="Parts">
+    <p class="side-label">Parts</p>
+    <ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="part-1.html">Part 1: Getting started</a></li>
+      <li><a href="part-2.html">Part 2: Hono, the web layer</a></li>
+      <li><a href="part-3.html">Part 3: SQLite, the data layer</a></li>
+      <li><a href="part-4.html">Part 4: Users and security</a></li>
+      <li class="current"><a href="part-5.html">Part 5: Features on
+top</a></li>
+      <li><a href="part-6.html">Part 6: Testing and running it</a></li>
+      <li><a href="appendices.html">Appendices</a></li>
+    </ul>
+  </nav>
+  <nav class="toc" aria-label="On this page">
+    <p class="side-label">On this page</p>
+<ul>
+<li><a href="#part-5-features-on-top"
+id="toc-part-5-features-on-top">Part 5: Features on top</a>
+<ul>
+<li><a href="#chapter-18-reading-a-pages-details"
+id="toc-chapter-18-reading-a-pages-details">Chapter 18: Reading a page's
+details</a></li>
+<li><a href="#chapter-19-import-and-export"
+id="toc-chapter-19-import-and-export">Chapter 19: Import and
+export</a></li>
+<li><a href="#chapter-20-a-typed-client-for-your-own-api"
+id="toc-chapter-20-a-typed-client-for-your-own-api">Chapter 20: A typed
+client for your own API</a></li>
+</ul></li>
+</ul>
+  </nav>
+</aside>
+<main class="content">
+<h1 id="part-5-features-on-top">Part 5: Features on top</h1>
+<h2 id="chapter-18-reading-a-pages-details">Chapter 18: Reading a page's
+details</h2>
+<p>When you save a link without a title, laci-api opens the page and
+reads its title, a short description, a preview image and an icon.
+<code>src/services/metadata.ts</code> does this in one function,
+<code>scrapeMetadata</code>. It is a good example of code that talks to
+the messy outside world: pages lie about their size, use odd text
+encodings and put addresses in many forms. The description, image and
+icon came in commit 10a4079; the safe fetch underneath it is Chapter
+17.</p>
+<h3 id="one-function-one-promise-never-throw">One function, one promise:
+never throw</h3>
+<div class="sourceCode" id="cb1"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Checks the URL, fetches the page (redirects SSRF-checked too) and returns</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">// what it says about itself, or null when anything fails: blocked or</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// unresolvable URL, blocked redirect, timeout, non-2xx, not HTML.</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">async</span> <span class="kw">function</span> <span class="fu">scrapeMetadata</span>(</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  rawUrl<span class="op">:</span> <span class="dt">string</span><span class="op">,</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  net<span class="op">:</span> NetDeps<span class="op">,</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  timeoutMs <span class="op">=</span> <span class="dv">5000</span><span class="op">,</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>)<span class="op">:</span> <span class="bu">Promise</span><span class="op">&lt;</span>PageMetadata <span class="op">|</span> <span class="dt">null</span><span class="op">&gt;</span> {</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">try</span> {</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> allowed <span class="op">=</span> <span class="cf">await</span> <span class="fu">assertUrlAllowed</span>(rawUrl<span class="op">,</span> net)<span class="op">;</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> { res<span class="op">,</span> url<span class="op">:</span> finalUrl } <span class="op">=</span> <span class="cf">await</span> <span class="fu">safeFetch</span>(allowed<span class="op">,</span> net<span class="op">,</span> {</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>      signal<span class="op">:</span> AbortSignal<span class="op">.</span><span class="fu">timeout</span>(timeoutMs)<span class="op">,</span> <span class="co">// one timeout for every hop and the body</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>      headers<span class="op">:</span> {</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;User-Agent&quot;</span><span class="op">:</span> <span class="st">&quot;BookmarkBot/1.0&quot;</span><span class="op">,</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        Accept<span class="op">:</span> <span class="st">&quot;text/html,application/xhtml+xml&quot;</span><span class="op">,</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>      }<span class="op">,</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    })<span class="op">;</span></span></code></pre></div>
+<p>The whole body sits in
+<code>try { ... } catch { return null; }</code>. Reading another website
+is "best effort": if anything goes wrong, the caller gets
+<code>null</code> and decides what to do. The create route uses the
+hostname as the title; the refresh route answers 422.</p>
+<p><code>AbortSignal.timeout(5000)</code> gives up after 5 seconds. The
+comment points out that one signal covers every redirect and the body
+download, so a slow site can't stretch it.</p>
+<h3 id="reading-at-most-512-kb">Reading at most 512 KB</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> MAX_BYTES <span class="op">=</span> <span class="dv">512</span> <span class="op">*</span> <span class="dv">1024</span><span class="op">;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Reads at most `limit` bytes, then cancels the stream. Never trusts Content-Length.</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="kw">async</span> <span class="kw">function</span> <span class="fu">readCapped</span>(res<span class="op">:</span> Response<span class="op">,</span> limit<span class="op">:</span> <span class="dt">number</span>)<span class="op">:</span> <span class="bu">Promise</span><span class="op">&lt;</span><span class="bu">Uint8Array</span><span class="op">&gt;</span> {</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>res<span class="op">.</span><span class="at">body</span>) <span class="cf">return</span> <span class="kw">new</span> <span class="bu">Uint8Array</span>(<span class="dv">0</span>)<span class="op">;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> reader <span class="op">=</span> res<span class="op">.</span><span class="at">body</span><span class="op">.</span><span class="fu">getReader</span>()<span class="op">;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> chunks<span class="op">:</span> <span class="bu">Uint8Array</span>[] <span class="op">=</span> []<span class="op">;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> size <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (<span class="op">;;</span>) {</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> { done<span class="op">,</span> value } <span class="op">=</span> <span class="cf">await</span> reader<span class="op">.</span><span class="fu">read</span>()<span class="op">;</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (done) <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> room <span class="op">=</span> limit <span class="op">-</span> size<span class="op">;</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    chunks<span class="op">.</span><span class="fu">push</span>(value<span class="op">.</span><span class="at">length</span> <span class="op">&gt;</span> room <span class="op">?</span> value<span class="op">.</span><span class="fu">subarray</span>(<span class="dv">0</span><span class="op">,</span> room) <span class="op">:</span> value)<span class="op">;</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    size <span class="op">+=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(value<span class="op">.</span><span class="at">length</span><span class="op">,</span> room)<span class="op">;</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (size <span class="op">&gt;=</span> limit) {</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>      <span class="cf">await</span> reader<span class="op">.</span><span class="fu">cancel</span>()<span class="op">;</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>      <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  }</span></code></pre></div>
+<p><code>await res.text()</code> would download the whole page, however
+large. Here the body is read as a <strong>stream</strong>, chunk by
+chunk, and the download is cancelled at 512 KB. The title and meta tags
+are near the top of a page, so this is plenty. "Never trusts
+Content-Length" means it doesn't believe the size the server claims; it
+counts the bytes itself.</p>
+<h3 id="turning-bytes-into-text">Turning bytes into text</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Content-Type charset, then &lt;meta charset&gt; in the first 1 KB, then UTF-8.</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">decode</span>(bytes<span class="op">:</span> <span class="bu">Uint8Array</span><span class="op">,</span> contentType<span class="op">:</span> <span class="dt">string</span>)<span class="op">:</span> <span class="dt">string</span> {</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> head <span class="op">=</span> <span class="kw">new</span> <span class="fu">TextDecoder</span>()<span class="op">.</span><span class="fu">decode</span>(bytes<span class="op">.</span><span class="fu">subarray</span>(<span class="dv">0</span><span class="op">,</span> <span class="dv">1024</span>))<span class="op">;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> label <span class="op">=</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="ss">/charset=</span><span class="sc">[&quot;&#39;]?([\w-]+)</span><span class="ss">/i</span><span class="op">.</span><span class="fu">exec</span>(contentType)<span class="op">?.</span>[<span class="dv">1</span>] <span class="op">??</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="ss">/&lt;meta</span><span class="sc">[^&gt;]+</span><span class="ss">charset=</span><span class="sc">[&quot;&#39;]?([\w-]+)</span><span class="ss">/i</span><span class="op">.</span><span class="fu">exec</span>(head)<span class="op">?.</span>[<span class="dv">1</span>] <span class="op">??</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;utf-8&quot;</span><span class="op">;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">try</span> {</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="co">// bun-types only lists a few labels; any label the runtime doesn&#39;t know throws.</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">new</span> <span class="fu">TextDecoder</span>(label <span class="im">as</span> <span class="st">&quot;utf-8&quot;</span>)<span class="op">.</span><span class="fu">decode</span>(bytes)<span class="op">;</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">catch</span> {</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">new</span> <span class="fu">TextDecoder</span>()<span class="op">.</span><span class="fu">decode</span>(bytes)<span class="op">;</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>Not every website uses UTF-8. An older Japanese or Indonesian site
+may use another <strong>character encoding</strong>.
+<code>TextDecoder</code> turns bytes into a string in the encoding you
+name, and this function looks in two places for the name before falling
+back to UTF-8. Notice <code>??</code>: it takes the first value that
+isn't <code>null</code> or <code>undefined</code>.</p>
+<h3 id="parsing-html-on-the-server-with-linkedom">Parsing HTML on the
+server with linkedom</h3>
+<p>In a browser you'd write <code>document.querySelector(...)</code>. A
+server has no <code>document</code>, so the app uses
+<strong>linkedom</strong>, a small library that builds one from an HTML
+string:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> { <span class="bu">document</span> } <span class="op">=</span> <span class="fu">parseHTML</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">decode</span>(<span class="cf">await</span> <span class="fu">readCapped</span>(res<span class="op">,</span> MAX_BYTES)<span class="op">,</span> <span class="kw">type</span>)<span class="op">,</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> meta <span class="op">=</span> (key<span class="op">:</span> <span class="dt">string</span>) <span class="kw">=&gt;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="bu">document</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">querySelector</span>(<span class="vs">`meta[property=&quot;</span><span class="sc">${</span>key<span class="sc">}</span><span class="vs">&quot;], meta[name=&quot;</span><span class="sc">${</span>key<span class="sc">}</span><span class="vs">&quot;]`</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">?.</span><span class="fu">getAttribute</span>(<span class="st">&quot;content&quot;</span>)<span class="op">;</span></span></code></pre></div>
+<p>Then it tries the usual tags in order: Open Graph
+(<code>og:title</code>), then Twitter cards
+(<code>twitter:title</code>), then the plain
+<code>&lt;title&gt;</code>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> title <span class="op">=</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">first</span>(<span class="st">&quot;og:title&quot;</span><span class="op">,</span> <span class="st">&quot;twitter:title&quot;</span>) <span class="op">||</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean</span>(<span class="bu">document</span><span class="op">.</span><span class="fu">querySelector</span>(<span class="st">&quot;title&quot;</span>)<span class="op">?.</span><span class="at">textContent</span>)<span class="op">;</span></span></code></pre></div>
+<p><code>clean</code> squeezes runs of spaces and newlines into one
+space. As a frontend developer you already know these selectors; the
+only new part is that they run on the server.</p>
+<h3 id="addresses-from-the-page">Addresses from the page</h3>
+<p>An image may be written as <code>/img/cover.png</code>, which only
+makes sense next to the page's own address. <code>absoluteUrl</code>
+resolves it with <code>new URL(value, base)</code>, and keeps it only if
+it is http(s), has no user name or password, and is at most 2048
+characters. A <code>&lt;base href&gt;</code> tag, if the page has one,
+changes the base, just as it does in a browser.</p>
+<p>The icon is the first <code>rel="icon"</code> link, then an
+<code>apple-touch-icon</code>, and otherwise <code>/favicon.ico</code>
+on the final site. The comment on <code>absoluteUrl</code> is important:
+"the server stores it and never fetches it". Your frontend shows the
+image; the server never downloads it, so it is not an SSRF risk.</p>
+<h3 id="cutting-text-without-breaking-emoji">Cutting text without
+breaking emoji</h3>
+<p>Titles are cut to 300 characters and descriptions to 1000. A plain
+<code>s.slice(0, 300)</code> can split an emoji in half, because
+JavaScript strings count <strong>UTF-16 units</strong>, and many emoji
+take two or more. <code>src/services/text.ts</code> uses
+<code>Intl.Segmenter</code> to cut only between characters as a reader
+sees them (called <strong>graphemes</strong>):</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> graphemes <span class="op">=</span> <span class="kw">new</span> <span class="bu">Intl</span><span class="op">.</span><span class="fu">Segmenter</span>(<span class="kw">undefined</span><span class="op">,</span> { granularity<span class="op">:</span> <span class="st">&quot;grapheme&quot;</span> })<span class="op">;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">function</span> <span class="fu">cut</span>(s<span class="op">:</span> <span class="dt">string</span><span class="op">,</span> max<span class="op">:</span> <span class="dt">number</span>)<span class="op">:</span> <span class="dt">string</span> {</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (s<span class="op">.</span><span class="at">length</span> <span class="op">&lt;=</span> max) <span class="cf">return</span> s<span class="op">;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> end <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (<span class="kw">const</span> { index<span class="op">,</span> segment } <span class="kw">of</span> graphemes<span class="op">.</span><span class="fu">segment</span>(s<span class="op">.</span><span class="fu">slice</span>(<span class="dv">0</span><span class="op">,</span> max <span class="op">+</span> <span class="dv">2</span>))) {</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (index <span class="op">+</span> segment<span class="op">.</span><span class="at">length</span> <span class="op">&gt;</span> max) <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    end <span class="op">=</span> index <span class="op">+</span> segment<span class="op">.</span><span class="at">length</span><span class="op">;</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (end <span class="op">&gt;</span> <span class="dv">0</span>) <span class="cf">return</span> s<span class="op">.</span><span class="fu">slice</span>(<span class="dv">0</span><span class="op">,</span> end)<span class="op">;</span></span></code></pre></div>
+<p>It walks the graphemes and stops before the one that would go past
+<code>max</code>. The rest of the function handles a rare case (one
+"character" longer than <code>max</code> by itself) so the result is
+never empty.</p>
+<h3 id="the-refresh-route">The refresh route</h3>
+<p><code>POST /api/bookmarks/:id/refresh</code> reads the saved page
+again:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> page <span class="op">=</span> <span class="cf">await</span> <span class="fu">scrapeMetadata</span>(saved<span class="op">.</span><span class="at">url</span><span class="op">,</span> net<span class="op">,</span> scrapeTimeoutMs)<span class="op">;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="op">!</span>page)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">throw</span> <span class="kw">new</span> <span class="fu">AppError</span>(<span class="st">&quot;metadata_unavailable&quot;</span><span class="op">,</span> <span class="st">&quot;Could not read the page&quot;</span>)<span class="op">;</span></span></code></pre></div>
+<p>The update has one subtle line. It should replace the title only if
+the title is still the hostname fallback, not one you typed. And it
+compares inside SQL, so an edit you made while the page was loading is
+not overwritten:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>title<span class="op">:</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  page<span class="op">.</span><span class="at">title</span> <span class="op">===</span> <span class="kw">null</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">?</span> <span class="kw">undefined</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">:</span> <span class="fu">sql</span><span class="vs">`CASE WHEN </span><span class="sc">${</span>bookmarks<span class="op">.</span><span class="at">title</span><span class="sc">}</span><span class="vs"> = </span><span class="sc">${</span>hostname<span class="sc">}</span><span class="vs"> THEN </span><span class="sc">${</span>page<span class="op">.</span><span class="at">title</span><span class="sc">}</span><span class="vs"> ELSE </span><span class="sc">${</span>bookmarks<span class="op">.</span><span class="at">title</span><span class="sc">}</span><span class="vs"> END`</span><span class="op">,</span></span></code></pre></div>
+<p>In Drizzle, <code>undefined</code> in <code>.set()</code> means
+"don't touch this column". Letting the database do the check in the same
+statement is the same idea as <code>tokenVersion + 1</code> written in
+SQL in Chapter 15: read and change in one step, so nothing can slip in
+between.</p>
+<h3 id="try-it">Try it</h3>
+<ol type="1">
+<li>In the repo folder run
+<code>bun -e 'import { cut } from "./src/services/text"; const s = "Hi 👋🏽 there"; console.log(JSON.stringify(s.slice(0, 4)), JSON.stringify(cut(s, 4)), JSON.stringify(cut(s, 7)))'</code>.
+The plain <code>slice</code> leaves a broken half character
+(<code>\ud83d</code>); <code>cut</code> gives <code>"Hi "</code> and
+<code>"Hi 👋🏽"</code>.</li>
+<li>Start the server and save a link to a news article without a title.
+Compare <code>description</code>, <code>image_url</code> and
+<code>favicon_url</code> with what you see in the page's source (View
+source, search for <code>og:</code>).</li>
+<li>Save a link with a typed title, then call <code>/refresh</code> on
+it. Does the title change? Why not?</li>
+</ol>
+<h3 id="official-docs">Official docs</h3>
+<ul>
+<li><a href="https://www.npmjs.com/package/linkedom">linkedom on
+npm</a></li>
+<li><a
+href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter">MDN:
+Intl.Segmenter</a></li>
+<li><a
+href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch">MDN:
+Using the Fetch API</a></li>
+</ul>
+<h2 id="chapter-19-import-and-export">Chapter 19: Import and export</h2>
+<p>Every browser can export its bookmarks as one HTML file, in an old
+format called the <strong>Netscape bookmark file</strong>. laci-api can
+read that file (<code>POST /api/bookmarks/import</code>) and write one
+back (<code>GET /api/bookmarks/export?format=html</code>). This chapter
+shows how to parse a format by hand, how to save thousands of rows
+quickly, and how to send a file download. It all came in commit 5147372;
+the parser is in <code>src/services/bookmarkFile.ts</code>.</p>
+<h3 id="what-the-file-looks-like">What the file looks like</h3>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode html"><code class="sourceCode html"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;!DOCTYPE </span>NETSCAPE-Bookmark-file-1<span class="dt">&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">DL</span><span class="dt">&gt;&lt;</span><span class="kw">p</span><span class="dt">&gt;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">DT</span><span class="dt">&gt;&lt;</span><span class="kw">H3</span> <span class="er">PERSONAL_TOOLBAR_FOLDER</span><span class="ot">=</span><span class="st">&quot;true&quot;</span><span class="dt">&gt;</span>Bookmarks bar<span class="dt">&lt;/</span><span class="kw">H3</span><span class="dt">&gt;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">DL</span><span class="dt">&gt;&lt;</span><span class="kw">p</span><span class="dt">&gt;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">DT</span><span class="dt">&gt;&lt;</span><span class="kw">H3</span><span class="dt">&gt;</span>Learning<span class="dt">&lt;/</span><span class="kw">H3</span><span class="dt">&gt;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">DL</span><span class="dt">&gt;&lt;</span><span class="kw">p</span><span class="dt">&gt;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">DT</span><span class="dt">&gt;&lt;</span><span class="kw">A</span> <span class="er">HREF</span><span class="ot">=</span><span class="st">&quot;https://bun.com/docs&quot;</span> <span class="er">ADD_DATE</span><span class="ot">=</span><span class="st">&quot;1765400000&quot;</span> <span class="er">TAGS</span><span class="ot">=</span><span class="st">&quot;bun,runtime&quot;</span><span class="dt">&gt;</span>Bun docs<span class="dt">&lt;/</span><span class="kw">A</span><span class="dt">&gt;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">DT</span><span class="dt">&gt;&lt;</span><span class="kw">A</span> <span class="er">HREF</span><span class="ot">=</span><span class="st">&quot;javascript:alert(1)&quot;</span><span class="dt">&gt;</span>Not a link<span class="dt">&lt;/</span><span class="kw">A</span><span class="dt">&gt;</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;/</span><span class="kw">DL</span><span class="dt">&gt;&lt;</span><span class="kw">p</span><span class="dt">&gt;</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">DT</span><span class="dt">&gt;&lt;</span><span class="kw">A</span> <span class="er">HREF</span><span class="ot">=</span><span class="st">&quot;https://hono.dev/&quot;</span><span class="dt">&gt;</span>Hono<span class="dt">&lt;/</span><span class="kw">A</span><span class="dt">&gt;</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">DL</span><span class="dt">&gt;&lt;</span><span class="kw">p</span><span class="dt">&gt;</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">DL</span><span class="dt">&gt;&lt;</span><span class="kw">p</span><span class="dt">&gt;</span></span></code></pre></div>
+<p>A folder is an <code>&lt;H3&gt;</code> followed by a
+<code>&lt;DL&gt;</code> list. A link is an <code>&lt;A&gt;</code> with
+<code>HREF</code>, and maybe <code>ADD_DATE</code> (seconds since 1970)
+and <code>TAGS</code>. laci-api has no folders, so a folder name becomes
+a tag on every link inside it.</p>
+<h3 id="why-not-use-linkedom-here">Why not use linkedom here?</h3>
+<p>Chapter 18 parsed pages with linkedom. The top of
+<code>bookmarkFile.ts</code> explains why this file does not:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Read with a small scanner, not a DOM parser: the format is a flat run of</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co">// tags, and the HTML parser behind linkedom slows down by the square of the</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co">// nesting on some files well under 5 MB. Every step here is linear.</span></span></code></pre></div>
+<p>"By the square" means that a file nested twice as deep can take four
+times as long. With a 5 MB upload, a carefully built file could tie up
+the server. The answer is a small <strong>scanner</strong>: a loop that
+walks the text once, from left to right, and calls <code>onText</code>
+for text and <code>onTag</code> for each tag. "Linear" means the work
+grows in step with the file size, never faster. You don't need to read
+every line of <code>scan()</code>; the idea is what matters. When a tool
+is too slow or too general for the job, a 150-line loop you understand
+can be the safer choice.</p>
+<h3 id="turning-tags-into-bookmarks">Turning tags into bookmarks</h3>
+<p><code>parseBookmarkFile</code> keeps a stack of folder tags. Each
+<code>&lt;DL&gt;</code> pushes the current folder's tags, each
+<code>&lt;/DL&gt;</code> pops them:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> <span class="cf">if</span> (name <span class="op">===</span> <span class="st">&quot;dl&quot;</span>) {</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">endLink</span>()<span class="op">;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">endH3</span>()<span class="op">;</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (close) {</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    folders<span class="op">.</span><span class="fu">pop</span>()<span class="op">;</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> f <span class="op">=</span> folder <span class="im">as</span> { name<span class="op">:</span> <span class="dt">string</span><span class="op">;</span> root<span class="op">:</span> <span class="dt">boolean</span> } <span class="op">|</span> <span class="dt">null</span><span class="op">;</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    folders<span class="op">.</span><span class="fu">push</span>(f <span class="op">&amp;&amp;</span> <span class="op">!</span>f<span class="op">.</span><span class="at">root</span> <span class="op">?</span> <span class="fu">cleanTags</span>(<span class="fu">current</span>()<span class="op">,</span> [f<span class="op">.</span><span class="at">name</span>]) <span class="op">:</span> <span class="fu">current</span>())<span class="op">;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  folder <span class="op">=</span> <span class="kw">null</span><span class="op">;</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>Browser root folders like "Bookmarks bar" are skipped
+(<code>!f.root</code>), because as a tag they'd land on almost
+everything. Each link then goes through small cleaning functions:
+<code>cleanUrl</code> keeps only http(s) URLs without a password and
+runs <code>normalizeUrl</code> from Chapter 12; <code>cleanTitle</code>
+cuts to 300 characters with <code>cut</code> from Chapter 18 and falls
+back to the hostname; <code>cleanTags</code> keeps at most 10 tags;
+<code>cleanDate</code> uses the import time when <code>ADD_DATE</code>
+is missing, odd or in the future. A link that can't be saved is only
+counted as <code>invalid</code>, never an error, so one bad line doesn't
+sink the whole file.</p>
+<h3 id="saving-thousands-of-rows-at-once">Saving thousands of rows at
+once</h3>
+<p>The route itself is short:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">// A browser&#39;s bookmark file as the raw body. Never fetches a page.</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="fu">post</span>(<span class="st">&quot;/import&quot;</span><span class="op">,</span> <span class="kw">async</span> (c) <span class="kw">=&gt;</span> {</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> userId <span class="op">=</span> c<span class="op">.</span><span class="fu">get</span>(<span class="st">&quot;userId&quot;</span>)<span class="op">;</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  importLimit<span class="op">.</span><span class="fu">hit</span>(userId)<span class="op">;</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> { entries<span class="op">,</span> invalid } <span class="op">=</span> <span class="fu">parseBookmarkFile</span>(<span class="cf">await</span> c<span class="op">.</span><span class="at">req</span><span class="op">.</span><span class="fu">text</span>())<span class="op">;</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Saving runs in one synchronous transaction, which blocks the server;</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="co">// this keeps the worst case (10 new tags on every link) near 3 seconds.</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (entries<span class="op">.</span><span class="at">length</span> <span class="op">&gt;</span> IMPORT_MAX_LINKS) {</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">throw</span> <span class="kw">new</span> <span class="fu">AppError</span>(</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;validation_failed&quot;</span><span class="op">,</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>      <span class="vs">`A file can hold at most </span><span class="sc">${</span>IMPORT_MAX_LINKS<span class="sc">}</span><span class="vs"> links; split it into smaller files`</span><span class="op">,</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    )<span class="op">;</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> imported <span class="op">=</span> db<span class="op">.</span><span class="fu">transaction</span>((tx) <span class="kw">=&gt;</span> <span class="fu">importEntries</span>(tx<span class="op">,</span> userId<span class="op">,</span> entries))<span class="op">;</span></span></code></pre></div>
+<p>The body is the raw file (<code>c.req.text()</code>), not JSON.
+Notice "Never fetches a page": importing 20,000 links does not open
+20,000 websites. Their titles come from the file.</p>
+<p><code>importEntries</code> does three things inside one
+transaction:</p>
+<ol type="1">
+<li><strong>Skips duplicates</strong> with a <code>Set</code> of URLs
+already saved, plus each URL it has just seen in the file.</li>
+<li><strong>Inserts in chunks of 500 rows.</strong> One
+<code>INSERT</code> with 20,000 rows would pass SQLite's limit on query
+values, so <code>chunks()</code> splits the list:
+<code>const CHUNK = 500; // rows per INSERT, well under SQLite's variable limit</code>.</li>
+<li><strong>Creates tags without errors on repeats</strong>, with
+<code>onConflictDoNothing()</code>, then reads their ids back:</li>
+</ol>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>tx<span class="op">.</span><span class="fu">insert</span>(tags)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">values</span>(part<span class="op">.</span><span class="fu">map</span>((name) <span class="kw">=&gt;</span> ({ userId<span class="op">,</span> name })))</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">onConflictDoNothing</span>()</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">run</span>()<span class="op">;</span></span></code></pre></div>
+<p><code>ON CONFLICT DO NOTHING</code> tells SQLite: "if this tag name
+already exists for this user (the unique index from Chapter 9), skip it
+quietly". The answer reports <code>imported</code>,
+<code>skipped_duplicates</code> and <code>invalid</code>, so the user
+knows what happened.</p>
+<h3 id="a-bigger-body-limit-only-for-this-route">A bigger body limit,
+only for this route</h3>
+<p>Chapter 5 set a 64 KB body limit for every request. A bookmark file
+can be much larger, so <code>src/app.ts</code> picks the limit by
+path:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Bookmark files are big; every other body stays small.</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> smallBody <span class="op">=</span> <span class="fu">bodyLimit</span>({ maxSize<span class="op">:</span> <span class="dv">64</span> <span class="op">*</span> <span class="dv">1024</span> })<span class="op">;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> importBody <span class="op">=</span> <span class="fu">bodyLimit</span>({ maxSize<span class="op">:</span> IMPORT_MAX_BYTES })<span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="fu">use</span>((c<span class="op">,</span> next) <span class="kw">=&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  c<span class="op">.</span><span class="at">req</span><span class="op">.</span><span class="at">path</span> <span class="op">===</span> IMPORT_PATH <span class="op">?</span> <span class="fu">importBody</span>(c<span class="op">,</span> next) <span class="op">:</span> <span class="fu">smallBody</span>(c<span class="op">,</span> next)<span class="op">,</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p><code>IMPORT_MAX_BYTES</code> is 5 MB. The import route also has its
+own rate limit of 5 imports a minute per user
+(<code>createRateLimiter(5, 60_000)</code>), because each one is
+heavy.</p>
+<h3 id="export-sending-a-file-download">Export: sending a file
+download</h3>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> headers <span class="op">=</span> { <span class="st">&quot;X-Content-Type-Options&quot;</span><span class="op">:</span> <span class="st">&quot;nosniff&quot;</span> }<span class="op">;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (c<span class="op">.</span><span class="at">req</span><span class="op">.</span><span class="fu">valid</span>(<span class="st">&quot;query&quot;</span>)<span class="op">.</span><span class="at">format</span> <span class="op">===</span> <span class="st">&quot;html&quot;</span>) {</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> c<span class="op">.</span><span class="fu">body</span>(<span class="fu">toBookmarkFile</span>(items)<span class="op">,</span> <span class="dv">200</span><span class="op">,</span> {</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span>headers<span class="op">,</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Content-Type&quot;</span><span class="op">:</span> <span class="st">&quot;text/html; charset=utf-8&quot;</span><span class="op">,</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Content-Disposition&quot;</span><span class="op">:</span> <span class="st">&#39;attachment; filename=&quot;bookmarks.html&quot;&#39;</span><span class="op">,</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>Three headers do the work.
+<code>Content-Disposition: attachment</code> tells the browser to
+download the file instead of showing it. <code>Content-Type</code> names
+the format. <code>X-Content-Type-Options: nosniff</code> tells the
+browser not to guess a different type, which matters because the file
+holds titles written by other websites. <code>toBookmarkFile</code>
+writes each link on one line and escapes <code>&amp;</code>,
+<code>&lt;</code>, <code>&gt;</code> and <code>"</code> with
+<code>escapeHtml</code>, so a title like <code>&lt;script&gt;</code>
+stays text. Tags go in the <code>TAGS</code> attribute, which the
+importer reads back: export and then import gives you the same
+bookmarks.</p>
+<p>The comment above the route says "Before /:id, which would match
+"export"". Hono tries routes in order, and <code>/:id</code> would
+happily treat the word <code>export</code> as an id. Order matters.</p>
+<h3 id="try-it-1">Try it</h3>
+<ol type="1">
+<li>Save the sample file above as <code>sample.html</code>. In the repo
+folder run
+<code>bun -e 'import { parseBookmarkFile } from "./src/services/bookmarkFile"; console.log(parseBookmarkFile(await Bun.file("sample.html").text()))'</code>.
+You get two entries and <code>invalid: 1</code>. The Bun docs link has
+the tags <code>learning</code>, <code>bun</code> and
+<code>runtime</code>; "Bookmarks bar" is not a tag.</li>
+<li>Export your real browser bookmarks, then import them:
+<code>curl -X POST http://localhost:3000/api/bookmarks/import -H "Authorization: Bearer $TOKEN" --data-binary @bookmarks.html</code>.
+Run it twice and compare <code>imported</code> and
+<code>skipped_duplicates</code>.</li>
+<li>Download <code>GET /api/bookmarks/export?format=html</code> and open
+it in a text editor. Find a bookmark with two tags and look at its
+<code>TAGS</code> attribute.</li>
+</ol>
+<h3 id="official-docs-1">Official docs</h3>
+<ul>
+<li><a href="https://hono.dev/docs/middleware/builtin/body-limit">Hono:
+Body Limit middleware</a></li>
+<li><a href="https://hono.dev/docs/api/request">Hono: HonoRequest</a>
+(<code>c.req.text()</code>)</li>
+<li><a href="https://orm.drizzle.team/docs/sqlite/insert">Drizzle:
+SQLite insert</a> (<code>onConflictDoNothing</code>)</li>
+<li><a href="https://www.sqlite.org/lang_conflict.html">SQLite: ON
+CONFLICT clause</a></li>
+</ul>
+<h2 id="chapter-20-a-typed-client-for-your-own-api">Chapter 20: A typed
+client for your own API</h2>
+<p>You've written the server. Now you'll call it from TypeScript, with
+the editor knowing every route, every body and every answer, without
+writing a single type by hand. This is Hono's <strong>RPC
+client</strong>, <code>hc</code>. laci-api uses it in a small
+command-line tool, <code>src/client.ts</code>, added in commit 2afe27a.
+As a frontend developer, this is the chapter where server and frontend
+meet.</p>
+<h3 id="one-line-exports-every-type">One line exports every type</h3>
+<p>At the bottom of <code>src/app.ts</code>:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="im">export type</span> AppType <span class="op">=</span> <span class="bu">ReturnType</span><span class="op">&lt;</span><span class="kw">typeof</span> createApp<span class="op">&gt;;</span></span></code></pre></div>
+<p><code>createApp</code> returns the Hono app built in Chapter 4.
+<code>ReturnType&lt;typeof createApp&gt;</code> is the type of that app,
+and it carries every route that was added with chaining:
+<code>.route("/api/auth", ...)</code>,
+<code>.post("/import", ...)</code> and so on. This is why Chapter 4
+insisted on chaining
+(<code>new Hono().use(...).get(...).route(...)</code>) instead of
+separate <code>app.get(...)</code> statements: only a chain keeps the
+route types in the final value.</p>
+<p>The word <code>type</code> matters too. The client imports only the
+type, never the server code:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> { hc } <span class="im">from</span> <span class="st">&quot;hono/client&quot;</span><span class="op">;</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> <span class="im">type</span> { AppType } <span class="im">from</span> <span class="st">&quot;./app&quot;</span><span class="op">;</span></span></code></pre></div>
+<p><code>import type</code> is erased when the code runs, so the client
+doesn't load the database or start a server.</p>
+<h3 id="creating-the-client">Creating the client</h3>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> BASE_URL <span class="op">=</span> <span class="bu">process</span><span class="op">.</span><span class="at">env</span><span class="op">.</span><span class="at">API_URL</span> <span class="op">??</span> <span class="st">&quot;http://localhost:3000&quot;</span><span class="op">;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> TOKEN_FILE <span class="op">=</span> <span class="st">&quot;.bookmark-token&quot;</span><span class="op">;</span> <span class="co">// listed in .gitignore</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> token <span class="op">=</span> <span class="cf">await</span> <span class="fu">readToken</span>()<span class="op">;</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> client <span class="op">=</span> <span class="fu">hc</span><span class="op">&lt;</span>AppType<span class="op">&gt;</span>(BASE_URL<span class="op">,</span> {</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>  headers<span class="op">:</span> token <span class="op">?</span> { Authorization<span class="op">:</span> <span class="vs">`Bearer </span><span class="sc">${</span>token<span class="sc">}</span><span class="vs">`</span> } <span class="op">:</span> {}<span class="op">,</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<p><code>hc&lt;AppType&gt;(...)</code> gives you an object shaped like
+your routes. The URL path becomes property access, and the HTTP method
+becomes a <code>$</code> function:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Server route</th>
+<th>Client call</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>POST /api/auth/login</code></td>
+<td><code>client.api.auth.login.$post({ json })</code></td>
+</tr>
+<tr class="even">
+<td><code>GET /api/auth/me</code></td>
+<td><code>client.api.auth.me.$get()</code></td>
+</tr>
+<tr class="odd">
+<td><code>POST /api/auth/logout-all</code></td>
+<td><code>client.api.auth["logout-all"].$post()</code></td>
+</tr>
+<tr class="even">
+<td><code>DELETE /api/auth/me</code></td>
+<td><code>client.api.auth.me.$delete({ json })</code></td>
+</tr>
+<tr class="odd">
+<td><code>GET /api/bookmarks</code></td>
+<td><code>client.api.bookmarks.$get({ query: {} })</code></td>
+</tr>
+</tbody>
+</table>
+<p>Notice <code>["logout-all"]</code>: a name with a dash isn't a valid
+JavaScript property name, so it's written with brackets.</p>
+<h3 id="typed-bodies-and-typed-answers">Typed bodies and typed
+answers</h3>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="cf">case</span> <span class="st">&quot;login&quot;</span><span class="op">:</span> {</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> [email <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">,</span> password <span class="op">=</span> <span class="st">&quot;&quot;</span>] <span class="op">=</span> args<span class="op">;</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> res <span class="op">=</span> <span class="cf">await</span> client<span class="op">.</span><span class="at">api</span><span class="op">.</span><span class="at">auth</span><span class="op">.</span><span class="at">login</span><span class="op">.</span><span class="fu">$post</span>({</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    json<span class="op">:</span> { email<span class="op">,</span> password }<span class="op">,</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (res<span class="op">.</span><span class="at">status</span> <span class="op">!==</span> <span class="dv">200</span>) <span class="cf">await</span> <span class="fu">fail</span>(res)<span class="op">;</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> body <span class="op">=</span> <span class="cf">await</span> res<span class="op">.</span><span class="fu">json</span>()<span class="op">;</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">await</span> <span class="fu">saveToken</span>(body<span class="op">.</span><span class="at">token</span><span class="op">,</span> body<span class="op">.</span><span class="at">user</span><span class="op">.</span><span class="at">email</span>)<span class="op">;</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>The <code>json</code> you send is checked against the Zod schema of
+that route (Chapter 6): leave out <code>password</code> and your editor
+underlines it. And <code>res.json()</code> is typed from what the route
+returns with <code>c.json(...)</code>, so <code>body.user.email</code>
+autocompletes. Because each route in laci-api returns
+<code>c.json(data, status)</code> with an explicit status, the client
+can tell answers apart by <code>res.status</code>. After
+<code>if (res.status !== 200) await fail(res);</code>, TypeScript knows
+the body is the success shape.</p>
+<p><code>fail</code> returns <code>Promise&lt;never&gt;</code>: a
+function that never returns normally (it calls
+<code>process.exit(1)</code>). That's how TypeScript knows code after it
+only runs on success.</p>
+<h3 id="keeping-the-token-safe-on-disk">Keeping the token safe on
+disk</h3>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="kw">async</span> <span class="kw">function</span> <span class="fu">readToken</span>()<span class="op">:</span> <span class="bu">Promise</span><span class="op">&lt;</span><span class="dt">string</span> <span class="op">|</span> <span class="dt">undefined</span><span class="op">&gt;</span> {</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> file <span class="op">=</span> Bun<span class="op">.</span><span class="fu">file</span>(TOKEN_FILE)<span class="op">;</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> (<span class="cf">await</span> file<span class="op">.</span><span class="fu">exists</span>()) <span class="op">?</span> (<span class="cf">await</span> file<span class="op">.</span><span class="fu">text</span>())<span class="op">.</span><span class="fu">trim</span>() <span class="op">:</span> <span class="dt">undefined</span><span class="op">;</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="cf">await</span> <span class="fu">writeFile</span>(TOKEN_FILE<span class="op">,</span> token<span class="op">,</span> { mode<span class="op">:</span> <span class="bn">0o600</span> })<span class="op">;</span> <span class="co">// only you can read it</span></span></code></pre></div>
+<p><code>Bun.file()</code> is Bun's quick way to read a file. Writing
+uses Node's <code>writeFile</code> with <code>mode: 0o600</code>, a file
+permission that lets only your own user account read or write it. The
+token is a password for the next 7 days (Chapter 15), so it is treated
+like one, and <code>.bookmark-token</code> is listed in
+<code>.gitignore</code> so it never ends up on GitHub. After
+<code>logout-all</code> or <code>delete-account</code>, the client
+deletes the file with <code>rm(TOKEN_FILE, { force: true })</code>.</p>
+<h3 id="what-this-means-for-your-frontend">What this means for your
+frontend</h3>
+<p>The same <code>hc&lt;AppType&gt;</code> works in a React, Vue or
+Svelte app, as long as the frontend can import the <code>AppType</code>
+type from the server code (for example, in one repository with both).
+You get autocomplete for every route and a red underline when the server
+changes a field your frontend uses. It doesn't replace documentation for
+other people's clients; it's a tool for when you own both sides.</p>
+<h3 id="try-it-2">Try it</h3>
+<ol type="1">
+<li>Start the server (<code>bun run dev</code>). In a second terminal
+run
+<code>bun src/client.ts register you@example.com a-long-password</code>,
+then <code>bun src/client.ts add https://hono.dev/ hono docs</code>,
+then <code>bun src/client.ts list</code>.</li>
+<li>Look at the new <code>.bookmark-token</code> file with
+<code>ls -l .bookmark-token</code>. The permissions should read
+<code>-rw-------</code>.</li>
+<li>Open <code>src/client.ts</code> in your editor. Change
+<code>{ email, password }</code> in the <code>login</code> case to
+<code>{ email }</code> and see the type error. Then hover over
+<code>body</code> after <code>res.json()</code> to see the type your
+editor worked out. Undo the change afterwards.</li>
+</ol>
+<h3 id="official-docs-2">Official docs</h3>
+<ul>
+<li><a href="https://hono.dev/docs/guides/rpc">Hono: RPC</a></li>
+<li><a href="https://bun.com/docs/runtime/file-io">Bun: File I/O</a>
+(<code>Bun.file</code>)</li>
+</ul>
+<nav class="pager">
+<a class="prev" href="part-4.html">← Part 4: Users and security</a>
+<a class="next" href="part-6.html">Part 6: Testing and running it →</a>
+</nav>
+</main>
+</div>
+</body>
+</html>

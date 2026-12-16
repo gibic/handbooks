@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$pagetitle$</title>
+<link rel="stylesheet" href="$root$assets/style.css">
+<style>
+$highlighting-css$
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="$root$index.html">← All handbooks</a>
+  <span class="book">$book$</span>
+</header>
+<div class="layout">
+<aside class="sidebar">
+$if(parts)$
+  <nav class="parts" aria-label="Parts">
+    <p class="side-label">Parts</p>
+    <ul>
+$for(parts)$
+      <li$if(parts.current)$ class="current"$endif$><a href="$parts.href$">$parts.title$</a></li>
+$endfor$
+    </ul>
+  </nav>
+$endif$
+$if(toc)$
+  <nav class="toc" aria-label="On this page">
+    <p class="side-label">On this page</p>
+$table-of-contents$
+  </nav>
+$endif$
+</aside>
+<main class="content">
+$body$
+<nav class="pager">
+$if(prev)$<a class="prev" href="$prev.href$">← $prev.title$</a>$else$<span></span>$endif$
+$if(next)$<a class="next" href="$next.href$">$next.title$ →</a>$endif$
+</nav>
+</main>
+</div>
+</body>
+</html>

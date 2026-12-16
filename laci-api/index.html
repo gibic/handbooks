@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · Laci API handbook: learn Bun, Hono and SQLite</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="../index.html">← All handbooks</a>
+  <span class="book">Laci API handbook: learn Bun, Hono and
+SQLite</span>
+</header>
+<div class="layout">
+<aside class="sidebar">
+  <nav class="parts" aria-label="Parts">
+    <p class="side-label">Parts</p>
+    <ul>
+      <li class="current"><a href="index.html">Overview</a></li>
+      <li><a href="part-1.html">Part 1: Getting started</a></li>
+      <li><a href="part-2.html">Part 2: Hono, the web layer</a></li>
+      <li><a href="part-3.html">Part 3: SQLite, the data layer</a></li>
+      <li><a href="part-4.html">Part 4: Users and security</a></li>
+      <li><a href="part-5.html">Part 5: Features on top</a></li>
+      <li><a href="part-6.html">Part 6: Testing and running it</a></li>
+      <li><a href="appendices.html">Appendices</a></li>
+    </ul>
+  </nav>
+  <nav class="toc" aria-label="On this page">
+    <p class="side-label">On this page</p>
+<ul>
+<li><a href="#laci-api-handbook-learn-bun-hono-and-sqlite"
+id="toc-laci-api-handbook-learn-bun-hono-and-sqlite">Laci API handbook:
+learn Bun, Hono and SQLite</a>
+<ul>
+<li><a href="#about-this-handbook" id="toc-about-this-handbook">About
+this handbook</a></li>
+<li><a href="#outline" id="toc-outline">Outline</a></li>
+<li><a href="#decisions" id="toc-decisions">Decisions</a></li>
+</ul></li>
+</ul>
+  </nav>
+</aside>
+<main class="content">
+<h1 id="laci-api-handbook-learn-bun-hono-and-sqlite">Laci API handbook:
+learn Bun, Hono and SQLite</h1>
+<p>Dec 14, 2026 · @Gin</p>
+<h2 id="about-this-handbook">About this handbook</h2>
+<p>This handbook teaches backend basics by running and reading laci-api,
+a real bookmark API built on Bun, Hono and SQLite (through Drizzle ORM).
+Every chapter walks through real files on main at commit ca3386c (202
+tests), ends with one small exercise, and links the official docs for
+its topic.</p>
+<ul>
+<li><strong>Reader:</strong> someone who knows basic JavaScript
+(variables, functions, <code>if</code>, loops) but has never built a
+backend. Chapter 0 covers the rest.</li>
+<li><strong>What they do:</strong> run laci-api on their own machine in
+Chapter 2, then read, try and change it chapter by chapter.</li>
+<li><strong>Follow the history:</strong> the repo was built in small
+commits, in roughly this handbook's order. Each chapter names the commit
+where its code first appeared, so the reader can check it out and see
+the smaller version first.</li>
+<li><strong>Chapter shape:</strong> what you'll learn, the idea in plain
+words, a code walk through the real files, a Try it exercise, and
+Official docs.</li>
+<li><strong>Versions:</strong> Bun 1.4 (types 1.4.5), Hono 5.0.1,
+Drizzle ORM 0.45.4, drizzle-kit 0.31.11, Zod 4.6.7, TypeScript 7.0.2, as
+pinned in bun.lock.</li>
+<li><strong>Layout:</strong> one tab per part once the chapters are
+written, so each tab stays readable.</li>
+</ul>
+<h2 id="outline">Outline</h2>
+<p>The handbook has 23 chapters (0 to 22) in 6 parts, plus 2 appendices.
+Parts 2 and 3 carry the Hono and SQLite depth; Bun runs through every
+part.</p>
+<h3 id="part-1-getting-started">Part 1: Getting started</h3>
+<p><strong>0. Before you start: the JavaScript and TypeScript you
+need</strong></p>
+<ul>
+<li><strong>Learn:</strong> objects, functions,
+<code>async</code>/<code>await</code>, promises, JSON, imports, and
+TypeScript types and generics, only as far as laci-api uses them.</li>
+<li><strong>Code:</strong> <code>src/services/normalize.ts</code> (three
+small functions), <code>src/types.ts</code> (types that describe the
+app).</li>
+<li><strong>Docs:</strong> <a
+href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Async_JS/Promises">MDN:
+How to use promises</a>, <a
+href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/JSON">MDN:
+Working with JSON</a>, <a
+href="https://www.typescriptlang.org/docs/handbook/typescript-in-5-minutes.html">TypeScript
+for JavaScript programmers</a>, <a
+href="https://www.typescriptlang.org/docs/handbook/2/objects.html">TypeScript:
+Object types</a>, <a
+href="https://www.typescriptlang.org/docs/handbook/2/generics.html">TypeScript:
+Generics</a></li>
+</ul>
+<p><strong>1. What we're building: a bookmark API</strong></p>
+<ul>
+<li><strong>Learn:</strong> what an API is, HTTP methods, status codes
+and JSON bodies; laci-api's routes; how the folders are laid out.</li>
+<li><strong>Code:</strong> <code>README.md</code> (the API table), the
+layout in <code>CLAUDE.md</code>, <code>package.json</code>.</li>
+<li><strong>Docs:</strong> <a
+href="https://developer.mozilla.org/en-US/docs/Web/HTTP">MDN: HTTP</a>,
+<a
+href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Messages">MDN:
+HTTP messages</a>, <a
+href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status">MDN:
+HTTP status codes</a>, <a
+href="https://hono.dev/docs/concepts/motivation">Hono:
+Motivation</a></li>
+</ul>
+<p><strong>2. Meet Bun: install, run, watch</strong></p>
+<ul>
+<li><strong>Learn:</strong> install Bun, <code>bun install</code> and
+<code>bun.lock</code>, the four scripts (<code>dev</code>,
+<code>start</code>, <code>test</code>, <code>migrate</code>), watch
+mode, running TypeScript with no build step, <code>.env</code>
+loading.</li>
+<li><strong>Code:</strong> <code>package.json</code> scripts,
+<code>tsconfig.json</code>, <code>src/index.ts</code>,
+<code>.gitignore</code>. First commit to look at: <code>7cfc8b6</code>
+(first Hono server).</li>
+<li><strong>Docs:</strong> <a
+href="https://bun.com/docs/installation">Bun: Installation</a>, <a
+href="https://bun.com/docs/quickstart">Bun: Quickstart</a>, <a
+href="https://bun.com/docs/typescript">Bun: TypeScript</a>, <a
+href="https://bun.com/docs/pm/cli/install">Bun: bun install</a>, <a
+href="https://bun.com/docs/runtime/watch-mode">Bun: Watch mode</a>, <a
+href="https://bun.com/docs/runtime/environment-variables">Bun:
+Environment variables</a></li>
+</ul>
+<h3 id="part-2-hono-the-web-layer">Part 2: Hono, the web layer</h3>
+<p><strong>3. Your first Hono server</strong></p>
+<ul>
+<li><strong>Learn:</strong> how <code>Bun.serve</code> hands each
+request to <code>app.fetch</code>, a route, the Context <code>c</code>,
+<code>c.json</code> with a status code.</li>
+<li><strong>Code:</strong> <code>Bun.serve</code> in
+<code>src/index.ts</code>, <code>GET /api/health</code> in
+<code>src/app.ts</code>, <code>src/routes/tags.ts</code> (one short
+route). Commit <code>7cfc8b6</code>.</li>
+<li><strong>Docs:</strong> <a
+href="https://hono.dev/docs/getting-started/bun">Hono: Getting started
+with Bun</a>, <a href="https://hono.dev/docs/api/hono">Hono: App</a>, <a
+href="https://hono.dev/docs/api/routing">Hono: Routing</a>, <a
+href="https://hono.dev/docs/api/context">Hono: Context</a>, <a
+href="https://bun.com/docs/runtime/http/server">Bun: HTTP
+server</a></li>
+</ul>
+<p><strong>4. Structuring an app: sub-apps and dependencies</strong></p>
+<ul>
+<li><strong>Learn:</strong> <code>createApp(deps)</code> as a factory,
+sub-apps joined with <code>.route()</code>, chaining so types flow
+through, passing the database and network in (<code>AppDeps</code>,
+<code>AppEnv</code>), why route order matters (<code>/export</code>
+before <code>/:id</code>).</li>
+<li><strong>Code:</strong> <code>src/app.ts</code>,
+<code>src/types.ts</code>, the signatures of <code>authRoutes</code>,
+<code>bookmarkRoutes</code> and <code>tagRoutes</code>. Commit
+<code>1514317</code>.</li>
+<li><strong>Docs:</strong> <a
+href="https://hono.dev/docs/guides/best-practices">Hono: Best
+practices</a>, <a href="https://hono.dev/docs/api/routing">Hono:
+Routing</a>, <a href="https://hono.dev/docs/api/request">Hono:
+HonoRequest</a></li>
+</ul>
+<p><strong>5. Middleware</strong></p>
+<ul>
+<li><strong>Learn:</strong> the onion model and <code>next()</code>,
+<code>c.set</code>/<code>c.get</code>, the <code>X-Request-Id</code>
+header, a body size limit per path, <code>defineMiddleware</code>.</li>
+<li><strong>Code:</strong> <code>src/middleware/requestId.ts</code>,
+<code>bodyLimit</code> in <code>src/app.ts</code>,
+<code>.use(requireAuth(deps))</code> in
+<code>src/routes/bookmarks.ts</code>. Commits <code>1514317</code>
+(request ids) and <code>22c47ff</code> (body limit).</li>
+<li><strong>Docs:</strong> <a
+href="https://hono.dev/docs/concepts/middleware">Hono: Middleware
+concept</a>, <a href="https://hono.dev/docs/guides/middleware">Hono:
+Middleware guide</a>, <a
+href="https://hono.dev/docs/helpers/handler">Hono: Handler helper</a>,
+<a href="https://hono.dev/docs/middleware/builtin/body-limit">Hono: Body
+Limit</a>, <a
+href="https://hono.dev/docs/middleware/builtin/request-id">Hono: Request
+ID</a> (Hono's built-in version)</li>
+</ul>
+<p><strong>6. Checking input with Zod</strong></p>
+<ul>
+<li><strong>Learn:</strong> schemas, <code>coerce</code> and
+<code>default</code>, <code>transform</code> and <code>pipe</code>,
+<code>refine</code>, <code>safeParse</code>, the <code>validate()</code>
+wrapper and <code>c.req.valid()</code>; settings checked the same
+way.</li>
+<li><strong>Code:</strong> <code>src/middleware/validator.ts</code>,
+<code>CreateBookmark</code>, <code>PatchBookmark</code>,
+<code>ListQuery</code> and <code>TagList</code> in
+<code>src/routes/bookmarks.ts</code>,
+<code>src/services/normalize.ts</code>, <code>src/env.ts</code>. Commits
+<code>fb9fa92</code>, <code>1812770</code>.</li>
+<li><strong>Docs:</strong> <a
+href="https://hono.dev/docs/guides/validation">Hono: Validation</a>, <a
+href="https://zod.dev/basics">Zod: Basic usage</a>, <a
+href="https://zod.dev/api">Zod: Defining schemas</a>, <a
+href="https://zod.dev/error-customization">Zod: Customizing
+errors</a></li>
+</ul>
+<p><strong>7. Errors that are safe to show</strong></p>
+<ul>
+<li><strong>Learn:</strong> one error shape
+(<code>{ error, code, requestId }</code>), <code>AppError</code> and its
+status table, <code>onError</code> and <code>notFound</code>, turning
+library errors into clear codes, logging details without sending them to
+the client.</li>
+<li><strong>Code:</strong> <code>src/errors.ts</code>,
+<code>app.onError</code> and <code>app.notFound</code> in
+<code>src/app.ts</code>. Commit <code>22c47ff</code>.</li>
+<li><strong>Docs:</strong> <a
+href="https://hono.dev/docs/api/exception">Hono: Exception</a>, <a
+href="https://hono.dev/docs/api/hono">Hono: App</a>, <a
+href="https://bun.com/docs/runtime/http/error-handling">Bun: Error
+handling</a>, <a
+href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status">MDN:
+HTTP status codes</a></li>
+</ul>
+<h3 id="part-3-sqlite-the-data-layer">Part 3: SQLite, the data
+layer</h3>
+<p><strong>8. SQLite basics</strong></p>
+<ul>
+<li><strong>Learn:</strong> a database in one file, tables, rows and
+columns, a first <code>SELECT</code> and <code>INSERT</code>, poking at
+<code>data/laci.db</code> with the <code>sqlite3</code> shell and with
+<code>bun:sqlite</code> directly.</li>
+<li><strong>Code:</strong> <code>createDb</code> in
+<code>src/db/index.ts</code>, the health check query
+<code>select 1 from users limit 1</code>. Commit
+<code>28ee65f</code>.</li>
+<li><strong>Docs:</strong> <a
+href="https://www.sqlite.org/quickstart.html">SQLite in 5 minutes or
+less</a>, <a href="https://www.sqlite.org/whentouse.html">Appropriate
+uses for SQLite</a>, <a href="https://www.sqlite.org/cli.html">SQLite
+command-line shell</a>, <a href="https://www.sqlite.org/lang.html">SQL
+as understood by SQLite</a>, <a
+href="https://bun.com/docs/runtime/sqlite">Bun: SQLite</a></li>
+</ul>
+<p><strong>9. Designing the tables</strong></p>
+<ul>
+<li><strong>Learn:</strong> the four tables (users, bookmarks, tags,
+bookmark_tags), primary keys and UUIDv7 ids, foreign keys with
+<code>ON DELETE CASCADE</code>, unique indexes as the real guard, a
+many-to-many link table, booleans and times stored as integers.</li>
+<li><strong>Code:</strong> <code>src/db/schema.ts</code>,
+<code>drizzle/0000_users.sql</code>, <code>0001_bookmarks.sql</code>,
+<code>0002_tags.sql</code>. Commits <code>3c81580</code>,
+<code>ecdeb48</code>.</li>
+<li><strong>Docs:</strong> <a
+href="https://www.sqlite.org/lang_createtable.html">SQLite: CREATE
+TABLE</a>, <a href="https://www.sqlite.org/foreignkeys.html">SQLite:
+Foreign keys</a>, <a
+href="https://www.sqlite.org/lang_createindex.html">SQLite: CREATE
+INDEX</a>, <a href="https://www.sqlite.org/datatype3.html">SQLite:
+Datatypes</a>, <a
+href="https://orm.drizzle.team/docs/sqlite/sql-schema-declaration">Drizzle:
+Schema declaration</a>, <a
+href="https://orm.drizzle.team/docs/sqlite/column-types">Drizzle: SQLite
+column types</a>, <a
+href="https://orm.drizzle.team/docs/sqlite/indexes-constraints">Drizzle:
+Indexes and constraints</a>, <a
+href="https://bun.com/docs/runtime/utils">Bun: Utils</a></li>
+</ul>
+<p><strong>10. Connecting: Drizzle on bun:sqlite and the three
+pragmas</strong></p>
+<ul>
+<li><strong>Learn:</strong> what an ORM adds over raw SQL, strict mode,
+why <code>foreign_keys = ON</code>, WAL mode and
+<code>busy_timeout</code> are set on every connection.</li>
+<li><strong>Code:</strong> <code>src/db/index.ts</code>. Commit
+<code>28ee65f</code>.</li>
+<li><strong>Docs:</strong> <a
+href="https://orm.drizzle.team/docs/get-started/bun-sqlite-new">Drizzle:
+Get started with Bun SQLite</a>, <a
+href="https://orm.drizzle.team/docs/sqlite/connect-bun-sqlite">Drizzle:
+Bun SQLite connection</a>, <a
+href="https://www.sqlite.org/pragma.html#pragma_foreign_keys">SQLite:
+foreign_keys pragma</a>, <a
+href="https://www.sqlite.org/pragma.html#pragma_journal_mode">SQLite:
+journal_mode pragma</a>, <a
+href="https://www.sqlite.org/pragma.html#pragma_busy_timeout">SQLite:
+busy_timeout pragma</a>, <a
+href="https://www.sqlite.org/wal.html">SQLite: Write-ahead
+logging</a></li>
+</ul>
+<p><strong>11. Migrations: changing the database safely</strong></p>
+<ul>
+<li><strong>Learn:</strong> generating SQL from the schema with
+drizzle-kit, the migration journal, applying migrations at start, never
+editing an applied migration, a data migration that cleans old
+rows.</li>
+<li><strong>Code:</strong> <code>drizzle.config.ts</code>,
+<code>drizzle/*.sql</code> and <code>drizzle/meta/_journal.json</code>,
+<code>src/db/migrate.ts</code> (<code>normalizeStoredUrls</code>),
+<code>0003_token_version.sql</code>,
+<code>0004_rich_metadata.sql</code>. Commit <code>a1553ab</code>.</li>
+<li><strong>Docs:</strong> <a
+href="https://orm.drizzle.team/docs/sqlite/migrations">Drizzle:
+Migrations</a>, <a
+href="https://orm.drizzle.team/docs/sqlite/drizzle-kit-generate">Drizzle:
+drizzle-kit generate</a>, <a
+href="https://orm.drizzle.team/docs/sqlite/drizzle-kit-migrate">Drizzle:
+drizzle-kit migrate</a>, <a
+href="https://orm.drizzle.team/docs/sqlite/drizzle-config-file">Drizzle:
+Config file</a></li>
+</ul>
+<p><strong>12. Reading data</strong></p>
+<ul>
+<li><strong>Learn:</strong> <code>select</code>, <code>where</code>,
+<code>and</code>/<code>or</code>/<code>eq</code>; a left join with
+<code>count</code> and <code>groupBy</code>; <code>findFirst</code>;
+search with <code>LIKE</code> and escaping; an <code>exists</code>
+subquery for the tag filter; cursor pagination with row values; why the
+<code>(user_id, created_at, id)</code> index exists.</li>
+<li><strong>Code:</strong> <code>src/routes/tags.ts</code>,
+<code>GET /</code> in <code>src/routes/bookmarks.ts</code>,
+<code>decodeCursor</code>/<code>encodeCursor</code>,
+<code>loadTags</code>, <code>getOwned</code>. Commits
+<code>ce384f8</code>, <code>cfb51d2</code>.</li>
+<li><strong>Docs:</strong> <a
+href="https://orm.drizzle.team/docs/sqlite/select">Drizzle: Select</a>,
+<a href="https://orm.drizzle.team/docs/sqlite/operators">Drizzle:
+Filters</a>, <a
+href="https://orm.drizzle.team/docs/sqlite/joins">Drizzle: Joins</a>, <a
+href="https://orm.drizzle.team/docs/sqlite/rqb">Drizzle: Relational
+queries</a>, <a href="https://orm.drizzle.team/docs/sqlite/sql">Drizzle:
+sql operator</a>, <a
+href="https://www.sqlite.org/lang_select.html">SQLite: SELECT</a>, <a
+href="https://www.sqlite.org/lang_expr.html">SQLite: Expressions and
+LIKE</a>, <a href="https://www.sqlite.org/rowvalue.html">SQLite: Row
+values</a>, <a href="https://www.sqlite.org/optoverview.html">SQLite:
+Query optimizer overview</a></li>
+</ul>
+<p><strong>13. Writing data safely</strong></p>
+<ul>
+<li><strong>Learn:</strong> <code>insert ... returning</code>,
+<code>update</code>, <code>delete</code>; transactions in synchronous
+<code>bun:sqlite</code> (no <code>await</code> inside); doing slow work
+before the transaction; a unique-constraint error turned into 409;
+<code>INSERT OR IGNORE</code>; cleaning up unused tags; every query
+filtered by owner, so another user's row is a 404.</li>
+<li><strong>Code:</strong> <code>POST /</code>, <code>PATCH /:id</code>
+and <code>DELETE /:id</code> in <code>src/routes/bookmarks.ts</code>,
+<code>linkTags</code>, <code>deleteOrphanTags</code>,
+<code>importEntries</code>, <code>toAppError</code> in
+<code>src/errors.ts</code>. Commits <code>ce384f8</code>,
+<code>cfb51d2</code>.</li>
+<li><strong>Docs:</strong> <a
+href="https://orm.drizzle.team/docs/sqlite/insert">Drizzle: Insert</a>,
+<a href="https://orm.drizzle.team/docs/sqlite/update">Drizzle:
+Update</a>, <a
+href="https://orm.drizzle.team/docs/sqlite/delete">Drizzle: Delete</a>,
+<a href="https://orm.drizzle.team/docs/sqlite/transactions">Drizzle:
+Transactions</a>, <a
+href="https://www.sqlite.org/lang_insert.html">SQLite: INSERT</a>, <a
+href="https://www.sqlite.org/lang_returning.html">SQLite: RETURNING</a>,
+<a href="https://www.sqlite.org/lang_conflict.html">SQLite: ON
+CONFLICT</a>, <a
+href="https://www.sqlite.org/lang_transaction.html">SQLite:
+Transactions</a>, <a
+href="https://www.sqlite.org/isolation.html">SQLite: Isolation</a></li>
+</ul>
+<h3 id="part-4-users-and-security">Part 4: Users and security</h3>
+<p><strong>14. Accounts and passwords</strong></p>
+<ul>
+<li><strong>Learn:</strong> register and login, hashing with argon2id
+through <code>Bun.password</code>, why a dummy hash keeps login timing
+the same, normalized emails, a unique email index.</li>
+<li><strong>Code:</strong> <code>/register</code> and
+<code>/login</code> in <code>src/routes/auth.ts</code>,
+<code>DUMMY_HASH</code>, <code>normalizeEmail</code>. Commit
+<code>e532aa3</code>.</li>
+<li><strong>Docs:</strong> <a
+href="https://bun.com/docs/runtime/hashing">Bun: Hashing</a></li>
+</ul>
+<p><strong>15. Logging in with JWT</strong></p>
+<ul>
+<li><strong>Learn:</strong> what a token holds (<code>sub</code>,
+<code>ver</code>, <code>iat</code>, <code>exp</code>), signing with
+HS256, the <code>jwt</code> middleware, the extra checks in
+<code>requireAuth</code>, a token version that logs out every device,
+changing the password, deleting an account.</li>
+<li><strong>Code:</strong> <code>signToken</code>,
+<code>/password</code>, <code>/logout-all</code> and
+<code>DELETE /me</code> in <code>src/routes/auth.ts</code>,
+<code>src/middleware/auth.ts</code>, <code>users.tokenVersion</code> in
+<code>src/db/schema.ts</code>. Commits <code>40a7830</code>,
+<code>7ef93c5</code>, <code>ca3386c</code>.</li>
+<li><strong>Docs:</strong> <a
+href="https://hono.dev/docs/middleware/builtin/jwt">Hono: JWT
+middleware</a>, <a href="https://hono.dev/docs/helpers/jwt">Hono: JWT
+helper</a></li>
+</ul>
+<p><strong>16. Rate limits</strong></p>
+<ul>
+<li><strong>Learn:</strong> a fixed-window counter in memory, the
+<code>Retry-After</code> header, keying by IP (one IPv6 /64 counts as
+one client), reading the real client IP behind a trusted proxy.</li>
+<li><strong>Code:</strong> <code>src/middleware/rateLimit.ts</code>
+(<code>createRateLimiter</code>, <code>clientKey</code>,
+<code>clientIp</code>, <code>parseTrustedProxies</code>), the limiters
+in <code>src/app.ts</code>, <code>TRUSTED_PROXY</code> in
+<code>src/env.ts</code>. Commits <code>40a7830</code>,
+<code>c3e9510</code>.</li>
+<li><strong>Docs:</strong> <a
+href="https://bun.com/docs/runtime/http/server">Bun: HTTP server</a>
+(<code>requestIP</code>), <a
+href="https://nodejs.org/api/net.html">Node.js: net</a>
+(<code>BlockList</code>, <code>isIP</code>), <a
+href="https://hono.dev/docs/helpers/conninfo">Hono: ConnInfo helper</a>
+(Hono's other way to get the IP), <a
+href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status">MDN:
+HTTP status codes</a></li>
+</ul>
+<p><strong>17. Fetching other websites safely (SSRF)</strong></p>
+<ul>
+<li><strong>Learn:</strong> what server-side request forgery is, blocked
+address ranges, checking DNS answers, pinning the request to the checked
+IP, re-checking every redirect, passing <code>fetch</code> and DNS in as
+<code>NetDeps</code> so tests never touch the network.</li>
+<li><strong>Code:</strong> <code>src/services/ssrf.ts</code>
+(<code>isBlockedIp</code>, <code>assertUrlAllowed</code>,
+<code>safeFetch</code>), the real <code>NetDeps</code> in
+<code>src/index.ts</code>. Commits <code>f7a65be</code>,
+<code>31586f4</code>, <code>7b4a961</code>, <code>bd80fbf</code>.</li>
+<li><strong>Docs:</strong> <a
+href="https://bun.com/docs/runtime/networking/fetch">Bun: fetch</a>, <a
+href="https://bun.com/docs/runtime/networking/dns">Bun: DNS</a>, <a
+href="https://nodejs.org/api/dns.html">Node.js: dns</a>, <a
+href="https://nodejs.org/api/net.html">Node.js: net</a>, <a
+href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch">MDN:
+Using the Fetch API</a></li>
+</ul>
+<h3 id="part-5-features-on-top">Part 5: Features on top</h3>
+<p><strong>18. Reading page details</strong></p>
+<ul>
+<li><strong>Learn:</strong> a timeout and a size cap on a fetch,
+decoding the page's charset, reading <code>og:</code> tags with
+linkedom, making image links absolute, cutting text without breaking an
+emoji, the refresh route.</li>
+<li><strong>Code:</strong> <code>scrapeMetadata</code> in
+<code>src/services/metadata.ts</code>, <code>cut</code> in
+<code>src/services/text.ts</code>, <code>POST /:id/refresh</code> in
+<code>src/routes/bookmarks.ts</code>. Commit <code>10a4079</code>.</li>
+<li><strong>Docs:</strong> <a
+href="https://www.npmjs.com/package/linkedom">linkedom on npm</a>, <a
+href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter">MDN:
+Intl.Segmenter</a>, <a
+href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch">MDN:
+Using the Fetch API</a></li>
+</ul>
+<p><strong>19. Import and export</strong></p>
+<ul>
+<li><strong>Learn:</strong> parsing the bookmark file every browser
+exports, a 5 MB body limit on one route, inserting thousands of rows in
+chunks, skipping duplicates, writing the same file format back out.</li>
+<li><strong>Code:</strong> <code>parseBookmarkFile</code> and
+<code>toBookmarkFile</code> in
+<code>src/services/bookmarkFile.ts</code>, <code>POST /import</code> and
+<code>GET /export</code> in <code>src/routes/bookmarks.ts</code>. Commit
+<code>5147372</code>.</li>
+<li><strong>Docs:</strong> <a
+href="https://hono.dev/docs/middleware/builtin/body-limit">Hono: Body
+Limit</a>, <a href="https://hono.dev/docs/api/request">Hono:
+HonoRequest</a>, <a
+href="https://orm.drizzle.team/docs/sqlite/insert">Drizzle: Insert</a>,
+<a href="https://www.sqlite.org/lang_conflict.html">SQLite: ON
+CONFLICT</a></li>
+</ul>
+<p><strong>20. A typed client for free</strong></p>
+<ul>
+<li><strong>Learn:</strong> exporting <code>AppType</code>,
+<code>hc&lt;AppType&gt;</code> giving typed calls with no extra code, a
+small command-line client, saving a token file only you can read.</li>
+<li><strong>Code:</strong> <code>AppType</code> in
+<code>src/app.ts</code>, <code>src/client.ts</code>. Commit
+<code>2afe27a</code>.</li>
+<li><strong>Docs:</strong> <a
+href="https://hono.dev/docs/guides/rpc">Hono: RPC</a>, <a
+href="https://bun.com/docs/runtime/file-io">Bun: File I/O</a></li>
+</ul>
+<h3 id="part-6-testing-and-running-it">Part 6: Testing and running
+it</h3>
+<p><strong>21. Testing with bun test</strong></p>
+<ul>
+<li><strong>Learn:</strong> testing through HTTP with
+<code>app.request</code>, a fresh in-memory database per test, fake
+<code>fetch</code> and DNS, silencing expected error logs, one failing
+test per bug fix.</li>
+<li><strong>Code:</strong> <code>tests/helpers.ts</code>
+(<code>testApp</code>, <code>testAppWithDb</code>, <code>fakeNet</code>,
+<code>fakeFetch</code>, <code>fakeLookup</code>),
+<code>tests/tags.test.ts</code>, <code>tests/app.test.ts</code>. Commits
+<code>7999ea6</code>, <code>c1de862</code>.</li>
+<li><strong>Docs:</strong> <a href="https://bun.com/docs/test">Bun: Test
+runner</a>, <a href="https://bun.com/docs/test/writing-tests">Bun:
+Writing tests</a>, <a href="https://bun.com/docs/test/mocks">Bun:
+Mocks</a>, <a href="https://bun.com/docs/test/lifecycle">Bun: Lifecycle
+hooks</a>, <a href="https://hono.dev/docs/guides/testing">Hono: Testing
+guide</a>, <a href="https://hono.dev/docs/helpers/testing">Hono: Testing
+helper</a></li>
+</ul>
+<p><strong>22. Running it for real</strong></p>
+<ul>
+<li><strong>Learn:</strong> the required settings, migrate then start,
+running behind Nginx or Cloudflare, where the data file lives and what
+the WAL files are.</li>
+<li><strong>Code:</strong> the Run and settings sections of
+<code>README.md</code>, the <code>start</code> script,
+<code>src/env.ts</code>.</li>
+<li><strong>Docs:</strong> <a
+href="https://bun.com/docs/runtime/environment-variables">Bun:
+Environment variables</a>, <a
+href="https://www.sqlite.org/wal.html">SQLite: Write-ahead logging</a>,
+<a href="https://www.sqlite.org/whentouse.html">Appropriate uses for
+SQLite</a></li>
+</ul>
+<h3 id="appendices">Appendices</h3>
+<ul>
+<li><strong>A. How the code grew:</strong> the 35 commits from
+<code>6759833</code> (init) to <code>ca3386c</code>, grouped by chapter,
+with the <code>git checkout</code> command for each, so the reader can
+rebuild the API step by step.</li>
+<li><strong>B. Glossary:</strong> API, route, middleware, schema,
+migration, transaction, index, token, hash, SSRF and the other terms,
+one line each.</li>
+</ul>
+<p>All links were checked on Dec 14, 2026 against each site's own
+navigation or index page.</p>
+<h2 id="decisions">Decisions</h2>
+<ul>
+<li><strong>Outline:</strong> approved by Gin on Dec 14, 2026, and
+written as outlined.</li>
+<li><strong>Starting level:</strong> basic JavaScript, as above.</li>
+<li><strong>Language:</strong> English. Code, file names and the
+official docs are in English too.</li>
+</ul>
+<nav class="pager">
+<span></span>
+<a class="next" href="part-1.html">Part 1: Getting started →</a>
+</nav>
+</main>
+</div>
+</body>
+</html>

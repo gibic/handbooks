@@ -1,0 +1,2346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Payload CMS for beginners</title>
+<meta name="claude:search" content="A beginner-friendly, hands-on tutorial for Payload CMS 3.96. It builds a small music-release site inside Next.js across 21 chapters, from installing Node.js and MongoDB to collections, access control, hooks, uploads, drafts, live preview, localization, plugins, migrations, background jobs, testing and deployment. Each chapter has plain-words summaries, new words, checkpoints, stuck tips, exercises and links to the official docs.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #120d0b);
+  --ink: light-dark(#111111, #f3ece8);
+  --muted: light-dark(#5b5550, #b3a9a3);
+  --line: light-dark(#e4dfdb, #2e2522);
+  --panel: light-dark(#f6f3f1, #1c1513);
+  --verm: light-dark(#ff4a1c, #ff6a42);
+  --mass: light-dark(#ff4a1c, #d9431d);
+  --on-mass: #120d0b;
+  --code-bg: light-dark(#f4f1ef, #1a1311);
+  --check-bg: light-dark(#eef6ee, #14201a);
+  --check-line: light-dark(#bcd9bf, #2c4a33);
+  --heads-bg: light-dark(#fff3e8, #2a1a12);
+  --display: "Sofia Sans Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --text: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+:root[data-theme="dark"]{color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 var(--text);-webkit-text-size-adjust:100%}
+a{color:inherit;text-decoration-color:var(--verm);text-decoration-thickness:2px;text-underline-offset:3px}
+a:hover{color:var(--verm)}
+code,kbd{font-family:var(--mono);font-size:.86em}
+:not(pre)>code{background:var(--code-bg);padding:.1em .35em;border-radius:4px;overflow-wrap:anywhere}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .35em;background:var(--panel)}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px}
+
+/* hero */
+.hero{background:var(--mass);color:var(--on-mass)}
+.hero .wrap{max-width:1080px;display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;padding-top:48px;padding-bottom:44px;min-height:min(560px,62vh)}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(52px,9vw,104px);line-height:.9;margin:0 0 18px;letter-spacing:-.01em}
+.hero .sub{font-size:19px;line-height:1.5;margin:0 0 14px;max-width:34ch}
+.hero .ver{font-size:14px;opacity:.85;margin:0}
+.hero .ver p{margin:0}
+.hero .ver code{background:rgba(0,0,0,.1)}
+.hero a{text-decoration-color:currentColor}
+.hero svg{width:100%;height:auto;display:block}
+.hero svg text{font-family:var(--text);fill:currentColor}
+.hero .cta{display:inline-block;margin-top:20px;background:var(--on-mass);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;text-decoration:none;font-size:16px}
+.hero .cta:hover{color:#fff;opacity:.9}
+
+/* nav */
+nav.chapters{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.chapters .inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:8px 20px}
+nav.chapters .scroll{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;flex:1;padding:2px 0}
+nav.chapters a{flex:0 0 auto;min-width:34px;height:34px;display:grid;place-items:center;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;color:var(--muted)}
+nav.chapters a:hover{background:var(--panel);color:var(--ink)}
+nav.chapters a.is-done{color:var(--ink);background:var(--panel);box-shadow:inset 0 -3px 0 var(--verm)}
+nav.chapters a.is-here{outline:2px solid var(--verm);outline-offset:-2px;color:var(--ink)}
+nav.chapters a.wide{padding:0 10px}
+.progress{flex:0 0 auto;font-size:13px;color:var(--muted);white-space:nowrap}
+.progress b{color:var(--ink)}
+
+/* sections */
+main{padding-bottom:80px}
+.intro{padding-top:40px}
+h2,h3{line-height:1.2}
+.intro h2,.part h2,.chead h2,.end h2{font-family:var(--display);font-weight:800;letter-spacing:-.005em}
+.intro h2{font-size:40px;margin:0 0 12px}
+.toc{list-style:none;padding:0;margin:24px 0 0;border-top:1px solid var(--line)}
+.toc li a{display:grid;grid-template-columns:44px 1fr 24px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);text-decoration:none}
+.toc li a:hover{background:var(--panel)}
+.toc .tn{font-weight:700;color:var(--muted)}
+.toc .tpart{font-weight:700;padding:22px 4px 8px;border-bottom:1px solid var(--line);font-size:15px}
+.toc .tick{width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
+.toc .tick.on{background:var(--verm);border-color:var(--verm)}
+.part{margin:64px 0 0;padding:28px 0 0;border-top:6px solid var(--ink)}
+.part h2{font-size:clamp(34px,6vw,48px);margin:0}
+.part p{color:var(--muted);margin:6px 0 0}
+.chapter{padding-top:52px}
+.chead .num{margin:0;font-weight:600;color:var(--verm);font-size:15px}
+.chead h2{font-size:clamp(32px,5.4vw,44px);margin:2px 0 18px}
+.body h3,.chapter h3{font-size:20px;margin:30px 0 8px}
+.body p,.body li{max-width:70ch}
+.body table,.chapter table{border-collapse:collapse;font-size:15px;width:100%;min-width:480px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;background:var(--panel)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0}
+pre{margin:0;overflow-x:auto;padding:14px 16px;background:var(--code-bg);font-size:14px;line-height:1.55;border-radius:0 0 10px 10px}
+pre code{font-size:inherit;background:none;padding:0}
+.codebox{margin:14px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.codebar{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 14px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--panel)}
+.codebar button{font:600 12px var(--text);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
+.codebar button:hover{border-color:var(--verm)}
+aside{border-radius:12px;padding:14px 18px;margin:16px 0}
+aside p{margin:0}
+aside .tag{font-weight:700;font-size:14px;margin-bottom:4px}
+aside.plain{background:var(--panel);font-size:18px}
+aside.plain .tag{color:var(--verm)}
+aside.heads{background:var(--heads-bg)}
+aside.check{background:var(--check-bg);border:1px solid var(--check-line)}
+aside.check p:last-child::before{content:"You should now see: ";font-weight:600}
+details{border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:0 18px}
+details>summary{cursor:pointer;font-weight:600;padding:12px 0;list-style-position:outside}
+details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+dl{margin:0 0 12px}
+dl div{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:12px;padding:5px 0}
+dt{font-weight:600}
+dd{margin:0;color:var(--ink)}
+details ul{margin:0 0 14px;padding-left:20px}
+details li{margin:6px 0}
+.docs{background:var(--panel);border-radius:10px;padding:12px 16px;font-size:15px}
+.docs .lbl{font-weight:700;margin-right:6px}
+label.done{display:flex;gap:10px;align-items:center;margin:26px 0 0;padding:14px 18px;border:2px dashed var(--line);border-radius:12px;font-weight:600;cursor:pointer}
+label.done:has(input:checked){border-style:solid;border-color:var(--verm)}
+label.done input{width:20px;height:20px;accent-color:var(--verm)}
+.end{padding-top:64px}
+.end h2{font-size:40px;margin:0 0 12px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:24px 0 40px}
+
+@media (max-width:760px){
+  .hero .wrap{grid-template-columns:1fr;padding-top:32px;min-height:0}
+  .hero svg{max-width:460px}
+  body{font-size:16px}
+  dl div{grid-template-columns:1fr;gap:0}
+  .progress .long{display:none}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Learn Payload CMS</h1>
+      <p class="sub">A step-by-step course for beginners. Build a small music-release site and learn how Payload works, one chapter at a time.</p>
+      <div class="ver"><p>This tutorial teaches Payload 3.96.0, the latest stable release on npm (published 10 Dec 2026), by building one small app chapter by chapter. Payload 4.0 is in beta (<code>4.0.0-beta.14</code>); where the docs already flag a v4 change, the chapter says so.</p></div>
+      <a class="cta" href="#ch-0">Start with Chapter 0</a>
+    </div>
+    <svg viewBox="0 0 520 400" role="img" aria-label="Diagram: a browser talks to one Next.js app that holds your site, the admin panel and the API; all three use Payload core, which talks to MongoDB through a database adapter.">
+      <g fill="none" stroke="currentColor" stroke-width="2.5">
+        <rect x="170" y="8" width="180" height="44" rx="22"/>
+        <rect x="16" y="86" width="488" height="200" rx="14"/>
+        <rect x="36" y="128" width="140" height="58" rx="8"/>
+        <rect x="190" y="128" width="140" height="58" rx="8"/>
+        <rect x="344" y="128" width="140" height="58" rx="8"/>
+        <rect x="36" y="214" width="448" height="54" rx="8" fill="currentColor" fill-opacity=".1"/>
+        <path d="M260 52 V84 M106 186 V212 M260 186 V212 M414 186 V212 M260 286 V316"/>
+        <path d="M253 77 l7 9 l7 -9 M99 205 l7 9 l7 -9 M253 205 l7 9 l7 -9 M407 205 l7 9 l7 -9 M253 309 l7 9 l7 -9"/>
+        <ellipse cx="260" cy="330" rx="120" ry="12"/>
+        <path d="M140 330 V378 A120 12 0 0 0 380 378 V330"/>
+      </g>
+      <text x="260" y="36" text-anchor="middle" font-size="16" font-weight="600">Browser or editor</text>
+      <text x="32" y="112" font-size="14" font-weight="700">One Next.js app</text>
+      <text x="106" y="153" text-anchor="middle" font-size="15" font-weight="600">Your site</text>
+      <text x="106" y="173" text-anchor="middle" font-size="12">(frontend)</text>
+      <text x="260" y="153" text-anchor="middle" font-size="15" font-weight="600">/admin</text>
+      <text x="260" y="173" text-anchor="middle" font-size="12">admin panel</text>
+      <text x="414" y="153" text-anchor="middle" font-size="15" font-weight="600">/api</text>
+      <text x="414" y="173" text-anchor="middle" font-size="12">REST and GraphQL</text>
+      <text x="260" y="238" text-anchor="middle" font-size="15" font-weight="700">Payload core</text>
+      <text x="260" y="257" text-anchor="middle" font-size="12">access rules, hooks, validation</text>
+      <text x="260" y="362" text-anchor="middle" font-size="15" font-weight="600">MongoDB</text>
+      <text x="270" y="304" font-size="12">database adapter</text>
+    </svg>
+  </div>
+</header>
+
+<nav class="chapters" aria-label="Chapters">
+  <div class="inner">
+    <div class="scroll">
+      <a href="#start" class="wide">Start</a>
+      <a href="#ch-0" title="Before you start" data-nav="0">0</a><a href="#ch-1" title="How Payload 3 fits inside Next.js" data-nav="1">1</a><a href="#ch-2" title="Create the project and tour the folders" data-nav="2">2</a><a href="#ch-3" title="The Payload config" data-nav="3">3</a><a href="#ch-4" title="Collections and fields" data-nav="4">4</a><a href="#ch-5" title="Globals" data-nav="5">5</a><a href="#ch-6" title="The MongoDB adapter" data-nav="6">6</a><a href="#ch-7" title="Access control" data-nav="7">7</a><a href="#ch-8" title="Hooks" data-nav="8">8</a><a href="#ch-9" title="Local API, REST and GraphQL" data-nav="9">9</a><a href="#ch-10" title="Authentication" data-nav="10">10</a><a href="#ch-11" title="Uploads and media" data-nav="11">11</a><a href="#ch-12" title="Customizing the admin panel" data-nav="12">12</a><a href="#ch-13" title="Versions and drafts" data-nav="13">13</a><a href="#ch-14" title="Preview and live preview" data-nav="14">14</a><a href="#ch-15" title="Localization" data-nav="15">15</a><a href="#ch-16" title="Plugins, and writing your own" data-nav="16">16</a><a href="#ch-17" title="Migrations" data-nav="17">17</a><a href="#ch-18" title="The jobs queue" data-nav="18">18</a><a href="#ch-19" title="Testing" data-nav="19">19</a><a href="#ch-20" title="Deployment" data-nav="20">20</a>
+      <a href="#glossary" class="wide">Glossary</a>
+      <a href="#checked" class="wide">Notes</a>
+    </div>
+    <div class="progress"><b id="doneCount">0</b> of 21<span class="long"> finished</span></div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section class="intro" id="start">
+    <h2>How this course works</h2>
+    
+<p>This is a hands-on course for people who are new to Payload, and new to content management systems in general. You build one small website, a music-release site called Release Room, one chapter at a time. Each step adds a little code and shows you what changed.</p>
+<p><strong>What you should know first.</strong> Basic JavaScript (functions, objects, <code>async</code>/<code>await</code>) and a little React. TypeScript and Next.js help, but each chapter explains what it uses. If you have never installed Node.js or used a terminal, start with Chapter 0.</p>
+<p><strong>How to read a chapter.</strong> Each one opens with a short <em>In plain words</em> box and a list of new words. Then come the steps, a link to the official docs, a <em>Checkpoint</em> that tells you what you should see before moving on, and tips for when you get stuck. Tick <em>I finished this chapter</em> at the end; this browser remembers your progress.</p>
+<p><strong>Suggested path.</strong> Part 1 (Chapters 0 to 11) is the core: after it you can build and run a real Payload site. Part 2 (Chapters 12 to 20) adds drafts, preview, languages, plugins and deployment. Going in order works, except that Chapter 12 is easier after Chapter 13.</p>
+<p><strong>The project: Release Room.</strong> A small music-release site. Editors add releases (title, slug, cover art, release date, a track list, a status), upload media, and edit one settings document for the site. The public frontend lists published releases. Along the way you add roles, a slug hook, a webhook that fires on publish, drafts, live preview, two languages, a small plugin of your own, a background job and tests.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Collection or global</th>
+<th>What it holds</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>users</code></td>
+<td>Editors and admins who log in</td>
+<td>2, 7, 10</td>
+</tr>
+<tr>
+<td><code>media</code></td>
+<td>Uploaded images (cover art)</td>
+<td>11</td>
+</tr>
+<tr>
+<td><code>artists</code></td>
+<td>Artist name and bio</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>releases</code></td>
+<td>The main content, with tracks</td>
+<td>4, 8, 13</td>
+</tr>
+<tr>
+<td><code>site-settings</code> (global)</td>
+<td>Site name and nav links</td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+    <h3>Chapters</h3>
+    <ol class="toc"><li class="tpart">Part 1: the basics</li><li><a href="#ch-0"><span class="tn">0</span><span class="tt">Before you start</span><span class="tick" data-tick="0" aria-hidden="true"></span></a></li><li><a href="#ch-1"><span class="tn">1</span><span class="tt">How Payload 3 fits inside Next.js</span><span class="tick" data-tick="1" aria-hidden="true"></span></a></li><li><a href="#ch-2"><span class="tn">2</span><span class="tt">Create the project and tour the folders</span><span class="tick" data-tick="2" aria-hidden="true"></span></a></li><li><a href="#ch-3"><span class="tn">3</span><span class="tt">The Payload config</span><span class="tick" data-tick="3" aria-hidden="true"></span></a></li><li><a href="#ch-4"><span class="tn">4</span><span class="tt">Collections and fields</span><span class="tick" data-tick="4" aria-hidden="true"></span></a></li><li><a href="#ch-5"><span class="tn">5</span><span class="tt">Globals</span><span class="tick" data-tick="5" aria-hidden="true"></span></a></li><li><a href="#ch-6"><span class="tn">6</span><span class="tt">The MongoDB adapter</span><span class="tick" data-tick="6" aria-hidden="true"></span></a></li><li><a href="#ch-7"><span class="tn">7</span><span class="tt">Access control</span><span class="tick" data-tick="7" aria-hidden="true"></span></a></li><li><a href="#ch-8"><span class="tn">8</span><span class="tt">Hooks</span><span class="tick" data-tick="8" aria-hidden="true"></span></a></li><li><a href="#ch-9"><span class="tn">9</span><span class="tt">Local API, REST and GraphQL</span><span class="tick" data-tick="9" aria-hidden="true"></span></a></li><li><a href="#ch-10"><span class="tn">10</span><span class="tt">Authentication</span><span class="tick" data-tick="10" aria-hidden="true"></span></a></li><li><a href="#ch-11"><span class="tn">11</span><span class="tt">Uploads and media</span><span class="tick" data-tick="11" aria-hidden="true"></span></a></li><li class="tpart">Part 2: when you're ready</li><li><a href="#ch-12"><span class="tn">12</span><span class="tt">Customizing the admin panel</span><span class="tick" data-tick="12" aria-hidden="true"></span></a></li><li><a href="#ch-13"><span class="tn">13</span><span class="tt">Versions and drafts</span><span class="tick" data-tick="13" aria-hidden="true"></span></a></li><li><a href="#ch-14"><span class="tn">14</span><span class="tt">Preview and live preview</span><span class="tick" data-tick="14" aria-hidden="true"></span></a></li><li><a href="#ch-15"><span class="tn">15</span><span class="tt">Localization</span><span class="tick" data-tick="15" aria-hidden="true"></span></a></li><li><a href="#ch-16"><span class="tn">16</span><span class="tt">Plugins, and writing your own</span><span class="tick" data-tick="16" aria-hidden="true"></span></a></li><li><a href="#ch-17"><span class="tn">17</span><span class="tt">Migrations</span><span class="tick" data-tick="17" aria-hidden="true"></span></a></li><li><a href="#ch-18"><span class="tn">18</span><span class="tt">The jobs queue</span><span class="tick" data-tick="18" aria-hidden="true"></span></a></li><li><a href="#ch-19"><span class="tn">19</span><span class="tt">Testing</span><span class="tick" data-tick="19" aria-hidden="true"></span></a></li><li><a href="#ch-20"><span class="tn">20</span><span class="tt">Deployment</span><span class="tick" data-tick="20" aria-hidden="true"></span></a></li></ol>
+  </section>
+
+  <div class="part"><h2>Part 1: the basics</h2><p>Chapters 0 to 11. After these you can build and run a real Payload site.</p></div>
+<section class="chapter" id="ch-0">
+<header class="chead"><p class="num">Chapter 0</p><h2>Before you start</h2></header>
+<aside class="plain"><p class="tag">In plain words</p><p>You need four things on your computer: Node.js, pnpm, Docker and a code editor. This chapter installs them and starts the database the tutorial uses.</p></aside><details class="words" open><summary>New words in this chapter</summary><dl><div><dt>Terminal</dt><dd>the text window where you type commands</dd></div><div><dt>Package manager</dt><dd>a tool (here pnpm) that downloads the libraries your project uses</dd></div><div><dt>JSON</dt><dd>a text format for data, like <code>{ "title": "Night Drive" }</code></dd></div><div><dt>Port</dt><dd>a numbered door on your computer that a program listens on, like 3000 or 27017</dd></div></dl></details>
+<div class="body">
+<p class="lede">Before the first command, here is what Payload is and what to install.</p>
+
+<h3>What a CMS is</h3>
+<p>A <strong>content management system</strong> (CMS) lets people edit a website's content, like text, images and dates, in a form, without touching code. Developers decide in code what that content looks like: which fields a release has, who may edit it. Editors fill it in.</p>
+<p>A <strong>headless</strong> CMS stores the content and hands it out through an API, but does not decide how your website looks. You build the pages yourself and ask the CMS for the data.</p>
+<p><strong>Payload</strong> is an open-source, headless CMS written in TypeScript. You describe your content in a config file, and Payload builds the database storage, an admin panel for editors and an API. Since version 3, Payload lives inside a Next.js app, so your website and your CMS are one project.</p>
+
+<h3>What to install</h3>
+<ol>
+<li><strong>Node.js</strong>, version <code>^22.23.5</code>, <code>^24.22.3</code> or <code>&gt;=26.13.1</code> (Payload 3.96.0's stated range). Download it from <a href="https://nodejs.org/en/download" target="_blank" rel="noopener">nodejs.org</a>, then check it in a terminal:
+<pre><code class="language-bash">node -v</code></pre></li>
+<li><strong>pnpm</strong>, the package manager Payload prefers. Install it with npm, which comes with Node.js (<a href="https://pnpm.io/installation" target="_blank" rel="noopener">pnpm install guide</a>):
+<pre><code class="language-bash">npm install -g pnpm@latest
+pnpm -v</code></pre></li>
+<li><strong>Docker</strong>, to run a MongoDB database on your computer without installing it by hand. Pick Docker Desktop on <a href="https://docs.docker.com/get-started/get-docker/" target="_blank" rel="noopener">Docker's Get Docker page</a>; it is the easiest choice on a laptop.</li>
+<li><strong>A code editor.</strong> <a href="https://code.visualstudio.com/" target="_blank" rel="noopener">Visual Studio Code</a> is free and shows TypeScript errors as you type.</li>
+</ol>
+
+<h3>Start a MongoDB database</h3>
+<p>With Docker running, this starts MongoDB in the background on port 27017, the port the tutorial's <code>DATABASE_URL</code> uses:</p>
+<pre><code class="language-bash">docker run -d --name release-room-mongo -p 27017:27017 mongo</code></pre>
+<p>Check it is running with <code>docker ps</code>. Next time, start it again with <code>docker start release-room-mongo</code>. (The project you create in Chapter 2 also ships a <code>docker-compose.yml</code> that can run Mongo for you; use one or the other.)</p>
+
+<h3>Terminal basics you will use</h3>
+<div class="scroll"><table>
+<thead><tr><th>Command</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>cd release-room</code></td><td>Move into a folder</td></tr>
+<tr><td><code>ls</code> (<code>dir</code> on Windows Command Prompt)</td><td>List the files in the current folder</td></tr>
+<tr><td><code>pnpm dev</code></td><td>Start the development server; leave this terminal open</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>Stop the program running in this terminal</td></tr>
+</tbody></table></div>
+<p>Tip: keep two terminals open, one running <code>pnpm dev</code> and one for other commands.</p>
+
+<h3>How to read the code in this tutorial</h3>
+<ul>
+<li>A comment on the first line, like <code>// src/collections/Artists.ts</code>, tells you which file the code goes in. When a chapter shows a whole file, replace yours with it. When it shows only a part, like <code>admin: { ... }</code>, the text says where it goes; merge it into what is already there rather than adding a second copy.</li>
+<li><code>// ...</code> means "keep what is already there".</li>
+<li>Blocks marked <code>bash</code> are terminal commands; the rest is code for files. Use <em>Copy</em> above a block to copy it.</li>
+</ul>
+</div>
+<aside class="check"><p class="tag">Checkpoint</p><p><code>node -v</code> and <code>pnpm -v</code> print version numbers, and <code>docker ps</code> lists the Mongo container.</p></aside><details class="stuck"><summary>If you get stuck</summary><ul><li><code>command not found</code> after installing: close the terminal and open a new one, so it picks up the new program.</li><li><code>docker</code> errors: make sure Docker Desktop is open and finished starting.</li></ul></details>
+<div class="body"></div>
+<label class="done"><input type="checkbox" data-ch="0"> I finished this chapter</label>
+</section>
+<section class="chapter" id="ch-1">
+<header class="chead"><p class="num">Chapter 1</p><h2>How Payload 3 fits inside Next.js</h2></header>
+<aside class="plain"><p class="tag">In plain words</p><p>Payload is not a separate program you run next to your website. You install it inside a Next.js project, and it adds an admin area at <code>/admin</code> and an API at <code>/api</code> to that same project.</p></aside><details class="words" open><summary>New words in this chapter</summary><dl><div><dt>Next.js</dt><dd>a React framework for building websites that also run code on the server</dd></div><div><dt>Route</dt><dd>a URL path your app answers, like <code>/admin</code></dd></div><div><dt>API</dt><dd>URLs that programs call to get or change data, usually as JSON</dd></div><div><dt>Local API</dt><dd>calling Payload's functions directly in your server code, with no URL in between</dd></div></dl></details>
+<div class="body"><p>Payload 3 is not a separate server: it installs into your Next.js <code>app</code> folder, and its admin panel, REST API and GraphQL API are ordinary Next.js pages and route handlers. Your frontend and the CMS share one process, one deploy and one config.</p>
+<p>Three packages do the work:</p>
+<ul>
+<li><strong><code>payload</code></strong> is the core. The docs call it "an ORM with superpowers": it holds every operation (<code>find</code>, <code>create</code>, <code>update</code>, <code>delete</code>, <code>login</code> and so on) and runs access control, hooks and validation for each one. It exposes the <strong>Local API</strong>, which talks to the database with no HTTP layer.</li>
+<li><strong><code>@payloadcms/next</code></strong> is the HTTP layer and the admin panel. It provides the page component behind <code>/admin</code> and the route handlers behind <code>/api</code> and <code>/api/graphql</code>, plus the <code>withPayload</code> wrapper for <code>next.config</code>.</li>
+<li><strong>A database adapter</strong>. This tutorial uses <code>@payloadcms/db-mongodb</code>. You use exactly one per project.</li>
+</ul>
+<p>Optional packages add rich text (<code>@payloadcms/richtext-lexical</code>), image resizing (<code>sharp</code>) and GraphQL (<code>graphql</code>). The docs ask you to keep every official <code>@payloadcms/*</code> package on the same version as <code>payload</code>, because they are released in sync.</p>
+<p><strong>The route groups.</strong> A folder name in parentheses, like <code>(payload)</code>, is a Next.js <em>route group</em>: it groups files without adding anything to the URL. Payload's files live in an <code>app/(payload)</code> route group, separate from your own <code>app/(frontend)</code> group. The <code>(payload)</code> group has its own <code>layout.tsx</code>, which owns the <code>&lt;html&gt;</code> tag for the admin, so the two sides never share layouts or CSS.</p>
+<pre><code class="language-plaintext">app/
+├─ (frontend)/            your site: layout.tsx, page.tsx, ...
+├─ (payload)/
+│  ├─ admin/[[...segments]]/page.tsx   the admin panel
+│  ├─ api/[...slug]/route.ts           REST API
+│  ├─ api/graphql/route.ts             GraphQL API
+│  ├─ api/graphql-playground/route.ts
+│  ├─ custom.scss
+│  └─ layout.tsx
+</code></pre>
+<p><strong>How a request flows.</strong> A browser or another site calls <code>/api/releases</code>; the route handler hands it to <code>payload</code>, which checks access, runs hooks and queries the database through the adapter. A React Server Component (a component that runs only on the server) in <code>(frontend)</code> skips HTTP and calls <code>payload.find()</code> directly. Both paths run the same operation, so the same access rules and hooks apply (with one difference about access, covered in Chapter 9).</p>
+<p><strong>Why this matters for you.</strong> Because Payload is a library inside Next.js, a Payload app is mostly TypeScript you already know: config objects, async functions and React components. The main new ideas are the config shape and the document lifecycle.</p>
+<p class="docs"><span class="lbl">Official docs</span> <a href="https://payloadcms.com/docs/getting-started/what-is-payload" target="_blank" rel="noopener">What is Payload?</a>, <a href="https://payloadcms.com/docs/getting-started/concepts" target="_blank" rel="noopener">Concepts</a>, <a href="https://payloadcms.com/docs/admin/overview" target="_blank" rel="noopener">Admin panel project structure</a></p>
+</div>
+<aside class="check"><p class="tag">Checkpoint</p><p>You can say, without looking, where the admin panel lives (<code>/admin</code>) and where the API lives (<code>/api</code>).</p></aside><details class="stuck"><summary>If you get stuck</summary><ul><li>This chapter has no code. If the folder tree feels abstract, come back to it after Chapter 2, when the real folders are on your screen.</li></ul></details>
+<div class="body"><h3 class="ex">Exercises</h3>
+<ol>
+<li>In your own words, write which package you would look in for (a) the <code>/admin</code> page, (b) the <code>find</code> operation, (c) the SQL or Mongo query.</li>
+<li>Read the Concepts page and list the nine concepts it names. Tick each one off as you reach its chapter here.</li>
+</ol></div>
+<label class="done"><input type="checkbox" data-ch="1"> I finished this chapter</label>
+</section>
+<section class="chapter" id="ch-2">
+<header class="chead"><p class="num">Chapter 2</p><h2>Create the project and tour the folders</h2></header>
+<aside class="plain"><p class="tag">In plain words</p><p>One command creates a ready-made Payload project. You point it at a database, start it, open the admin panel in your browser and create the first user.</p></aside><details class="words" open><summary>New words in this chapter</summary><dl><div><dt>Template</dt><dd>a starter project you copy and then change</dd></div><div><dt><code>.env</code> file</dt><dd>a file of private settings (like passwords) that your app reads at start-up; keep it out of git</dd></div><div><dt>Environment variable</dt><dd>one setting from that file, like <code>DATABASE_URL</code></dd></div><div><dt><code>localhost:3000</code></dt><dd>your own computer, port 3000, where the dev server runs</dd></div></dl></details>
+<div class="body"><p>One command scaffolds a working Payload app; pick the <strong>blank</strong> template and <strong>MongoDB</strong>.</p>
+<pre><code class="language-bash">npx create-payload-app --use-pnpm
+</code></pre>
+<p>The <code>--use-pnpm</code> flag makes the installer set the project up with pnpm, which every command in this tutorial uses. Without it you may get npm instead. Answer the prompts like this:</p>
+<ul>
+<li><strong>Project name:</strong> <code>release-room</code></li>
+<li><strong>Template:</strong> <code>blank</code></li>
+<li><strong>Database:</strong> <code>MongoDB</code></li>
+<li><strong>Connection string:</strong> press Enter to accept the suggested <code>mongodb://127.0.0.1/release-room</code>. That matches the database you started in Chapter 0.</li>
+</ul>
+<p>If it asks anything else, the suggested default is fine for this tutorial.</p>
+<p>The command installs the packages and writes a <code>.env</code> file for you with two settings: <code>DATABASE_URL</code> (the connection string you just accepted) and <code>PAYLOAD_SECRET</code> (a random secret it generated, which Payload uses for hashing and signing). There is no need to copy <code>.env.example</code>; doing so would replace your real values with placeholders. Open the <code>.env</code> file in your editor to see them (this is file content, not a command):</p>
+<pre><code class="language-env">DATABASE_URL=mongodb://127.0.0.1/release-room
+PAYLOAD_SECRET=a-long-random-string-the-installer-made
+</code></pre>
+<p>Then start the app:</p>
+<pre><code class="language-bash">cd release-room
+pnpm dev
+</code></pre>
+<p>The template also ships a <code>docker-compose.yml</code> that runs both the app and MongoDB in containers. You don't need it if you started MongoDB in Chapter 0. If you do use it, <code>DATABASE_URL</code> must point at the container's name, <code>mongodb://mongo/release-room</code>, as the comment in that file says.</p>
+<p>Open <code>http://localhost:3000/admin</code>. Payload asks you to create the first user; that user lives in the <code>users</code> collection.</p>
+<p><strong>What the blank template gave you (v3.96.0):</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/payload.config.ts</code></td>
+<td>The Payload config: database, collections, editor, secret</td>
+</tr>
+<tr>
+<td><code>src/collections/Users.ts</code></td>
+<td>An auth-enabled collection (<code>auth: true</code>) used to log in to the admin</td>
+</tr>
+<tr>
+<td><code>src/collections/Media.ts</code></td>
+<td>An upload-enabled collection (<code>upload: true</code>) with a required <code>alt</code> field</td>
+</tr>
+<tr>
+<td><code>src/app/(payload)/...</code></td>
+<td>Admin page and API route handlers; you rarely touch these</td>
+</tr>
+<tr>
+<td><code>src/app/(payload)/admin/importMap.js</code></td>
+<td>Auto-generated map of custom admin components; never edit by hand</td>
+</tr>
+<tr>
+<td><code>src/app/(frontend)/page.tsx</code></td>
+<td>A sample page that calls the Local API</td>
+</tr>
+<tr>
+<td><code>src/app/my-route/route.ts</code></td>
+<td>A sample custom route handler that calls <code>getPayload</code></td>
+</tr>
+<tr>
+<td><code>src/payload-types.ts</code></td>
+<td>Generated TypeScript types for your collections</td>
+</tr>
+<tr>
+<td><code>next.config.ts</code></td>
+<td>Wrapped in <code>withPayload(...)</code></td>
+</tr>
+<tr>
+<td><code>tsconfig.json</code></td>
+<td>Has a <code>@payload-config</code> path alias pointing at the config</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Useful scripts</strong> from the template's <code>package.json</code>:</p>
+<ul>
+<li><code>pnpm generate:types</code> runs <code>payload generate:types</code> and rewrites <code>payload-types.ts</code> from your config. Run it after every schema change.</li>
+<li><code>pnpm generate:importmap</code> rebuilds the admin import map after you add custom components (Chapter 12).</li>
+<li><code>pnpm payload</code> runs the Payload CLI, used for migrations in Chapter 17.</li>
+<li><code>pnpm test</code> runs the Vitest integration tests and Playwright end-to-end tests (Chapter 19).</li>
+</ul>
+<p>If you add Payload to an existing Next.js app instead, the docs give a manual route: install <code>payload</code> and <code>@payloadcms/next</code>, copy the <code>(payload)</code> folder from the blank template, wrap <code>next.config</code> in <code>withPayload</code>, create <code>payload.config.ts</code> and add the <code>@payload-config</code> path. Your <code>next.config</code> must be ESM (<code>"type": "module"</code> or a <code>.mjs</code> file) because Payload is fully ESM.</p>
+<p class="docs"><span class="lbl">Official docs</span> <a href="https://payloadcms.com/docs/getting-started/installation" target="_blank" rel="noopener">Installation</a>, <a href="https://payloadcms.com/docs/typescript/generating-types" target="_blank" rel="noopener">Generating types</a></p>
+</div>
+<aside class="check"><p class="tag">Checkpoint</p><p><code>http://localhost:3000/admin</code> shows the Payload admin and you are logged in as your first user.</p></aside><details class="stuck"><summary>If you get stuck</summary><ul><li>A database error on <code>pnpm dev</code> usually means MongoDB is not running. Run <code>docker ps</code> and check the Mongo container is listed, and that <code>DATABASE_URL</code> in <code>.env</code> matches it.</li><li>If port 3000 is busy, Next.js picks another port and prints the address in the terminal. Use that one.</li><li>Stop the dev server with <kbd>Ctrl</kbd>+<kbd>C</kbd> in the terminal where it runs.</li><li>If <code>.env</code> shows placeholder values, set <code>DATABASE_URL=mongodb://127.0.0.1/release-room</code> and make <code>PAYLOAD_SECRET</code> any long random string, then restart <code>pnpm dev</code>.</li></ul></details>
+<div class="body"><h3 class="ex">Exercises</h3>
+<ol>
+<li>Log in, create one Media item, then open <code>http://localhost:3000/api/media</code>. Note the shape of the JSON (<code>docs</code>, <code>totalDocs</code>, <code>page</code> and so on).</li>
+<li>Open <code>src/app/(frontend)/page.tsx</code> and find the line that reads the logged-in user. What does <code>payload.auth({ headers })</code> return when you are logged out?</li>
+<li>(Optional, advanced) Add <code>"type": "module"</code> to a throwaway Next.js app and repeat the manual install steps, to see what the CLI did for you.</li>
+</ol></div>
+<label class="done"><input type="checkbox" data-ch="2"> I finished this chapter</label>
+</section>
+<section class="chapter" id="ch-3">
+<header class="chead"><p class="num">Chapter 3</p><h2>The Payload config</h2></header>
+<aside class="plain"><p class="tag">In plain words</p><p>One file, <code>payload.config.ts</code>, describes your whole CMS. Payload reads it and builds the database storage, the admin screens and the API from it.</p></aside><details class="words" open><summary>New words in this chapter</summary><dl><div><dt>Config</dt><dd>the settings object you pass to <code>buildConfig()</code></dd></div><div><dt>Secret</dt><dd>a long random string Payload uses to sign login tokens</dd></div><div><dt>Adapter</dt><dd>a plug-in piece that connects Payload to one database (Chapter 6)</dd></div></dl></details>
+<div class="body"><p>Everything in Payload comes from one typed object passed to <code>buildConfig()</code> in <code>payload.config.ts</code>: the database, collections, globals, auth, admin options, plugins and more. Only two options are required: <code>db</code> and <code>secret</code>.</p>
+<p>Here is the blank template's config, which you will grow through the tutorial. Open your own <code>src/payload.config.ts</code> and compare; don't replace it.</p>
+<pre><code class="language-ts">// src/payload.config.ts
+import { mongooseAdapter } from '@payloadcms/db-mongodb'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import path from 'path'
+import { buildConfig } from 'payload'
+import { fileURLToPath } from 'url'
+import sharp from 'sharp'
+
+import { Users } from './collections/Users'
+import { Media } from './collections/Media'
+
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
+
+export default buildConfig({
+  admin: {
+    user: Users.slug, // which auth collection can log in to /admin
+    importMap: {
+      baseDir: path.resolve(dirname),
+    },
+  },
+  collections: [Users, Media],
+  editor: lexicalEditor(), // default editor for richText fields
+  secret: process.env.PAYLOAD_SECRET || '',
+  typescript: {
+    outputFile: path.resolve(dirname, 'payload-types.ts'),
+  },
+  db: mongooseAdapter({
+    url: process.env.DATABASE_URL || '',
+  }),
+  sharp, // enables image resizing and cropping for uploads
+  plugins: [],
+})
+</code></pre>
+<p><strong>Options you will meet in this tutorial.</strong> The config page lists about 35; these are the ones Release Room uses.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>db</code> (required)</td>
+<td>The database adapter</td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>secret</code> (required)</td>
+<td>Secret for hashing and signing</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>collections</code> / <code>globals</code></td>
+<td>Your data model</td>
+<td>4, 5</td>
+</tr>
+<tr>
+<td><code>editor</code></td>
+<td>Rich text editor for <code>richText</code> fields</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>admin</code></td>
+<td>Admin panel options, custom components, live preview</td>
+<td>12, 14</td>
+</tr>
+<tr>
+<td><code>serverURL</code></td>
+<td>Absolute URL of the app, protocol and host only</td>
+<td>14</td>
+</tr>
+<tr>
+<td><code>cors</code> / <code>csrf</code></td>
+<td>Allowed origins for API calls and cookie auth</td>
+<td>10</td>
+</tr>
+<tr>
+<td><code>localization</code></td>
+<td>Content locales</td>
+<td>15</td>
+</tr>
+<tr>
+<td><code>plugins</code></td>
+<td>Functions that transform the config</td>
+<td>16</td>
+</tr>
+<tr>
+<td><code>jobs</code></td>
+<td>Background tasks and queues</td>
+<td>18</td>
+</tr>
+<tr>
+<td><code>endpoints</code></td>
+<td>Custom REST routes</td>
+<td>9</td>
+</tr>
+<tr>
+<td><code>onInit</code></td>
+<td>Runs once after Payload starts, receives the Payload instance</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>typescript</code></td>
+<td>Where generated types go</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Where the CLI finds your config</strong> (safe to skip for now). Payload looks in the working directory, then in <code>tsconfig.json</code>'s <code>rootDir</code> (development) or <code>outDir</code> (production), then <code>dist</code>. To skip detection, set <code>PAYLOAD_CONFIG_PATH</code>.</p>
+<p><strong>A note for v4</strong> (safe to skip for now). The <code>typescript.strictDraftTypes</code> option is off by default in 3.x; the docs say it becomes the default behaviour in 4.0. Turn it on early if you want a smaller jump later.</p>
+<p>Add an <code>onInit</code> hook now so you can see when Payload boots:</p>
+<pre><code class="language-ts">export default buildConfig({
+  // ...everything above
+  onInit: async (payload) =&gt; {
+    payload.logger.info('Release Room is up')
+  },
+})
+</code></pre>
+<p><strong>A pattern worth adopting.</strong> Keep each collection and global in its own file under <code>src/collections</code> and <code>src/globals</code>, and keep shared access functions and hooks in <code>src/access</code> and <code>src/hooks</code>. The docs recommend separate files for collections and globals.</p>
+<p class="docs"><span class="lbl">Official docs</span> <a href="https://payloadcms.com/docs/configuration/overview" target="_blank" rel="noopener">The Payload config</a>, <a href="https://payloadcms.com/docs/configuration/environment-vars" target="_blank" rel="noopener">Environment variables</a></p>
+</div>
+<aside class="check"><p class="tag">Checkpoint</p><p>You can open <code>src/payload.config.ts</code> and point to the <code>db</code>, <code>secret</code> and <code>collections</code> lines.</p></aside><details class="stuck"><summary>If you get stuck</summary><ul><li>The dev server reloads by itself after most config edits. If the admin looks out of date, stop it with <kbd>Ctrl</kbd>+<kbd>C</kbd> and run <code>pnpm dev</code> again.</li></ul></details>
+<div class="body"><h3 class="ex">Exercises</h3>
+<ol>
+<li>Add <code>onInit</code> and confirm the log line in your terminal on <code>pnpm dev</code>.</li>
+<li>Come back after Chapter 4: set <code>defaultDepth: 1</code> in the config, then compare <code>/api/releases</code> with and without <code>?depth=0</code>.</li>
+<li>Find the <code>telemetry</code> option on the config page and decide whether you want it on.</li>
+</ol></div>
+<label class="done"><input type="checkbox" data-ch="3"> I finished this chapter</label>
+</section>
+<section class="chapter" id="ch-4">
+<header class="chead"><p class="num">Chapter 4</p><h2>Collections and fields</h2></header>
+<aside class="plain"><p class="tag">In plain words</p><p>A collection is a list of similar things, like all your releases. Fields are the pieces each item has: title, date, cover. You describe the fields in code, and Payload builds the form, the storage and the API from them.</p></aside><details class="words" open><summary>New words in this chapter</summary><dl><div><dt>Document</dt><dd>one item in a collection, like one release</dd></div><div><dt>Field</dt><dd>one piece of a document, like <code>title</code></dd></div><div><dt>Slug</dt><dd>a short, URL-safe name; collections have one (<code>releases</code>) and so do releases (<code>night-drive</code>)</dd></div><div><dt>Relationship</dt><dd>a field that points to a document in another collection</dd></div><div><dt>Array field</dt><dd>a list of rows inside one document, like the tracks of a release</dd></div></dl></details>
+<div class="body"><p>A collection is a set of documents that share a schema, and its <code>fields</code> array is that schema: from it Payload builds the database shape, the three APIs, the admin form and your TypeScript types. You write the fields once and get all four.</p>
+<p><strong>Field families.</strong> Payload groups its field types three ways:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Stores data?</th>
+<th>Types</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data</td>
+<td>Yes</td>
+<td>array, blocks, checkbox, code, date, email, group, json, number, point, radio, relationship, richText, select, tabs (named), text, textarea, upload</td>
+</tr>
+<tr>
+<td>Presentational</td>
+<td>No, only lays out the form</td>
+<td>collapsible, row, tabs (unnamed), group (unnamed), ui</td>
+</tr>
+<tr>
+<td>Virtual</td>
+<td>No, computed on read</td>
+<td>join; or any field with <code>virtual: true</code> or <code>virtual: 'relation.field'</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Step 1: Artists.</strong> Create <code>src/collections/Artists.ts</code>:</p>
+<pre><code class="language-ts">import type { CollectionConfig } from 'payload'
+
+export const Artists: CollectionConfig = {
+  slug: 'artists',
+  admin: {
+    useAsTitle: 'name',
+  },
+  fields: [
+    { name: 'name', type: 'text', required: true },
+    { name: 'bio', type: 'textarea' },
+    {
+      // virtual: lists the releases whose `artist` points here
+      name: 'releases',
+      type: 'join',
+      collection: 'releases',
+      on: 'artist',
+    },
+  ],
+}
+</code></pre>
+<p><strong>Step 2: Releases.</strong> Create <code>src/collections/Releases.ts</code>. It uses most of the common field types:</p>
+<pre><code class="language-ts">import type { CollectionConfig } from 'payload'
+
+export const Releases: CollectionConfig = {
+  slug: 'releases',
+  admin: {
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'artist', 'type', 'releaseDate'],
+  },
+  fields: [
+    { name: 'title', type: 'text', required: true },
+    {
+      name: 'slug',
+      type: 'text',
+      unique: true,
+      index: true,
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'artist',
+      type: 'relationship',
+      relationTo: 'artists',
+      required: true,
+    },
+    {
+      name: 'type',
+      type: 'select',
+      defaultValue: 'single',
+      options: [
+        { label: 'Single', value: 'single' },
+        { label: 'EP', value: 'ep' },
+        { label: 'Album', value: 'album' },
+      ],
+    },
+    {
+      name: 'releaseDate',
+      type: 'date',
+      admin: { date: { pickerAppearance: 'dayOnly' } },
+    },
+    { name: 'cover', type: 'upload', relationTo: 'media' },
+    {
+      name: 'tracks',
+      type: 'array',
+      minRows: 1,
+      fields: [
+        { name: 'title', type: 'text', required: true },
+        {
+          name: 'duration',
+          type: 'text',
+          // custom validation: return true or an error message
+          validate: (value: string | null | undefined) =&gt;
+            !value || /^\d+:\d{2}$/.test(value) || 'Use m:ss, for example 3:42',
+        },
+      ],
+    },
+    { name: 'description', type: 'richText' },
+  ],
+}
+</code></pre>
+<p>Register both in the config: import them at the top of <code>payload.config.ts</code>, add them to the <code>collections</code> list, then regenerate types:</p>
+<pre><code class="language-ts">// src/payload.config.ts
+import { Artists } from './collections/Artists'
+import { Releases } from './collections/Releases'
+
+// ...inside buildConfig({ ... })
+collections: [Users, Media, Artists, Releases],
+</code></pre>
+<pre><code class="language-bash">pnpm generate:types
+</code></pre>
+<p><strong>What you just got for free:</strong> list and edit views in <code>/admin</code>; <code>GET/POST /api/releases</code> and <code>GET/PATCH/DELETE /api/releases/:id</code>; GraphQL queries and mutations; a <code>Release</code> interface in <code>payload-types.ts</code>; validation that runs both in the browser form and on the server.</p>
+<p><strong>Field options to know.</strong> Every data field takes <code>name</code>, <code>required</code>, <code>defaultValue</code>, <code>validate</code>, <code>unique</code>, <code>index</code>, <code>localized</code>, <code>hidden</code>, <code>access</code>, <code>hooks</code> and <code>admin</code>. In <code>admin</code>, <code>position: 'sidebar'</code> moves a field to the sidebar and <code>condition: (data, siblingData) =&gt; boolean</code> shows a field only when it returns true.</p>
+<p><strong>Relationships vs joins.</strong> The relationship lives on <code>releases.artist</code> and is stored. The join on <code>artists.releases</code> is not stored; Payload looks it up when you read an artist at depth 1 or more and returns <code>{ docs, hasNextPage }</code>. Use <code>hasMany: true</code> on a relationship for many-to-many, and <code>relationTo: ['a', 'b']</code> for a polymorphic one.</p>
+<p><strong>Blocks</strong> are the field for page-builder layouts: an array where each row picks a block type with its own fields. Release Room does not need them, but they are worth reading about before you build marketing pages.</p>
+<p class="docs"><span class="lbl">Official docs</span> <a href="https://payloadcms.com/docs/configuration/collections" target="_blank" rel="noopener">Collections</a>, <a href="https://payloadcms.com/docs/fields/overview" target="_blank" rel="noopener">Fields overview</a>, <a href="https://payloadcms.com/docs/fields/relationship" target="_blank" rel="noopener">Relationship</a>, <a href="https://payloadcms.com/docs/fields/join" target="_blank" rel="noopener">Join</a>, <a href="https://payloadcms.com/docs/fields/array" target="_blank" rel="noopener">Array</a>, <a href="https://payloadcms.com/docs/fields/blocks" target="_blank" rel="noopener">Blocks</a>, <a href="https://payloadcms.com/docs/fields/select" target="_blank" rel="noopener">Select</a>, <a href="https://payloadcms.com/docs/fields/date" target="_blank" rel="noopener">Date</a>, <a href="https://payloadcms.com/docs/fields/upload" target="_blank" rel="noopener">Upload field</a></p>
+</div>
+<aside class="check"><p class="tag">Checkpoint</p><p>Artists and Releases show in the admin sidebar, and you can save a release with an artist and two tracks.</p></aside><details class="stuck"><summary>If you get stuck</summary><ul><li>Red TypeScript errors about missing types: run <code>pnpm generate:types</code>.</li><li>A new collection is missing from the admin: check you added it to <code>collections</code> in <code>payload.config.ts</code>.</li><li>Releases point to <code>media</code> for the cover. The blank template already has the Media collection, so leave it in the list.</li></ul></details>
+<div class="body"><h3 class="ex">Exercises</h3>
+<ol>
+<li>Create an artist and two releases. Open the artist in the admin and find the joined releases.</li>
+<li>Add a <code>featured</code> checkbox and use <code>admin.condition</code> to show a <code>featuredNote</code> textarea only when it is ticked.</li>
+<li>Wrap <code>type</code> and <code>releaseDate</code> in a <code>row</code> field so they sit side by side. Check that the API response shape does not change.</li>
+<li>Call <code>/api/artists?depth=0</code> and <code>?depth=1</code> and compare the <code>releases</code> key.</li>
+</ol></div>
+<label class="done"><input type="checkbox" data-ch="4"> I finished this chapter</label>
+</section>
+<section class="chapter" id="ch-5">
+<header class="chead"><p class="num">Chapter 5</p><h2>Globals</h2></header>
+<aside class="plain"><p class="tag">In plain words</p><p>Some content exists only once, like the site name or the menu. A global is a single document for that, edited on one screen with no list.</p></aside><details class="words" open><summary>New words in this chapter</summary><dl><div><dt>Global</dt><dd>a one-off document, like site settings</dd></div><div><dt><code>findGlobal</code></dt><dd>the Local API call that reads a global by its slug</dd></div></dl></details>
+<div class="body"><p>A global is a collection with exactly one document: use it for site settings, a header, a footer or a banner. It takes the same fields, access, hooks and admin options as a collection, but its config type is <code>GlobalConfig</code> and you read it by slug, not by ID.</p>
+<p>Create <code>src/globals/SiteSettings.ts</code>:</p>
+<pre><code class="language-ts">import type { GlobalConfig } from 'payload'
+
+export const SiteSettings: GlobalConfig = {
+  slug: 'site-settings',
+  access: {
+    read: () =&gt; true, // the public site needs to read this
+  },
+  fields: [
+    { name: 'siteName', type: 'text', required: true, defaultValue: 'Release Room' },
+    { name: 'tagline', type: 'text' },
+    {
+      name: 'nav',
+      type: 'array',
+      maxRows: 6,
+      fields: [
+        { name: 'label', type: 'text', required: true },
+        { name: 'url', type: 'text', required: true },
+      ],
+    },
+  ],
+}
+</code></pre>
+<p>Register it in the config: add <code>import { SiteSettings } from './globals/SiteSettings'</code> at the top and <code>globals: [SiteSettings],</code> inside <code>buildConfig({ ... })</code>, then regenerate types. It shows up in the admin nav as a single edit screen, not a list.</p>
+<p><strong>Reading it.</strong> In a server component, use the Local API:</p>
+<pre><code class="language-ts">const settings = await payload.findGlobal({ slug: 'site-settings' })
+</code></pre>
+<p>Over REST it lives at <code>GET /api/globals/site-settings</code> (and <code>POST</code> to update). The Local API also has <code>payload.updateGlobal({ slug, data })</code>.</p>
+<p><strong>When to pick a global vs a collection.</strong> The docs' rule of thumb: if a collection would only ever hold one document, use a global; if you have several globals with the same shape, use a collection.</p>
+<p class="docs"><span class="lbl">Official docs</span> <a href="https://payloadcms.com/docs/configuration/globals" target="_blank" rel="noopener">Globals</a>, <a href="https://payloadcms.com/docs/local-api/overview" target="_blank" rel="noopener">Local API: globals</a></p>
+</div>
+<aside class="check"><p class="tag">Checkpoint</p><p>Site Settings shows in the admin, you saved a site name, and <code>/api/globals/site-settings</code> returns it.</p></aside><details class="stuck"><summary>If you get stuck</summary><ul><li>Run <code>pnpm generate:types</code> after adding the global, and check it is in <code>globals</code> in the config.</li></ul></details>
+<div class="body"><h3 class="ex">Exercises</h3>
+<ol>
+<li>Render <code>siteName</code> and <code>nav</code> in <code>src/app/(frontend)/layout.tsx</code> using <code>findGlobal</code>.</li>
+<li>Add a <code>footer</code> global with a <code>copyright</code> text field and render it.</li>
+<li>Call <code>/api/globals/site-settings</code> while logged out, then remove <code>access.read</code> and call it again. What changed?</li>
+</ol></div>
+<label class="done"><input type="checkbox" data-ch="5"> I finished this chapter</label>
+</section>
+<section class="chapter" id="ch-6">
+<header class="chead"><p class="num">Chapter 6</p><h2>The MongoDB adapter</h2></header>
+<aside class="plain"><p class="tag">In plain words</p><p>Payload does not store data itself. It talks to MongoDB through an adapter, one block in the config. You rarely touch it after the installer sets it up.</p></aside><details class="words" open><summary>New words in this chapter</summary><dl><div><dt>MongoDB</dt><dd>a database that stores each document as a JSON-like record</dd></div><div><dt>Mongoose</dt><dd>the library the adapter uses to talk to MongoDB</dd></div><div><dt>Replica set</dt><dd>a group of MongoDB servers that copy each other's data; MongoDB needs one for transactions</dd></div><div><dt>Docker container</dt><dd>a small, isolated program (here, a database) started with one command</dd></div><div><dt>Transaction</dt><dd>a group of database changes that all succeed or are all undone together</dd></div></dl></details>
+<div class="body"><p>Payload talks to the database only through one adapter. Release Room uses the MongoDB adapter, <code>@payloadcms/db-mongodb</code>, which the installer already set up in <code>src/payload.config.ts</code>:</p>
+<pre><code class="language-ts">import { mongooseAdapter } from '@payloadcms/db-mongodb'
+
+export default buildConfig({
+  // ...
+  db: mongooseAdapter({
+    url: process.env.DATABASE_URL || '',
+  }),
+})
+</code></pre>
+<p><code>url</code> is the only required option. It reads <code>DATABASE_URL</code> from <code>.env</code>, which the installer wrote in Chapter 2.</p>
+<p><strong>How your data is stored.</strong> The adapter uses Mongoose. Each Payload document is one MongoDB document, with fields close to your collection config, and each collection is one MongoDB collection. Because MongoDB does not need a fixed table layout, adding a field to a collection needs no schema change: old documents simply don't have the field yet. Chapter 17 covers the cases where you still want a migration.</p>
+<p><strong>Useful adapter options.</strong> The MongoDB docs page lists them all. The ones you are most likely to meet:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>connectOptions</code></td>
+<td>Extra Mongoose connection options</td>
+</tr>
+<tr>
+<td><code>transactionOptions</code></td>
+<td>Settings for transactions, or <code>false</code> to turn them off</td>
+</tr>
+<tr>
+<td><code>migrationDir</code></td>
+<td>A different folder for migration files</td>
+</tr>
+<tr>
+<td><code>allowAdditionalKeys</code></td>
+<td>Keep keys in the data that your config does not define. Payload strips them by default, and access control does not apply to them</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Dropping to Mongoose.</strong> Most of the time the Local API is enough. After Payload starts, the adapter exposes its Mongoose models: <code>payload.db.collections[slug]</code> for each collection, <code>payload.db.globals</code> for globals and <code>payload.db.versions[slug]</code> for versions. For example:</p>
+<pre><code class="language-ts">const count = await payload.db.collections.releases.countDocuments()
+</code></pre>
+<p>Calls on these models skip access control, hooks and validation, so keep them for reporting or one-off scripts.</p>
+<p><strong>Transactions.</strong> On MongoDB, Payload uses transactions only when it is connected to a replica set (a group of MongoDB servers that copy each other's data), unless you turn them off with <code>transactionOptions: false</code>. The <code>docker run</code> command from Chapter 0 starts a single MongoDB server, so on your laptop Payload runs without transactions. When transactions are on, nested Local API calls in hooks join them only when you pass <code>req</code> to them. Chapter 8 shows how.</p>
+<p><strong>Other MongoDB-compatible databases.</strong> The adapter exports <code>compatibilityOptions</code> with suggested settings for AWS DocumentDB, Azure Cosmos DB and Firestore. The docs say these are not officially supported, so stay on MongoDB while you learn.</p>
+<p class="docs"><span class="lbl">Official docs</span> <a href="https://payloadcms.com/docs/database/overview" target="_blank" rel="noopener">Database overview</a>, <a href="https://payloadcms.com/docs/database/mongodb" target="_blank" rel="noopener">MongoDB</a>, <a href="https://payloadcms.com/docs/database/transactions" target="_blank" rel="noopener">Transactions</a>, <a href="https://payloadcms.com/docs/database/indexes" target="_blank" rel="noopener">Indexes</a></p>
+</div>
+<aside class="check"><p class="tag">Checkpoint</p><p>You can find <code>mongooseAdapter</code> in your config, and <code>db.releases.findOne()</code> in the MongoDB shell returns a release.</p></aside><details class="stuck"><summary>If you get stuck</summary><ul><li>A MongoDB connection error usually means the container is not running (check <code>docker ps</code>) or <code>DATABASE_URL</code> in <code>.env</code> does not point at it.</li></ul></details>
+<div class="body"><h3 class="ex">Exercises</h3>
+<ol>
+<li>Open a MongoDB shell with <code>docker exec -it release-room-mongo mongosh release-room</code>, run <code>db.releases.findOne()</code> and compare the fields with your Releases config.</li>
+<li>In the Options table on the MongoDB docs page, find why the docs warn about <code>allowAdditionalKeys</code>, and write it down in one sentence.</li>
+<li>After Chapter 13, run <code>show collections</code> in the same shell and find the collection that holds release versions.</li>
+</ol></div>
+<label class="done"><input type="checkbox" data-ch="6"> I finished this chapter</label>
+</section>
+<section class="chapter" id="ch-7">
+<header class="chead"><p class="num">Chapter 7</p><h2>Access control</h2></header>
+<aside class="plain"><p class="tag">In plain words</p><p>Access control decides who may do what: read, create, update or delete. Each rule is a small function that gets the logged-in user and returns <code>true</code> (allowed) or <code>false</code> (not allowed).</p></aside><aside class="heads"><p class="tag">Heads-up</p><p>Your first user was created before the <code>role</code> field existed, so it has no role and is not an admin. Add the <code>role</code> field first <em>without</em> its <code>access</code> part, open your user in the admin, set Role to admin and save. Then add the access rules.</p></aside><details class="words" open><summary>New words in this chapter</summary><dl><div><dt>Role</dt><dd>a label on a user, here <code>admin</code> or <code>editor</code></dd></div><div><dt>Access function</dt><dd>a function that answers "may this user do this?"</dd></div><div><dt>Field-level access</dt><dd>a rule on one field, like who may change a role</dd></div><div><dt><code>overrideAccess</code></dt><dd>a Local API option; when it is on (the default), access rules are skipped</dd></div></dl></details>
+<div class="body"><p>Access control is a set of functions, one per operation, that return <code>true</code>, <code>false</code> or (for collection reads, updates and deletes) a query that limits which documents match. Payload runs them before every operation, and the admin panel hides what a user cannot do.</p>
+<p><strong>The default.</strong> With no <code>access</code> set, Payload allows an operation only when a user is logged in: <code>({ req: { user } }) =&gt; Boolean(user)</code>. So a new collection is private until you open it.</p>
+<p><strong>The Local API skips access by default.</strong> <code>payload.find()</code> on the server runs with <code>overrideAccess: true</code> unless you pass <code>overrideAccess: false</code> and a <code>user</code>. This is the most common surprise; Chapter 9 comes back to it.</p>
+<p><strong>Step 1: add roles to users.</strong> This file imports from <code>src/access/roles.ts</code>, which you create in Step 2, so do both steps before you look at the admin. Replace your whole <code>Users.ts</code> with this:</p>
+<pre><code class="language-ts">// src/collections/Users.ts
+import type { CollectionConfig } from 'payload'
+import { isAdmin, isAdminFieldLevel } from '../access/roles'
+
+export const Users: CollectionConfig = {
+  slug: 'users',
+  auth: true,
+  admin: { useAsTitle: 'email' },
+  access: {
+    create: isAdmin,
+    delete: isAdmin,
+  },
+  fields: [
+    {
+      name: 'role',
+      type: 'select',
+      required: true,
+      defaultValue: 'editor',
+      saveToJWT: true, // put the role in the token so access checks need no lookup
+      options: ['admin', 'editor'],
+      access: {
+        update: isAdminFieldLevel, // editors cannot promote themselves
+      },
+    },
+  ],
+}
+</code></pre>
+<p><strong>Step 2: write reusable access functions.</strong></p>
+<pre><code class="language-ts">// src/access/roles.ts
+import type { Access, FieldAccess } from 'payload'
+
+export const isAdmin: Access = ({ req: { user } }) =&gt; user?.role === 'admin'
+
+export const isAdminFieldLevel: FieldAccess = ({ req: { user } }) =&gt;
+  user?.role === 'admin'
+
+export const isLoggedIn: Access = ({ req: { user } }) =&gt; Boolean(user)
+
+// anyone can read; we narrow this to published releases in Chapter 13
+export const anyone: Access = () =&gt; true
+</code></pre>
+<p><strong>Step 3: apply them to Releases and Artists.</strong> In each file, import the functions you use (<code>import { anyone, isAdmin, isLoggedIn } from '../access/roles'</code>) and add an <code>access</code> block next to <code>slug</code>:</p>
+<pre><code class="language-ts">access: {
+  read: anyone,
+  create: isLoggedIn,
+  update: isLoggedIn,
+  delete: isAdmin,
+},
+</code></pre>
+<p><strong>Returning a query.</strong> A collection <code>read</code>, <code>update</code> or <code>delete</code> function can return a <code>where</code> object instead of a boolean. Payload adds it to the query, so users only ever see matching documents. For example, editors can update only releases they created (assuming a <code>createdBy</code> relationship field):</p>
+<pre><code class="language-ts">export const adminOrOwner: Access = ({ req: { user } }) =&gt; {
+  if (!user) return false
+  if (user.role === 'admin') return true
+  return { createdBy: { equals: user.id } }
+}
+</code></pre>
+<p>Field-level access cannot return a query; it is booleans only. When the admin panel asks "what can this user do?" (the access operation), Payload calls your functions without <code>id</code>, <code>data</code> or <code>doc</code>, and treats a returned query as no access. Check those arguments exist before you use them.</p>
+<p><strong>Operations you can control:</strong> <code>create</code>, <code>read</code>, <code>update</code>, <code>delete</code> on collections; <code>admin</code> (can this user open the admin panel), <code>unlock</code>, and <code>readVersions</code> when versions are on. Globals take <code>read</code>, <code>update</code> and <code>readVersions</code>.</p>
+<p class="docs"><span class="lbl">Official docs</span> <a href="https://payloadcms.com/docs/access-control/overview" target="_blank" rel="noopener">Access control overview</a>, <a href="https://payloadcms.com/docs/access-control/collections" target="_blank" rel="noopener">Collection access</a>, <a href="https://payloadcms.com/docs/access-control/globals" target="_blank" rel="noopener">Global access</a>, <a href="https://payloadcms.com/docs/access-control/fields" target="_blank" rel="noopener">Field access</a></p>
+</div>
+<aside class="check"><p class="tag">Checkpoint</p><p>Logged in as an editor you cannot delete a release, and logged out you can still read <code>/api/releases</code>.</p></aside><details class="stuck"><summary>If you get stuck</summary><ul><li>Locked out of creating users? Your own user is probably not an admin yet. See the note at the top of this chapter.</li><li>After changing your role, log out and back in so the admin picks up the change.</li></ul></details>
+<div class="body"><h3 class="ex">Exercises</h3>
+<ol>
+<li>Create an editor user. Log in as them and confirm you cannot delete a release or change your own role.</li>
+<li>Add <code>access.admin</code> to Users so only admins and editors can open <code>/admin</code>, then create a third role, <code>viewer</code>, that cannot.</li>
+<li>Add a <code>createdBy</code> field filled by a hook (after Chapter 8) and switch <code>update</code> to <code>adminOrOwner</code>.</li>
+</ol></div>
+<label class="done"><input type="checkbox" data-ch="7"> I finished this chapter</label>
+</section>
+<section class="chapter" id="ch-8">
+<header class="chead"><p class="num">Chapter 8</p><h2>Hooks</h2></header>
+<aside class="plain"><p class="tag">In plain words</p><p>A hook is your own function that Payload runs at a set moment, for example just before a release is saved. Hooks are how you fill in fields automatically, like making the slug from the title.</p></aside><details class="words" open><summary>New words in this chapter</summary><dl><div><dt>Lifecycle</dt><dd>the fixed steps every save or read goes through</dd></div><div><dt><code>beforeChange</code> / <code>afterChange</code></dt><dd>hooks that run just before and just after a save</dd></div><div><dt>Field hook</dt><dd>a hook on one field, which returns that field's new value</dd></div><div><dt>Webhook</dt><dd>a message your app sends to another website's URL when something happens</dd></div></dl></details>
+<div class="body"><p>Hooks are functions Payload calls at fixed points in a document's life, on collections, globals, single fields or the whole app. They are where ingest clean-up, derived fields, webhooks and syncing to other systems belong.</p>
+<p><strong>The order for a create or update</strong> (collection level):</p>
+<ol>
+<li><code>beforeOperation</code> sees the raw arguments.</li>
+<li><code>beforeValidate</code> lets you fill or format data before server-side validation.</li>
+<li>Validation and <code>beforeChange</code> run next; <code>beforeChange</code> can still reshape the data to save.</li>
+<li>The adapter writes to the database.</li>
+<li><code>afterChange</code> gets the saved <code>doc</code> and the <code>previousDoc</code>.</li>
+<li><code>afterRead</code> shapes the doc for the response.</li>
+<li><code>afterOperation</code> sees the final result.</li>
+</ol>
+<p>Reads run <code>beforeOperation</code>, <code>beforeRead</code>, <code>afterRead</code>, <code>afterOperation</code>; deletes add <code>beforeDelete</code> and <code>afterDelete</code>. Auth collections get <code>beforeLogin</code>, <code>afterLogin</code>, <code>afterLogout</code>, <code>afterMe</code>, <code>afterRefresh</code> and <code>afterForgotPassword</code>. Root hooks on the config are <code>afterError</code>, <code>afterInit</code> and <code>afterHotReload</code>.</p>
+<p><strong>Field hook: auto-fill the slug.</strong> Field hooks receive <code>value</code>, <code>data</code>, <code>siblingData</code>, <code>operation</code>, <code>req</code> and more, and return the field's new value.</p>
+<pre><code class="language-ts">// src/hooks/formatSlug.ts
+import type { FieldHook } from 'payload'
+
+const slugify = (input: string) =&gt;
+  input
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+
+export const formatSlug: FieldHook = ({ value, data }) =&gt; {
+  if (typeof value === 'string' &amp;&amp; value.length &gt; 0) return slugify(value)
+  if (typeof data?.title === 'string') return slugify(data.title)
+  return value
+}
+</code></pre>
+<p>Then replace the <code>slug</code> field in <code>Releases.ts</code> with this version, and add <code>import { formatSlug } from '../hooks/formatSlug'</code> at the top of the file:</p>
+<pre><code class="language-ts">// in Releases.ts, the slug field
+{
+  name: 'slug',
+  type: 'text',
+  unique: true,
+  index: true,
+  admin: { position: 'sidebar' },
+  hooks: { beforeValidate: [formatSlug] },
+},
+</code></pre>
+<p><strong>Collection hook: record who created it.</strong></p>
+<pre><code class="language-ts">// src/hooks/setCreatedBy.ts
+import type { CollectionBeforeChangeHook } from 'payload'
+
+export const setCreatedBy: CollectionBeforeChangeHook = ({ data, operation, req }) =&gt; {
+  if (operation === 'create' &amp;&amp; req.user) {
+    return { ...data, createdBy: req.user.id }
+  }
+  return data
+}
+</code></pre>
+<p>Add a <code>createdBy</code> relationship field to Releases (<code>relationTo: 'users'</code>, <code>admin: { readOnly: true }</code>), import the hook, and register it with <code>hooks: { beforeChange: [setCreatedBy] }</code>. The full file at the end of this chapter shows where each piece goes.</p>
+<p><strong>Collection hook: a webhook when a release changes.</strong> This one is fire-and-forget: it returns nothing, so Payload does not wait for it.</p>
+<pre><code class="language-ts">// src/hooks/notifyWebhook.ts
+import type { CollectionAfterChangeHook } from 'payload'
+import type { Release } from '@/payload-types'
+
+export const notifyWebhook: CollectionAfterChangeHook&lt;Release&gt; = ({ doc, operation, req }) =&gt; {
+  const url = process.env.RELEASE_WEBHOOK_URL
+  if (!url) return
+
+  void fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ event: operation, id: doc.id, slug: doc.slug }),
+  }).catch((err) =&gt; req.payload.logger.error(err))
+}
+</code></pre>
+<p>Register it next to the other hook, <code>hooks: { beforeChange: [setCreatedBy], afterChange: [notifyWebhook] }</code>, and add <code>RELEASE_WEBHOOK_URL=</code> to <code>.env</code> with the address that should receive the message. With the variable empty, the hook does nothing. A fire-and-forget call is lost if the server stops, and nothing retries it. Chapter 18 moves this into the jobs queue, which is what the docs recommend for long-running side effects.</p>
+<p><strong>Four rules that save hours:</strong></p>
+<ul>
+<li><strong>Return the data.</strong> <code>beforeValidate</code>, <code>beforeChange</code> and field hooks must return the (possibly changed) value; returning nothing from a field hook clears the field.</li>
+<li><strong>Pass <code>req</code> to nested calls.</strong> <code>await req.payload.create({ req, collection, data })</code> joins the current transaction, so a failure rolls both back.</li>
+<li><strong>Don't update your own collection in <code>afterChange</code> without a guard.</strong> It triggers the hook again, forever. Pass <code>context: { skipHook: true }</code> on the inner call and return early when <code>context.skipHook</code> is set.</li>
+<li><strong>Hooks are server-only.</strong> They never run in the browser, so you can use secrets and Node APIs.</li>
+</ul>
+<p><strong>Async matters.</strong> If a hook returns a Promise (any <code>async</code> function does), Payload awaits it before moving on, and hooks at the same stage run in series. Keep slow network calls out of awaited hooks.</p>
+<p><strong>Releases.ts so far.</strong> After Chapters 4, 7 and 8 the whole file looks like this. Compare it with yours:</p>
+<pre><code class="language-ts">// src/collections/Releases.ts
+import type { CollectionConfig } from 'payload'
+import { anyone, isAdmin, isLoggedIn } from '../access/roles'
+import { formatSlug } from '../hooks/formatSlug'
+import { notifyWebhook } from '../hooks/notifyWebhook'
+import { setCreatedBy } from '../hooks/setCreatedBy'
+
+export const Releases: CollectionConfig = {
+  slug: 'releases',
+  admin: {
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'artist', 'type', 'releaseDate'],
+  },
+  access: {
+    read: anyone,
+    create: isLoggedIn,
+    update: isLoggedIn,
+    delete: isAdmin,
+  },
+  hooks: {
+    beforeChange: [setCreatedBy],
+    afterChange: [notifyWebhook],
+  },
+  fields: [
+    { name: 'title', type: 'text', required: true },
+    {
+      name: 'slug',
+      type: 'text',
+      unique: true,
+      index: true,
+      admin: { position: 'sidebar' },
+      hooks: { beforeValidate: [formatSlug] },
+    },
+    { name: 'artist', type: 'relationship', relationTo: 'artists', required: true },
+    {
+      name: 'type',
+      type: 'select',
+      defaultValue: 'single',
+      options: [
+        { label: 'Single', value: 'single' },
+        { label: 'EP', value: 'ep' },
+        { label: 'Album', value: 'album' },
+      ],
+    },
+    { name: 'releaseDate', type: 'date', admin: { date: { pickerAppearance: 'dayOnly' } } },
+    { name: 'cover', type: 'upload', relationTo: 'media' },
+    {
+      name: 'tracks',
+      type: 'array',
+      minRows: 1,
+      fields: [
+        { name: 'title', type: 'text', required: true },
+        {
+          name: 'duration',
+          type: 'text',
+          validate: (value: string | null | undefined) =&gt;
+            !value || /^\d+:\d{2}$/.test(value) || 'Use m:ss, for example 3:42',
+        },
+      ],
+    },
+    { name: 'description', type: 'richText' },
+    {
+      name: 'createdBy',
+      type: 'relationship',
+      relationTo: 'users',
+      admin: { readOnly: true, position: 'sidebar' },
+    },
+  ],
+}
+</code></pre>
+<p class="docs"><span class="lbl">Official docs</span> <a href="https://payloadcms.com/docs/hooks/overview" target="_blank" rel="noopener">Hooks overview</a>, <a href="https://payloadcms.com/docs/hooks/collections" target="_blank" rel="noopener">Collection hooks</a>, <a href="https://payloadcms.com/docs/hooks/fields" target="_blank" rel="noopener">Field hooks</a>, <a href="https://payloadcms.com/docs/hooks/globals" target="_blank" rel="noopener">Global hooks</a>, <a href="https://payloadcms.com/docs/hooks/context" target="_blank" rel="noopener">Hook context</a></p>
+</div>
+<aside class="check"><p class="tag">Checkpoint</p><p>Saving a release with an empty slug fills it in from the title.</p></aside><details class="stuck"><summary>If you get stuck</summary><ul><li>Hooks run on the server. Their <code>console.log</code> output shows in the terminal running <code>pnpm dev</code>, not in the browser console.</li><li>A save that hangs or repeats is often an <code>afterChange</code> hook that saves the same document again. Read the four rules near the end of this chapter.</li></ul></details>
+<div class="body"><h3 class="ex">Exercises</h3>
+<ol>
+<li>Point <code>RELEASE_WEBHOOK_URL</code> at a request bin (a free test address from a request-inspection service, which shows you every request it receives) and save a release. Check the message that arrives.</li>
+<li>Add a field-level <code>afterRead</code> hook that returns a virtual <code>trackCount</code> (a field with <code>virtual: true</code>).</li>
+<li>Write an <code>afterChange</code> hook on Releases that updates the same release, see the loop, then fix it with <code>context</code>.</li>
+</ol></div>
+<label class="done"><input type="checkbox" data-ch="8"> I finished this chapter</label>
+</section>
+<section class="chapter" id="ch-9">
+<header class="chead"><p class="num">Chapter 9</p><h2>Local API, REST and GraphQL</h2></header>
+<aside class="plain"><p class="tag">In plain words</p><p>There are three ways to get your content: call Payload directly in server code (Local API), fetch a URL (REST), or send a GraphQL query. They share the same rules, except that the Local API skips access checks unless you turn them on.</p></aside><details class="words" open><summary>New words in this chapter</summary><dl><div><dt>Server component</dt><dd>a React component that runs only on the server, so it can call the Local API</dd></div><div><dt>REST</dt><dd>plain URLs like <code>/api/releases</code> that return JSON</dd></div><div><dt>GraphQL</dt><dd>one URL that takes a query describing exactly which fields you want</dd></div><div><dt><code>where</code></dt><dd>the filter object Payload queries use</dd></div><div><dt><code>depth</code></dt><dd>how far Payload fills in related documents in a response</dd></div></dl></details>
+<div class="body"><p>Every operation is available three ways, and all three share one query language (<code>where</code>, <code>sort</code>, <code>limit</code>, <code>page</code>, <code>depth</code>, <code>select</code>). Use the Local API inside your Next.js app and scripts; use REST or GraphQL for anything outside the process, such as another site or a mobile app.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Local API</th>
+<th>REST</th>
+<th>GraphQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where it runs</td>
+<td>Server only: RSCs, route handlers, server functions, hooks, scripts</td>
+<td>Any HTTP client</td>
+<td>Any GraphQL client</td>
+</tr>
+<tr>
+<td>Entry point</td>
+<td><code>getPayload({ config })</code> or <code>req.payload</code></td>
+<td><code>/api/{collection-slug}</code>, <code>/api/globals/{slug}</code></td>
+<td><code>/api/graphql</code>, playground at <code>/api/graphql-playground</code></td>
+</tr>
+<tr>
+<td>Access control</td>
+<td>Skipped unless <code>overrideAccess: false</code> and <code>user</code></td>
+<td>Always applied</td>
+<td>Always applied</td>
+</tr>
+<tr>
+<td>File uploads</td>
+<td>Yes (<code>filePath</code> or <code>file</code>)</td>
+<td>Yes</td>
+<td>No, REST only</td>
+</tr>
+<tr>
+<td>Types</td>
+<td>Generated types, inferred</td>
+<td>Your own, or <code>@payloadcms/sdk</code> (beta)</td>
+<td>From the schema</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Local API in a server component.</strong> The public list of releases:</p>
+<pre><code class="language-tsx">// src/app/(frontend)/releases/page.tsx
+import config from '@payload-config'
+import { getPayload } from 'payload'
+
+export default async function ReleasesPage() {
+  const payload = await getPayload({ config })
+
+  const { docs } = await payload.find({
+    collection: 'releases',
+    sort: '-releaseDate',
+    limit: 20,
+    depth: 1, // populate artist and cover
+    overrideAccess: false, // apply the same rules as the public API
+  })
+
+  return (
+    &lt;ul&gt;
+      {docs.map((r) =&gt; (
+        &lt;li key={r.id}&gt;
+          &lt;a href={`/releases/${r.slug}`}&gt;{r.title}&lt;/a&gt; by{' '}
+          {typeof r.artist === 'object' ? r.artist.name : ''}
+        &lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  )
+}
+</code></pre>
+<p>Open <code>http://localhost:3000/releases</code>. To filter, add a <code>where</code> object to the same call. For example, <code>where: { type: { not_equals: 'single' } }</code> leaves out singles. (New releases are singles by default, so that filter can make the list look empty.)</p>
+<p><strong>A page for one release.</strong> Each link above goes to <code>/releases/&lt;slug&gt;</code>. In Next.js, a folder named <code>[slug]</code> catches that part of the URL and hands it to the page as <code>params.slug</code>:</p>
+<pre><code class="language-tsx">// src/app/(frontend)/releases/[slug]/page.tsx
+import config from '@payload-config'
+import { getPayload } from 'payload'
+
+export default async function ReleasePage({ params }: { params: Promise&lt;{ slug: string }&gt; }) {
+  const { slug } = await params
+  const payload = await getPayload({ config })
+
+  const { docs } = await payload.find({
+    collection: 'releases',
+    where: { slug: { equals: slug } },
+    depth: 1,
+    limit: 1,
+    overrideAccess: false,
+  })
+  const release = docs[0]
+  if (!release) return &lt;p&gt;Not found&lt;/p&gt;
+
+  return (
+    &lt;article&gt;
+      &lt;h1&gt;{release.title}&lt;/h1&gt;
+      &lt;ol&gt;
+        {release.tracks?.map((t) =&gt; (
+          &lt;li key={t.id}&gt;
+            {t.title} {t.duration}
+          &lt;/li&gt;
+        ))}
+      &lt;/ol&gt;
+    &lt;/article&gt;
+  )
+}
+</code></pre>
+<p>Passing <code>overrideAccess: false</code> without a <code>user</code> makes the query run as a logged-out visitor. That is the safe default for public pages; leave it out only when you mean "server knows best".</p>
+<p><strong><code>depth</code> controls population.</strong> At <code>depth: 0</code>, <code>artist</code> is an ID; at <code>depth: 1</code> it is the artist document. Generated types reflect both, which is why the code checks <code>typeof r.artist === 'object'</code>.</p>
+<p><strong>REST.</strong> The same query over HTTP, built with <code>qs-esm</code> as the docs recommend. This is an example of what another app or a script would run, not a file you add to Release Room. Install the helper first with <code>pnpm add qs-esm</code>:</p>
+<pre><code class="language-ts">import { stringify } from 'qs-esm'
+import type { Where } from 'payload'
+
+const where: Where = { type: { not_equals: 'single' } }
+const query = stringify({ where, sort: '-releaseDate', limit: 20 }, { addQueryPrefix: true })
+const res = await fetch(`http://localhost:3000/api/releases${query}`)
+const { docs, totalDocs, hasNextPage } = await res.json()
+</code></pre>
+<p><strong>GraphQL.</strong> For a collection with slug <code>releases</code>, Payload generates queries such as <code>Releases</code> (find), <code>Release</code> (by ID) and <code>countReleases</code>, and mutations <code>createRelease</code>, <code>updateRelease</code> and <code>deleteRelease</code>. Install <code>graphql</code> to use it.</p>
+<pre><code class="language-graphql">query {
+  Releases(where: { type: { not_equals: single } }, sort: &quot;-releaseDate&quot;) {
+    docs { id title slug }
+    totalDocs
+  }
+}
+</code></pre>
+<p><strong>Custom endpoints.</strong> Add your own REST routes on the config, a collection or a global. They are not authenticated by default; check <code>req.user</code> yourself.</p>
+<pre><code class="language-ts">// in Releases.ts
+endpoints: [
+  {
+    path: '/by-slug/:slug',
+    method: 'get',
+    handler: async (req) =&gt; {
+      const { docs } = await req.payload.find({
+        collection: 'releases',
+        where: { slug: { equals: req.routeParams?.slug } },
+        limit: 1,
+        overrideAccess: false,
+        user: req.user,
+      })
+      if (!docs[0]) return Response.json({ error: 'not found' }, { status: 404 })
+      return Response.json(docs[0])
+    },
+  },
+],
+</code></pre>
+<p>This answers at <code>/api/releases/by-slug/night-drive</code>.</p>
+<p><strong>Scripts.</strong> For seeding (filling the database with sample content) or one-off jobs, import the config, call <code>getPayload</code>, and run the file with <code>pnpm payload run src/seed.ts</code>. Payload is ESM-only (it uses <code>import</code>, not <code>require</code>), so write scripts that way. A small seed script:</p>
+<pre><code class="language-ts">// src/seed.ts
+import config from '@payload-config'
+import { getPayload } from 'payload'
+
+const payload = await getPayload({ config })
+
+const artist = await payload.create({
+  collection: 'artists',
+  data: { name: 'Test Artist' },
+})
+
+await payload.create({
+  collection: 'releases',
+  data: {
+    title: 'Night Drive',
+    artist: artist.id,
+    type: 'album',
+    tracks: [{ title: 'Night Drive', duration: '3:42' }],
+  },
+})
+
+payload.logger.info('Seed finished')
+</code></pre>
+<pre><code class="language-bash">pnpm payload run src/seed.ts
+</code></pre>
+<p>Each run adds new copies, and the second run fails on the duplicate <code>night-drive</code> slug, so change the titles if you run it again.</p>
+<p><strong>From client components.</strong> The Local API cannot run in the browser. Call it from a Next.js server function (<code>'use server'</code>), or call REST. Payload also ships ready-made <code>login</code>, <code>logout</code> and <code>refresh</code> server functions.</p>
+<p class="docs"><span class="lbl">Official docs</span> <a href="https://payloadcms.com/docs/local-api/overview" target="_blank" rel="noopener">Local API</a>, <a href="https://payloadcms.com/docs/local-api/access-control" target="_blank" rel="noopener">Local API access control</a>, <a href="https://payloadcms.com/docs/local-api/outside-nextjs" target="_blank" rel="noopener">Outside Next.js</a>, <a href="https://payloadcms.com/docs/local-api/server-functions" target="_blank" rel="noopener">Server functions</a>, <a href="https://payloadcms.com/docs/rest-api/overview" target="_blank" rel="noopener">REST API</a>, <a href="https://payloadcms.com/docs/graphql/overview" target="_blank" rel="noopener">GraphQL</a>, <a href="https://payloadcms.com/docs/queries/overview" target="_blank" rel="noopener">Queries</a>, <a href="https://payloadcms.com/docs/queries/depth" target="_blank" rel="noopener">Depth</a>, <a href="https://payloadcms.com/docs/queries/select" target="_blank" rel="noopener">Select</a></p>
+</div>
+<aside class="check"><p class="tag">Checkpoint</p><p><code>http://localhost:3000/releases</code> lists your releases, each title opens its own page, and <code>/api/releases?depth=1</code> shows each artist in full.</p></aside><details class="stuck"><summary>If you get stuck</summary><ul><li>An error about server-only code in the browser means a Local API call sits in a <code>'use client'</code> file. Move it to a server component or a server function.</li></ul></details>
+<div class="body"><h3 class="ex">Exercises</h3>
+<ol>
+<li>Show the artist's name and the release date on the single-release page.</li>
+<li>Use <code>select: { title: true, slug: true }</code> on the list query and compare the response size.</li>
+<li>Extend <code>src/seed.ts</code> so it creates two artists and five releases, and run it with <code>pnpm payload run src/seed.ts</code>.</li>
+<li>Run the GraphQL query above in the playground.</li>
+</ol></div>
+<label class="done"><input type="checkbox" data-ch="9"> I finished this chapter</label>
+</section>
+<section class="chapter" id="ch-10">
+<header class="chead"><p class="num">Chapter 10</p><h2>Authentication</h2></header>
+<aside class="plain"><p class="tag">In plain words</p><p>Authentication is how Payload knows who is making a request: from a login cookie, a token or an API key. Any collection with <code>auth</code> turned on can log people in.</p></aside><details class="words" open><summary>New words in this chapter</summary><dl><div><dt>Authentication</dt><dd>finding out who someone is (log in)</dd></div><div><dt>Authorization</dt><dd>deciding what they may do (Chapter 7)</dd></div><div><dt>Cookie</dt><dd>a small value the browser stores and sends back with each request</dd></div><div><dt>JWT / token</dt><dd>a signed string that proves who you are</dd></div><div><dt>API key</dt><dd>a long secret another program sends instead of logging in</dd></div></dl></details>
+<div class="body"><p>Any collection becomes a user collection when you set <code>auth</code>; Payload then adds <code>email</code>, <code>hash</code> and <code>salt</code> fields and the operations <code>login</code>, <code>logout</code>, <code>me</code>, <code>refresh</code>, <code>forgotPassword</code>, <code>resetPassword</code>, <code>verify</code> and <code>unlock</code>. The collection named in <code>admin.user</code> is the one that can log in to <code>/admin</code>; other auth collections are for your own apps.</p>
+<p><strong>How a request is identified.</strong> Payload checks, in order of what the request carries:</p>
+<ul>
+<li><strong>HTTP-only cookie</strong>, set automatically by REST and GraphQL login. This is what the admin panel and your same-origin frontend use.</li>
+<li><strong>JWT</strong> in the header <code>Authorization: JWT &lt;token&gt;</code>, using the <code>token</code> returned by login. Good for mobile apps and other servers.</li>
+<li><strong>API key</strong> in the header <code>Authorization: &lt;collection-slug&gt; API-Key &lt;key&gt;</code>, for collections with <code>useAPIKey: true</code>.</li>
+<li><strong>Custom strategies</strong>, your own <code>authenticate({ headers, payload })</code> function that returns a user, for SSO or signed requests.</li>
+</ul>
+<p>All four give you the same <code>req.user</code>, so access control works the same for each.</p>
+<p><strong>Tune the users collection:</strong></p>
+<pre><code class="language-ts">export const Users: CollectionConfig = {
+  slug: 'users',
+  auth: {
+    tokenExpiration: 60 * 60 * 8, // seconds
+    maxLoginAttempts: 5,
+    lockTime: 10 * 60 * 1000, // milliseconds
+  },
+  // ...access and fields from Chapter 7
+}
+</code></pre>
+<p>In 3.96.0, <code>useSessions</code> is on by default: Payload keeps a record of each login, so it can sign someone out everywhere. Setting it to <code>false</code> makes tokens stay valid until they expire, even after a password change.</p>
+<p><strong>A machine user for ingest.</strong> If another system pushes releases into Release Room, give it its own auth collection that logs in only with an API key:</p>
+<pre><code class="language-ts">// src/collections/ApiClients.ts
+import type { CollectionConfig } from 'payload'
+import { isAdmin } from '../access/roles'
+
+export const ApiClients: CollectionConfig = {
+  slug: 'api-clients',
+  auth: {
+    useAPIKey: true,
+    disableLocalStrategy: true, // no email and password
+  },
+  access: { create: isAdmin, read: isAdmin, update: isAdmin, delete: isAdmin },
+  fields: [{ name: 'name', type: 'text', required: true }],
+}
+</code></pre>
+<p>Add <code>ApiClients</code> to <code>collections</code> in <code>payload.config.ts</code>, the same way as Artists. An admin then creates a client, enables its API key in the admin panel, and the other system calls the API like this (<code>releaseroom.example</code> stands for wherever your site runs, and <code>artistId</code> is the ID of an existing artist):</p>
+<pre><code class="language-ts">await fetch('https://releaseroom.example/api/releases', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    Authorization: `api-clients API-Key ${process.env.RELEASE_ROOM_API_KEY}`,
+  },
+  body: JSON.stringify({ title: 'Night Drive', artist: artistId, tracks: [{ title: 'Night Drive' }] }),
+})
+</code></pre>
+<p>Your access functions now see <code>req.user.collection === 'api-clients'</code>, so you can allow ingest without giving the client a role in <code>users</code>.</p>
+<p><strong>Login from your own frontend.</strong> <code>POST /api/users/login</code> with <code>{ email, password }</code> returns <code>{ user, token, exp }</code> and sets the cookie. You can try it from the terminal with <code>curl</code> (on Windows, use Git Bash or WSL so the quotes work), using the email and password of your admin user:</p>
+<pre><code class="language-bash">curl -X POST http://localhost:3000/api/users/login \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;email&quot;:&quot;you@example.com&quot;,&quot;password&quot;:&quot;your-password&quot;}'
+</code></pre>
+<p>Copy the <code>token</code> value from the answer, then ask who you are:</p>
+<pre><code class="language-bash">curl http://localhost:3000/api/users/me \
+  -H 'Authorization: JWT paste-the-token-here'
+</code></pre>
+<p>In a server component, <code>payload.auth({ headers: await headers() })</code> (with <code>headers</code> imported from <code>next/headers</code>) returns the current user from the incoming cookie or header, as the blank template's home page shows.</p>
+<p><strong>Cookies and CSRF.</strong> CSRF is an attack where another website makes your browser send a request with your login cookie; CORS is the browser rule that decides which other websites may call your API. When a frontend on another domain uses cookie auth, list it in the config's <code>csrf</code> array (and <code>cors</code> for cross-origin calls). <code>serverURL</code> is added to <code>csrf</code> automatically.</p>
+<pre><code class="language-ts">export default buildConfig({
+  serverURL: 'https://cms.releaseroom.example',
+  csrf: ['https://releaseroom.example'],
+  cors: ['https://releaseroom.example'],
+  // ...
+})
+</code></pre>
+<p><strong>Email flows.</strong> <code>verify: true</code> and <code>forgotPassword</code> send email, so they need an email adapter in the config's <code>email</code> option. Without one, Payload logs a warning at startup and on every send attempt. In development, install <code>pnpm add @payloadcms/email-nodemailer</code>, import <code>nodemailerAdapter</code> from it, and set <code>email: nodemailerAdapter()</code> in the config; with no arguments it uses the ethereal.email test service.</p>
+<p class="docs"><span class="lbl">Official docs</span> <a href="https://payloadcms.com/docs/authentication/overview" target="_blank" rel="noopener">Authentication overview</a>, <a href="https://payloadcms.com/docs/authentication/operations" target="_blank" rel="noopener">Operations</a>, <a href="https://payloadcms.com/docs/authentication/cookies" target="_blank" rel="noopener">Cookies and CSRF</a>, <a href="https://payloadcms.com/docs/authentication/jwt" target="_blank" rel="noopener">JWT</a>, <a href="https://payloadcms.com/docs/authentication/api-keys" target="_blank" rel="noopener">API keys</a>, <a href="https://payloadcms.com/docs/authentication/custom-strategies" target="_blank" rel="noopener">Custom strategies</a>, <a href="https://payloadcms.com/docs/email/overview" target="_blank" rel="noopener">Email</a></p>
+</div>
+<aside class="check"><p class="tag">Checkpoint</p><p>The two <code>curl</code> commands in this chapter log you in and return your user from <code>/api/users/me</code>.</p></aside><details class="stuck"><summary>If you get stuck</summary><ul><li>Verify and forgot-password emails need an email adapter. Without one, Payload logs a warning and sends no email.</li></ul></details>
+<div class="body"><h3 class="ex">Exercises</h3>
+<ol>
+<li>Run the two <code>curl</code> commands above, then try <code>/api/users/me</code> with a wrong token and compare the answer.</li>
+<li>Create an <code>api-clients</code> document, enable its key, and create a release with it. Then make <code>releases.create</code> allow <code>api-clients</code> users and editors only.</li>
+<li>Add <code>loginWithUsername</code> to a test collection and log in with a username.</li>
+</ol></div>
+<label class="done"><input type="checkbox" data-ch="10"> I finished this chapter</label>
+</section>
+<section class="chapter" id="ch-11">
+<header class="chead"><p class="num">Chapter 11</p><h2>Uploads and media</h2></header>
+<aside class="plain"><p class="tag">In plain words</p><p>An upload collection stores files, like cover images, together with details about each file. Payload can make resized copies of every image for you.</p></aside><details class="words" open><summary>New words in this chapter</summary><dl><div><dt>Upload collection</dt><dd>a collection that holds files plus their details</dd></div><div><dt>Image sizes</dt><dd>the extra resized copies Payload makes, like a thumbnail</dd></div><div><dt>sharp</dt><dd>the image library Payload uses to resize</dd></div><div><dt>MIME type</dt><dd>the file's kind, like <code>image/png</code></dd></div><div><dt>Storage adapter</dt><dd>a plugin that keeps files in the cloud (S3 and others) instead of on disk</dd></div></dl></details>
+<div class="body"><p>Any collection with <code>upload</code> set stores files: Payload adds <code>filename</code>, <code>mimeType</code>, <code>filesize</code> (and <code>url</code>) fields, a file picker in the admin and multipart support in <code>create</code> and <code>update</code>. An <code>upload</code> field elsewhere (like <code>releases.cover</code>) points at it.</p>
+<p><strong>Upgrade the Media collection</strong> with image sizes, a thumbnail for the admin list, a type filter and public reads:</p>
+<pre><code class="language-ts">// src/collections/Media.ts
+import type { CollectionConfig } from 'payload'
+
+export const Media: CollectionConfig = {
+  slug: 'media',
+  access: {
+    read: () =&gt; true,
+  },
+  upload: {
+    staticDir: 'media', // local folder, used when no storage adapter is set
+    mimeTypes: ['image/*'],
+    adminThumbnail: 'thumbnail',
+    imageSizes: [
+      { name: 'thumbnail', width: 400, height: 400, position: 'centre' },
+      { name: 'card', width: 800, height: 800, position: 'centre' },
+      { name: 'hero', width: 1600, height: undefined, position: 'centre' }, // keeps aspect ratio
+    ],
+  },
+  fields: [{ name: 'alt', type: 'text', required: true }],
+}
+</code></pre>
+<p>Resizing needs <code>sharp</code> passed to the config (the blank template already does). With sizes defined, editors also get crop and focal-point tools; cropping runs before resizing. Turn them off with <code>crop: false</code> and <code>focalPoint: false</code>.</p>
+<p><strong>Showing a cover on the frontend.</strong> With <code>depth: 1</code>, <code>release.cover</code> is the media document, so <code>cover.sizes.card.url</code> gives you the 800px version. Add it to the single-release page from Chapter 9, right under the <code>&lt;h1&gt;</code>:</p>
+<pre><code class="language-tsx">// src/app/(frontend)/releases/[slug]/page.tsx, inside &lt;article&gt;
+{typeof release.cover === 'object' &amp;&amp; release.cover?.sizes?.card?.url &amp;&amp; (
+  &lt;img src={release.cover.sizes.card.url} alt={release.cover.alt} width={400} /&gt;
+)}
+</code></pre>
+<p>A plain <code>&lt;img&gt;</code> keeps this simple. The blank template's <code>next.config.ts</code> already allows <code>next/image</code> to load <code>/api/media/file/**</code> if you prefer that component.</p>
+<p><strong>Uploading through the APIs.</strong> GraphQL cannot upload. Over REST, send <code>multipart/form-data</code> with a <code>file</code> part and the other fields as JSON in a <code>_payload</code> part. With the Local API, pass <code>filePath</code> or <code>file</code> to <code>payload.create</code>, which is the easy way to import cover art in a seed or ingest script:</p>
+<pre><code class="language-ts">// in a script such as src/seed.ts
+import path from 'path'
+import { fileURLToPath } from 'url'
+
+const dirname = path.dirname(fileURLToPath(import.meta.url))
+
+await payload.create({
+  collection: 'media',
+  data: { alt: 'Night Drive cover' },
+  filePath: path.resolve(dirname, './seed/night-drive.jpg'), // a real image file you put there
+})
+</code></pre>
+<p><strong>Production storage</strong> (only needed when you deploy, Chapter 20). Local disk does not survive most serverless or container deploys. Official storage adapters move files to S3, Cloudflare R2, Vercel Blob, Azure, Google Cloud Storage or Uploadthing; each is a plugin that sets <code>disableLocalStorage</code> on the collections you list.</p>
+<pre><code class="language-bash">pnpm add @payloadcms/storage-s3
+</code></pre>
+<pre><code class="language-ts">// src/payload.config.ts
+import { s3Storage } from '@payloadcms/storage-s3'
+
+plugins: [
+  s3Storage({
+    enabled: Boolean(process.env.S3_BUCKET), // skip locally when no bucket is set
+    collections: { media: true },
+    bucket: process.env.S3_BUCKET || '',
+    config: {
+      credentials: {
+        accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
+        secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
+      },
+      region: process.env.S3_REGION,
+    },
+  }),
+],
+</code></pre>
+<p>On Vercel, server uploads are capped at 4.5 MB; the S3 adapter's <code>clientUploads: true</code> sends files straight from the browser instead (your bucket must allow CORS <code>PUT</code>).</p>
+<p class="docs"><span class="lbl">Official docs</span> <a href="https://payloadcms.com/docs/upload/overview" target="_blank" rel="noopener">Uploads</a>, <a href="https://payloadcms.com/docs/upload/storage-adapters" target="_blank" rel="noopener">Storage adapters</a>, <a href="https://payloadcms.com/docs/fields/upload" target="_blank" rel="noopener">Upload field</a></p>
+</div>
+<aside class="check"><p class="tag">Checkpoint</p><p>Uploading a cover creates its smaller sizes, and after you pick that cover on a release, its page at <code>/releases/&lt;slug&gt;</code> shows the image.</p></aside><details class="stuck"><summary>If you get stuck</summary><ul><li>No resized images: check that <code>sharp</code> is passed in the config (the blank template does this).</li><li>Locally, files land in a folder on your disk. Deleting that folder deletes the files.</li></ul></details>
+<div class="body"><h3 class="ex">Exercises</h3>
+<ol>
+<li>Upload a cover, set a focal point, and open each generated size URL.</li>
+<li>Restrict <code>mimeTypes</code> to <code>image/jpeg</code> and <code>image/png</code> and try uploading a GIF.</li>
+<li>Add an <code>audio-previews</code> upload collection for short MP3 clips (register it in the config), and link it from each track row with an <code>upload</code> field.</li>
+</ol></div>
+<label class="done"><input type="checkbox" data-ch="11"> I finished this chapter</label>
+</section>
+<div class="part"><h2>Part 2: when you're ready</h2><p>Chapters 12 to 20. Drafts, preview, languages, plugins, background jobs, tests and deployment.</p></div>
+<section class="chapter" id="ch-12">
+<header class="chead"><p class="num">Chapter 12</p><h2>Customizing the admin panel</h2></header>
+<aside class="plain"><p class="tag">In plain words</p><p>You can change how the admin panel looks and works: which columns a list shows, a widget on the dashboard, a custom cell, even whole new pages, using your own React components.</p></aside><aside class="heads"><p class="tag">Heads-up</p><p>This chapter uses drafts from Chapter 13 in two places: the <code>_status</code> column and the drafts-count widget. Doing Chapter 13 first is easiest. If you do this one first, leave <code>'_status'</code> out of the columns, and expect the widget to show 0 until drafts are on.</p></aside><details class="words" open><summary>New words in this chapter</summary><dl><div><dt>Client component</dt><dd>a React component that runs in the browser; its file starts with <code>'use client'</code></dd></div><div><dt>Import map</dt><dd>a generated file that tells the admin where your custom components live</dd></div><div><dt><code>useAsTitle</code></dt><dd>the field the admin shows as a document's name</dd></div></dl></details>
+<div class="body"><p>The admin panel is a Next.js app built from your config, so most changes are config, and the rest are your own React components plugged in by file path.</p>
+<p><strong>Step 1: config-only polish.</strong> These options alone make the Releases list pleasant to work in. Replace the existing <code>admin</code> block in <code>Releases.ts</code> with this one:</p>
+<pre><code class="language-ts">// src/collections/Releases.ts
+admin: {
+  useAsTitle: 'title',
+  defaultColumns: ['title', 'artist', 'type', 'releaseDate', '_status'],
+  listSearchableFields: ['title', 'slug'], // index these fields
+  group: 'Catalog', // nav section; Artists can share it
+  description: 'Albums, EPs and singles shown on the public site.',
+},
+</code></pre>
+<p>The <code>'_status'</code> column only exists once drafts are on (Chapter 13); until then, leave it out of the list. In <code>payload.config.ts</code>, add <code>meta: { titleSuffix: ' - Release Room' }</code> inside the existing <code>admin</code> block (keep <code>user</code> and <code>importMap</code>) to replace the default "- Payload" in browser tabs.</p>
+<p><strong>Step 2: understand component paths.</strong> Components are never imported into the config, because the config must stay plain Node.js. You give a path string relative to <code>admin.importMap.baseDir</code> (the blank template sets it to <code>src</code>), with <code>#ExportName</code> for named exports. Payload writes every referenced component into <code>app/(payload)/admin/importMap.js</code>. It regenerates that file in dev; run <code>pnpm generate:importmap</code> yourself after adding a component if it does not show up, and never edit the file by hand.</p>
+<p>Components are React Server Components by default and get <code>payload</code> and <code>i18n</code> as props. Add <code>'use client'</code> for interactivity; then use hooks from <code>@payloadcms/ui</code> (<code>useConfig</code>, <code>useDocumentInfo</code>, <code>useField</code> and others) instead of the server props.</p>
+<p><strong>Step 3: a dashboard widget (server component).</strong> Show how many releases are still drafts, right on the dashboard:</p>
+<pre><code class="language-tsx">// src/components/DraftCount.tsx
+import type { Payload } from 'payload'
+
+export default async function DraftCount({ payload }: { payload: Payload }) {
+  const { totalDocs } = await payload.count({
+    collection: 'releases',
+    where: { _status: { equals: 'draft' } },
+  })
+  return &lt;p&gt;{totalDocs} release(s) waiting to be published.&lt;/p&gt;
+}
+</code></pre>
+<p>Add <code>components</code> inside the existing <code>admin</code> block of <code>payload.config.ts</code>, next to <code>user</code> and <code>importMap</code>:</p>
+<pre><code class="language-ts">// payload.config.ts
+admin: {
+  user: Users.slug,
+  importMap: { baseDir: path.resolve(dirname) },
+  components: {
+    beforeDashboard: ['/components/DraftCount'],
+  },
+},
+</code></pre>
+<p>The widget counts drafts, which exist only once drafts are on (Chapter 13), so it shows 0 until then. Other root slots include <code>afterDashboard</code>, <code>beforeLogin</code>, <code>afterNavLinks</code>, <code>actions</code>, <code>header</code>, <code>providers</code> and <code>views</code>.</p>
+<p><strong>Step 4: a custom list cell (client component).</strong> Show the release date in the list as a short date, marked "upcoming" when it is in the future. Field-level slots are <code>Field</code>, <code>Cell</code>, <code>Label</code>, <code>Description</code> and others under <code>admin.components</code> on the field. A cell receives the field's value as <code>cellData</code>:</p>
+<pre><code class="language-tsx">// src/components/ReleaseDateCell.tsx
+'use client'
+import type { DefaultCellComponentProps } from 'payload'
+
+export function ReleaseDateCell({ cellData }: DefaultCellComponentProps) {
+  if (!cellData) return &lt;span&gt;No date&lt;/span&gt;
+  const date = new Date(String(cellData))
+  const upcoming = date &gt; new Date()
+  return (
+    &lt;span&gt;
+      {date.toLocaleDateString('en-GB')}
+      {upcoming ? ' (upcoming)' : ''}
+    &lt;/span&gt;
+  )
+}
+</code></pre>
+<p>Then point the <code>releaseDate</code> field at it, keeping the date picker setting:</p>
+<p><code>ts
+{
+  name: 'releaseDate',
+  type: 'date',
+  admin: {
+    date: { pickerAppearance: 'dayOnly' },
+    components: { Cell: '/components/ReleaseDateCell#ReleaseDateCell' },
+  },
+},</code> If you replace a field's <code>Field</code> component, you own its value: read and write it with <code>useField()</code>.</p>
+<p><strong>Step 5: a whole custom view.</strong> <code>admin.components.views.stats = { Component: '/components/StatsView#StatsView', path: '/stats' }</code> adds <code>/admin/stats</code>. Wrap the content in <code>DefaultTemplate</code> from <code>@payloadcms/next/templates</code> if you want the normal nav around it; the docs show the exact props it needs. Use <code>initPageResult.req.user</code> for access checks, and only pass the read-filtered <code>user</code> prop toward client components.</p>
+<p><strong>Styling.</strong> Put global admin CSS in <code>app/(payload)/custom.scss</code>, and use Payload's CSS variables (for example <code>--theme-elevation-500</code>) so dark mode keeps working. Payload's admin is styled with its own SCSS, not Tailwind. My suggestion (not from the docs): build admin components with <code>@payloadcms/ui</code> primitives and keep shadcn/ui for the public site, rather than pulling Tailwind into the admin.</p>
+<p class="docs"><span class="lbl">Official docs</span> <a href="https://payloadcms.com/docs/admin/overview" target="_blank" rel="noopener">Admin overview</a>, <a href="https://payloadcms.com/docs/custom-components/overview" target="_blank" rel="noopener">Custom components</a>, <a href="https://payloadcms.com/docs/custom-components/root-components" target="_blank" rel="noopener">Root components</a>, <a href="https://payloadcms.com/docs/custom-components/custom-views" target="_blank" rel="noopener">Custom views</a>, <a href="https://payloadcms.com/docs/admin/react-hooks" target="_blank" rel="noopener">React hooks</a>, <a href="https://payloadcms.com/docs/admin/customizing-css" target="_blank" rel="noopener">Customizing CSS</a></p>
+</div>
+<aside class="check"><p class="tag">Checkpoint</p><p>The dashboard shows your drafts-count widget, and the Releases list shows the columns you picked with dates marked upcoming.</p></aside><details class="stuck"><summary>If you get stuck</summary><ul><li>A custom component does not show, or you see an error about the import map: run <code>pnpm generate:importmap</code>, then restart <code>pnpm dev</code>.</li></ul></details>
+<div class="body"><h3 class="ex">Exercises</h3>
+<ol>
+<li>Create <code>src/components/Logo.tsx</code> and <code>src/components/Icon.tsx</code> (each a default-export React component), add <code>graphics: { Logo: '/components/Logo', Icon: '/components/Icon' }</code> to <code>admin.components</code>, and check the login page and the nav. Add the files first: a path to a missing file breaks the admin.</li>
+<li>Write a client <code>Description</code> component for <code>releaseDate</code> that warns when the date is in the past.</li>
+<li>(Harder) Build the <code>/admin/stats</code> view listing release counts per type, using <code>payload.count</code> in a server component.</li>
+</ol></div>
+<label class="done"><input type="checkbox" data-ch="12"> I finished this chapter</label>
+</section>
+<section class="chapter" id="ch-13">
+<header class="chead"><p class="num">Chapter 13</p><h2>Versions and drafts</h2></header>
+<aside class="plain"><p class="tag">In plain words</p><p>With drafts on, editors can save changes without making them public, then press Publish when ready. Payload also keeps older versions, so you can restore one.</p></aside><details class="words" open><summary>New words in this chapter</summary><dl><div><dt>Draft</dt><dd>a saved change that is not public yet</dd></div><div><dt><code>_status</code></dt><dd>the field Payload adds: <code>draft</code> or <code>published</code></dd></div><div><dt>Autosave</dt><dd>drafts saved for you while you type</dd></div><div><dt>Version</dt><dd>a saved copy of a document from an earlier point in time</dd></div></dl></details>
+<div class="body"><p>Versions keep a history of every save. Drafts build on versions: editors can save unfinished work and publish when ready. Three levels exist:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What editors get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>versions: true</code></td>
+<td>History and restore; every save is live</td>
+</tr>
+<tr>
+<td><code>versions: { drafts: true }</code></td>
+<td>Save draft vs Publish, a <code>_status</code> field, revert to published</td>
+</tr>
+<tr>
+<td><code>drafts: { autosave: true }</code></td>
+<td>Drafts saved while typing (default every 800 ms)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Turn on drafts for releases</strong>, and lock unpublished releases away from the public. This is the read rule promised in Chapter 7. In <code>Releases.ts</code>, add <code>versions</code> next to <code>fields</code>, and replace the <code>read</code> and <code>update</code> lines in <code>access</code> (keep <code>create</code> and <code>delete</code>):</p>
+<pre><code class="language-ts">// src/collections/Releases.ts
+versions: {
+  maxPerDoc: 50, // default is 100; 0 keeps everything
+  drafts: {
+    autosave: true,
+    schedulePublish: true, // needs the jobs queue running (Chapter 18)
+  },
+},
+access: {
+  read: ({ req }) =&gt; {
+    if (req.user) return true // staff see drafts
+    return { _status: { equals: 'published' } } // public sees published only
+  },
+  // editors may only change unpublished releases; admins can publish
+  update: ({ req: { user } }) =&gt; {
+    if (!user) return false
+    if (user.role === 'admin') return true
+    return { _status: { equals: 'draft' } }
+  },
+  // ...create, delete as before
+},
+</code></pre>
+<p>When <code>update</code> returns a <code>_status</code> constraint like this, the admin hides Publish and Unpublish for editors.</p>
+<p><strong>Your existing releases disappear from the public site.</strong> Releases you made before this chapter have no <code>_status</code>, so logged-out visitors stop seeing them. Open each one in the admin and press Publish. The docs also suggest allowing <code>{ _status: { exists: false } }</code> in the public read rule during that changeover, and Chapter 17 shows a migration that publishes them all at once.</p>
+<p><strong>What changes in the database.</strong> Payload adds a <code>_status</code> field (<code>draft</code> or <code>published</code>) and a versions store named <code>_releases_versions</code>.</p>
+<p><strong>The <code>draft</code> flag is not the same as <code>_status</code>.</strong> This trips people up, so read it twice:</p>
+<ul>
+<li><code>draft: true</code> on a write skips required-field validation and, for updates, writes only to the versions store; the live document stays as it was.</li>
+<li>Publishing means sending <code>_status: 'published'</code> in the data.</li>
+<li><code>draft: true</code> on a read returns the newest version, draft or not. It does not hide drafts; access control does that.</li>
+</ul>
+<p>These calls run in server code, such as the seed script from Chapter 9. <code>id</code> is a release's ID, which you can copy from the end of its address in the admin:</p>
+<pre><code class="language-ts">// Save work in progress without touching the live release
+await payload.update({ collection: 'releases', id, data: { title: 'Night Drive (Deluxe)' }, draft: true })
+
+// Publish
+await payload.update({ collection: 'releases', id, data: { _status: 'published' } })
+
+// Read the latest draft for a preview page
+const preview = await payload.findByID({ collection: 'releases', id, draft: true })
+</code></pre>
+<p>Over REST the same flag is <code>?draft=true</code>. Version history has its own operations: <code>payload.findVersions</code>, <code>payload.findVersionByID</code> and <code>payload.restoreVersion</code> (and <code>/api/releases/versions</code> over REST), guarded by the collection's <code>readVersions</code> access.</p>
+<p><strong>Scheduled publish</strong> adds a date picker to the publish button. It works by creating a job, so nothing happens on the scheduled date unless something runs the jobs queue. Chapter 18 sets that up.</p>
+<p class="docs"><span class="lbl">Official docs</span> <a href="https://payloadcms.com/docs/versions/overview" target="_blank" rel="noopener">Versions</a>, <a href="https://payloadcms.com/docs/versions/drafts" target="_blank" rel="noopener">Drafts</a>, <a href="https://payloadcms.com/docs/versions/autosave" target="_blank" rel="noopener">Autosave</a></p>
+</div>
+<aside class="check"><p class="tag">Checkpoint</p><p>A draft release does not appear at <code>/api/releases</code> when you are logged out, and does appear once you publish it.</p></aside><details class="stuck"><summary>If you get stuck</summary><ul><li>Logged in, you see drafts because the read rule lets staff see them. To see what the public sees, open <code>/api/releases</code> in a private browser window.</li><li>Older releases vanished from the public list: they have no status yet. Open each and press Publish.</li></ul></details>
+<div class="body"><h3 class="ex">Exercises</h3>
+<ol>
+<li>Publish a release, change its title as a draft, then fetch it with and without <code>draft: true</code> and compare.</li>
+<li>Log in as an editor and confirm the Publish button is gone. Then log in as that editor with the <code>curl</code> command from Chapter 10 and try to publish anyway:</li>
+</ol>
+<pre><code class="language-bash">curl -X PATCH http://localhost:3000/api/releases/RELEASE_ID \
+  -H 'Authorization: JWT EDITOR_TOKEN' \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;_status&quot;:&quot;published&quot;}'
+</code></pre>
+<ol start="3">
+<li>Turn on <code>versions: true</code> (no drafts) for <code>site-settings</code> to keep an audit trail of changes.</li>
+</ol></div>
+<label class="done"><input type="checkbox" data-ch="13"> I finished this chapter</label>
+</section>
+<section class="chapter" id="ch-14">
+<header class="chead"><p class="num">Chapter 14</p><h2>Preview and live preview</h2></header>
+<aside class="plain"><p class="tag">In plain words</p><p>Preview lets an editor see how a draft will look on the real site before publishing. Live preview shows the page next to the edit form and refreshes it as they type.</p></aside><details class="words" open><summary>New words in this chapter</summary><dl><div><dt>Draft mode</dt><dd>a Next.js feature that shows unpublished content to one visitor</dd></div><div><dt>iframe</dt><dd>a web page shown inside another page; live preview uses one</dd></div><div><dt><code>NEXT_PUBLIC_</code></dt><dd>the prefix for environment variables that browser code may read</dd></div></dl></details>
+<div class="body"><p>Payload has two related features, and it helps to keep them apart:</p>
+<ul>
+<li><strong>Preview</strong> (<code>admin.preview</code>) puts a button on the edit view that opens your frontend in a new tab. Combined with Next.js draft mode, editors see unpublished content there.</li>
+<li><strong>Live preview</strong> (<code>admin.livePreview</code>) renders your frontend in an iframe (a web page shown inside another page) beside the form. The admin sends <code>window.postMessage</code> events; your page refreshes on each save or autosave.</li>
+</ul>
+<p>Because Release Room's frontend runs in the same Next.js app, both point at your own routes.</p>
+<p><strong>Step 1: a preview route that turns on draft mode.</strong> This follows the docs' "Draft Preview" recipe: it checks a shared secret, checks that a Payload user is logged in, then enables Next.js draft mode and redirects.</p>
+<pre><code class="language-ts">// src/app/(frontend)/preview/route.ts (shortened from the docs' example)
+import { getPayload } from 'payload'
+import config from '@payload-config'
+import { draftMode } from 'next/headers'
+import { redirect } from 'next/navigation'
+
+export async function GET(req: Request) {
+  const { searchParams } = new URL(req.url)
+  const path = searchParams.get('path')
+  if (searchParams.get('previewSecret') !== process.env.PREVIEW_SECRET) {
+    return new Response('Not allowed', { status: 403 })
+  }
+  if (!path?.startsWith('/')) return new Response('Bad path', { status: 400 })
+
+  const payload = await getPayload({ config })
+  const { user } = await payload.auth({ headers: req.headers })
+  const draft = await draftMode()
+  if (!user) {
+    draft.disable()
+    return new Response('Not allowed', { status: 403 })
+  }
+  draft.enable()
+  redirect(path)
+}
+</code></pre>
+<p><strong>Step 2: the refresh component.</strong> Install the live preview helper with <code>pnpm add @payloadcms/live-preview-react</code>, then wrap its <code>RefreshRouteOnSave</code> so it calls <code>router.refresh()</code>; Next.js then re-runs the server component with fresh data from the Local API. This is the "server-side live preview" pattern for the App Router.</p>
+<pre><code class="language-tsx">// src/components/RefreshRouteOnSave.tsx
+'use client'
+import { RefreshRouteOnSave as PayloadLivePreview } from '@payloadcms/live-preview-react'
+import { useRouter } from 'next/navigation.js'
+
+export const RefreshRouteOnSave = () =&gt; {
+  const router = useRouter()
+  return (
+    &lt;PayloadLivePreview
+      refresh={() =&gt; router.refresh()}
+      serverURL={process.env.NEXT_PUBLIC_SERVER_URL || ''}
+    /&gt;
+  )
+}
+</code></pre>
+<p><strong>Step 3: make the release page draft-aware.</strong> Replace the single-release page from Chapters 9 and 11 with this version. In draft mode it fetches with <code>draft: true</code> and passes the logged-in user, so access control (Chapter 13) still decides what they see. It uses the component from Step 2. Copy the cover and track list from your old page back into the <code>return</code>:</p>
+<pre><code class="language-tsx">// src/app/(frontend)/releases/[slug]/page.tsx
+import { draftMode, headers } from 'next/headers'
+import { getPayload } from 'payload'
+import config from '@payload-config'
+import { RefreshRouteOnSave } from '@/components/RefreshRouteOnSave'
+
+export default async function ReleasePage({ params }: { params: Promise&lt;{ slug: string }&gt; }) {
+  const { slug } = await params
+  const { isEnabled: isDraft } = await draftMode()
+  const payload = await getPayload({ config })
+  const { user } = isDraft ? await payload.auth({ headers: await headers() }) : { user: null }
+
+  const { docs } = await payload.find({
+    collection: 'releases',
+    where: { slug: { equals: slug } },
+    draft: isDraft,
+    overrideAccess: false,
+    user,
+    depth: 1,
+    limit: 1,
+  })
+  const release = docs[0]
+  if (!release) return &lt;p&gt;Not found&lt;/p&gt;
+
+  return (
+    &lt;&gt;
+      {isDraft &amp;&amp; &lt;RefreshRouteOnSave /&gt;}
+      &lt;h1&gt;{release.title}&lt;/h1&gt;
+    &lt;/&gt;
+  )
+}
+</code></pre>
+<p><strong>Step 4: wire both buttons in the collection.</strong> Put <code>previewPath</code> near the top of <code>Releases.ts</code>, above <code>export const Releases</code>, and add <code>preview</code> and <code>livePreview</code> inside the existing <code>admin</code> block. Relative URLs are allowed; Payload fills in the browser's origin, which suits preview deployments whose URL you do not know at build time.</p>
+<pre><code class="language-ts">// src/collections/Releases.ts
+const previewPath = (slug?: string) =&gt;
+  `/preview?path=${encodeURIComponent(`/releases/${slug}`)}&amp;previewSecret=${process.env.PREVIEW_SECRET}`
+
+admin: {
+  preview: (doc) =&gt; previewPath(doc.slug as string),
+  livePreview: {
+    url: ({ data }) =&gt; previewPath(data.slug),
+    breakpoints: [{ label: 'Mobile', name: 'mobile', width: 390, height: 844 }],
+  },
+},
+</code></pre>
+<p>Add <code>PREVIEW_SECRET</code> (any long random string you make up) and <code>NEXT_PUBLIC_SERVER_URL=http://localhost:3000</code> to <code>.env</code>, then restart <code>pnpm dev</code>. Autosave (Chapter 13) makes live preview feel instant, since each autosave triggers a refresh. If your frontend is a client-rendered app instead (like a separate SPA), use the <code>useLivePreview</code> hook, which merges the form data in the browser; its <code>depth</code> must match your initial fetch.</p>
+<p>The secret ends up in a URL that logged-in editors can see; that is how the docs' example works. Add an exit route so editors can leave draft mode:</p>
+<pre><code class="language-ts">// src/app/(frontend)/exit-preview/route.ts
+import { draftMode } from 'next/headers'
+import { redirect } from 'next/navigation'
+
+export async function GET() {
+  const draft = await draftMode()
+  draft.disable()
+  redirect('/')
+}
+</code></pre>
+<p class="docs"><span class="lbl">Official docs</span> <a href="https://payloadcms.com/docs/admin/preview" target="_blank" rel="noopener">Preview</a>, <a href="https://payloadcms.com/docs/live-preview/overview" target="_blank" rel="noopener">Live preview</a>, <a href="https://payloadcms.com/docs/live-preview/server" target="_blank" rel="noopener">Server-side live preview</a>, <a href="https://payloadcms.com/docs/live-preview/client" target="_blank" rel="noopener">Client-side live preview</a></p>
+</div>
+<aside class="check"><p class="tag">Checkpoint</p><p>Pressing Preview on a draft release opens its page with the draft text.</p></aside><details class="stuck"><summary>If you get stuck</summary><ul><li>Check <code>PREVIEW_SECRET</code> and <code>NEXT_PUBLIC_SERVER_URL</code> are in <code>.env</code>. If a new value is not picked up, restart <code>pnpm dev</code>.</li><li>An error that <code>RefreshRouteOnSave</code> cannot be found means Step 2's file is missing or saved under another name.</li></ul></details>
+<div class="body"><h3 class="ex">Exercises</h3>
+<ol>
+<li>Open a draft release with live preview, switch to the Mobile breakpoint, and edit the title.</li>
+<li>Log out, then open the preview URL directly and confirm you get the 403.</li>
+<li>Add live preview to the <code>site-settings</code> global so the homepage banner updates as you type.</li>
+</ol></div>
+<label class="done"><input type="checkbox" data-ch="14"> I finished this chapter</label>
+</section>
+<section class="chapter" id="ch-15">
+<header class="chead"><p class="num">Chapter 15</p><h2>Localization</h2></header>
+<aside class="plain"><p class="tag">In plain words</p><p>Localization lets one document hold the same content in several languages, here English and Indonesian. You mark which fields change per language; the rest stay shared.</p></aside><aside class="heads"><p class="tag">Heads-up</p><p>Step 2 turns existing titles and descriptions into per-language fields, and their current values will look empty afterwards. In this practice project, just type them in again.</p></aside><details class="words" open><summary>New words in this chapter</summary><dl><div><dt>Locale</dt><dd>a language code, like <code>en</code> or <code>id</code></dd></div><div><dt>Localized field</dt><dd>a field that stores one value per locale</dd></div><div><dt>Fallback</dt><dd>the value shown when a locale has no translation yet</dd></div><div><dt>i18n</dt><dd>the language of the admin panel itself, separate from your content</dd></div></dl></details>
+<div class="body"><p>Payload separates two things that are easy to mix up:</p>
+<ul>
+<li><strong>Localization</strong> translates your <em>content</em> (a release description in English and Indonesian).</li>
+<li><strong>I18n</strong> translates the <em>admin interface</em> (buttons, labels).</li>
+</ul>
+<p><strong>Step 1: turn on locales.</strong> Release Room will publish in English and Indonesian:</p>
+<pre><code class="language-ts">// payload.config.ts
+import { en } from '@payloadcms/translations/languages/en'
+import { id as indonesian } from '@payloadcms/translations/languages/id'
+
+export default buildConfig({
+  // ...
+  localization: {
+    locales: [
+      { code: 'en', label: 'English' },
+      { code: 'id', label: 'Bahasa Indonesia' },
+    ],
+    defaultLocale: 'en',
+    fallback: true, // missing translations fall back to the default locale
+  },
+  i18n: {
+    supportedLanguages: { en, id: indonesian }, // admin UI languages; keep this list short
+  },
+})
+</code></pre>
+<p><strong>Step 2: mark fields as localized.</strong> Only fields you mark change per locale; the rest are shared. In <code>Releases.ts</code>, add <code>localized: true</code> to the existing <code>title</code> and <code>description</code> fields:</p>
+<pre><code class="language-ts">{ name: 'description', type: 'richText', localized: true },
+{ name: 'title', type: 'text', required: true, localized: true },
+// slug, releaseDate, artist and cover stay shared across locales
+</code></pre>
+<p>A localized field is stored as one value per locale instead of a single value. Arrays and blocks can be localized as a whole, or you can localize only fields inside them. Changing <code>localized</code> on a field that already has data changes its storage shape and the existing data for that field is lost, so on a real project, plan a migration first (Chapter 17). In this practice project that is fine: after Step 2, re-type the titles and descriptions of your existing releases, or run the seed script again with new titles.</p>
+<p><strong>Step 3: read in a locale.</strong></p>
+<pre><code class="language-ts">// Local API, in server code; releaseId is a release's ID
+await payload.find({ collection: 'releases', locale: 'id' })
+await payload.find({ collection: 'releases', locale: 'id', fallbackLocale: false }) // no fallback
+await payload.findByID({ collection: 'releases', id: releaseId, locale: 'all' }) // every locale at once
+</code></pre>
+<p>Over REST: <code>/api/releases?locale=id&amp;fallback-locale=none</code>. In GraphQL, pass <code>locale</code> and <code>fallbackLocale</code> arguments; locale codes become enum values (dashes turn into underscores). Writes take <code>locale</code> too, so an ingest script can fill the Indonesian description with <code>payload.update({ ..., locale: 'id', data: { description } })</code>.</p>
+<p>In the admin, a locale switcher appears at the top of each document. Editors edit one locale at a time.</p>
+<p><strong>Per-locale publishing</strong> (<code>localizeStatus</code>) exists but is marked experimental and beta in the 3.96 docs; it needs both <code>experimental.localizeStatus: true</code> in the config and <code>versions.drafts.localizeStatus: true</code> on the collection. I would leave it off unless you need to publish one language before another.</p>
+<p>For the frontend, a common shape is a <code>[locale]</code> segment in your App Router routes that you pass straight to <code>locale</code> in Local API calls. Live preview can carry the locale too: the <code>url</code> function receives <code>locale</code>.</p>
+<p class="docs"><span class="lbl">Official docs</span> <a href="https://payloadcms.com/docs/configuration/localization" target="_blank" rel="noopener">Localization</a>, <a href="https://payloadcms.com/docs/configuration/i18n" target="_blank" rel="noopener">I18n</a></p>
+</div>
+<aside class="check"><p class="tag">Checkpoint</p><p>A release has an Indonesian title, and <code>/api/releases?locale=id</code> returns it.</p></aside><details class="stuck"><summary>If you get stuck</summary><ul><li>Old values look empty after Step 2: that is the storage change described above. Type them in again, or run the seed script again.</li></ul></details>
+<div class="body"><h3 class="ex">Exercises</h3>
+<ol>
+<li>Add an Indonesian title to one release, then fetch it with <code>locale: 'id'</code> and with <code>locale: 'all'</code>.</li>
+<li>Fetch a release that has no Indonesian description with fallback on and off and compare.</li>
+<li>Switch the admin UI language to Indonesian from your account settings.</li>
+</ol></div>
+<label class="done"><input type="checkbox" data-ch="15"> I finished this chapter</label>
+</section>
+<section class="chapter" id="ch-16">
+<header class="chead"><p class="num">Chapter 16</p><h2>Plugins, and writing your own</h2></header>
+<aside class="plain"><p class="tag">In plain words</p><p>A plugin is a function that takes your config and returns a changed config. That lets you package a feature, like the webhook from Chapter 8, and reuse it in other projects.</p></aside><details class="words" open><summary>New words in this chapter</summary><dl><div><dt>Plugin</dt><dd>a function <code>(config) =&gt; config</code></dd></div><div><dt>Spread (<code>...</code>)</dt><dd>JavaScript syntax that copies an object's or array's contents, used to keep what was already in the config</dd></div></dl></details>
+<div class="body"><p>A Payload plugin is just a function that takes the config and returns a changed config. There is no plugin runtime: anything you can write in <code>payload.config.ts</code>, a plugin can add.</p>
+<p><strong>Using official plugins.</strong> The 3.96 docs list Form Builder, MCP, Multi-Tenant, Nested Docs, Redirects, Search, Sentry, SEO, Stripe, Import/Export and Ecommerce, plus the storage adapters from Chapter 11. You install the package and add it to <code>plugins: []</code>. Two worth trying on Release Room: <code>@payloadcms/plugin-seo</code> (meta fields on releases) and <code>@payloadcms/plugin-search</code> (a search index collection). A plugin sees your collections exactly as you wrote them, before Payload adds its defaults.</p>
+<p><strong>Step 1: write a webhook plugin.</strong> In Chapter 8 the <code>notifyWebhook</code> hook lived inside Releases. Moving it into a plugin lets any project opt collections in with one line:</p>
+<pre><code class="language-ts">// src/plugins/webhooks/index.ts
+import type { CollectionAfterChangeHook, CollectionSlug, Config } from 'payload'
+
+export type WebhookPluginOptions = {
+  collections: Partial&lt;Record&lt;CollectionSlug, true&gt;&gt;
+  url?: string
+  disabled?: boolean
+}
+
+export const webhookPlugin =
+  (options: WebhookPluginOptions) =&gt;
+  (config: Config): Config =&gt; {
+    if (options.disabled || !options.url) return config
+
+    const notify: CollectionAfterChangeHook = ({ collection, doc, operation, req }) =&gt; {
+      // fire and forget: do not block the editor's save
+      void fetch(options.url!, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ collection: collection.slug, operation, id: doc.id }),
+      }).catch((err) =&gt; req.payload.logger.error({ err }, 'webhook failed'))
+      return doc
+    }
+
+    return {
+      ...config,
+      collections: (config.collections || []).map((c) =&gt;
+        options.collections[c.slug as CollectionSlug]
+          ? { ...c, hooks: { ...c.hooks, afterChange: [...(c.hooks?.afterChange || []), notify] } }
+          : c,
+      ),
+    }
+  }
+</code></pre>
+<pre><code class="language-ts">// payload.config.ts
+import { webhookPlugin } from './plugins/webhooks'
+
+// ...inside buildConfig({ ... })
+plugins: [
+  webhookPlugin({ collections: { releases: true, artists: true }, url: process.env.RELEASE_WEBHOOK_URL }),
+],
+</code></pre>
+<p>Remove the old <code>notifyWebhook</code> from the <code>afterChange</code> list in Releases (and its import) so it does not fire twice.</p>
+<p><strong>Step 2: follow the rules that keep plugins composable.</strong></p>
+<ul>
+<li><strong>Spread, never replace.</strong> Keep existing collections, hooks and endpoints: <code>[...(config.collections || []), mine]</code>.</li>
+<li><strong>Wrap functions.</strong> Functions like <code>onInit</code> cannot be spread; save the old one and call it first, then run yours.</li>
+<li><strong>Keep schema when disabled.</strong> If your plugin adds collections or fields, add them even when <code>disabled</code> is true and skip only the behavior. The official template does this so the database schema (and migrations) stay the same either way. My webhook plugin adds no fields, so returning early is safe.</li>
+<li><strong>Point admin components at the package.</strong> A plugin that adds UI uses paths like <code>'my-plugin/client#MyComponent'</code>, which the import map resolves from <code>node_modules</code>.</li>
+</ul>
+<p><strong>Step 3: package it (optional).</strong> <code>npx create-payload-app@latest --template plugin --use-pnpm</code> gives you a package with <code>src/</code> (the plugin), <code>dev/</code> (a full Payload app to try it in) and tests. In the 3.96 template, tests run with Vitest and Playwright (the docs page still says Jest), <code>payload</code> is a peer dependency (<code>^3.95.0</code>), and the package is ESM.</p>
+<p><strong>Newer API, marked experimental.</strong> <code>definePlugin</code> from <code>payload</code> adds a <code>slug</code>, an <code>order</code> (lower runs first, default 0) and a typed <code>plugins</code> map so plugins can adjust each other's options. The docs mark it experimental; the plain function form above is the one they promise will keep working.</p>
+<p class="docs"><span class="lbl">Official docs</span> <a href="https://payloadcms.com/docs/plugins/overview" target="_blank" rel="noopener">Plugins overview</a>, <a href="https://payloadcms.com/docs/plugins/build-your-own" target="_blank" rel="noopener">Build your own</a>, <a href="https://payloadcms.com/docs/plugins/plugin-api" target="_blank" rel="noopener">Plugin API</a></p>
+</div>
+<aside class="check"><p class="tag">Checkpoint</p><p>The webhook still fires after you remove it from Releases and add your plugin to <code>plugins</code>.</p></aside><details class="stuck"><summary>If you get stuck</summary><ul><li>Plugin does nothing: check it returns the config and that it is listed in <code>plugins</code> in <code>payload.config.ts</code>.</li></ul></details>
+<div class="body"><h3 class="ex">Exercises</h3>
+<ol>
+<li>Add an <code>events</code> option (<code>['create', 'update']</code>) so the plugin can skip updates.</li>
+<li>Make the plugin also add an <code>endpoints</code> entry <code>/webhooks/test</code> that sends a test ping, and keep any existing endpoints.</li>
+<li>Install <code>@payloadcms/plugin-seo</code> for releases and look at the fields it adds.</li>
+</ol></div>
+<label class="done"><input type="checkbox" data-ch="16"> I finished this chapter</label>
+</section>
+<section class="chapter" id="ch-17">
+<header class="chead"><p class="num">Chapter 17</p><h2>Migrations</h2></header>
+<aside class="plain"><p class="tag">In plain words</p><p>A migration is a file that changes the database's layout or data in a controlled, repeatable way, so the production database matches your code. On MongoDB you only need one when existing data must change shape.</p></aside><details class="words" open><summary>New words in this chapter</summary><dl><div><dt>Schema</dt><dd>the layout of your data: tables, columns, fields</dd></div><div><dt><code>up</code> / <code>down</code></dt><dd>the two halves of a migration: apply it and undo it</dd></div><div><dt>Data migration</dt><dd>a migration that changes existing documents, not the layout</dd></div></dl></details>
+<div class="body"><p>Migrations are TypeScript files with an <code>up</code> and a <code>down</code> function. On MongoDB you don't need them for schema changes: when you add a field, documents simply gain it. The docs say you only need one when you change the shape of your data and have existing documents that must move from the old shape to the new one.</p>
+<p><strong>The commands</strong> (through your package manager, using the <code>payload</code> script the template already has):</p>
+<pre><code class="language-bash">pnpm payload migrate:create add-drafts   # new file in src/migrations
+pnpm payload migrate                     # run pending migrations
+pnpm payload migrate:status              # what has run
+pnpm payload migrate:down                # roll back the last batch
+pnpm payload migrate:fresh               # drop everything and re-run (never in production)
+</code></pre>
+<p><strong>A data migration for Release Room.</strong> When you added drafts in Chapter 13, older releases had no <code>_status</code>, so the public read rule hid them. This migration publishes them, using the Local API:</p>
+<pre><code class="language-ts">// src/migrations/20261214_publish_legacy_releases.ts
+import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-mongodb'
+
+export async function up({ payload, req }: MigrateUpArgs): Promise&lt;void&gt; {
+  await payload.update({
+    collection: 'releases',
+    where: { _status: { exists: false } },
+    data: { _status: 'published' },
+    req, // joins the migration's transaction
+  })
+}
+
+export async function down(_args: MigrateDownArgs): Promise&lt;void&gt; {
+  // Nothing to undo safely: we cannot tell which releases were legacy.
+}
+</code></pre>
+<p>Don't type the file name by hand: run <code>pnpm payload migrate:create publish-legacy-releases</code>, which creates the file (and registers it), then paste the <code>up</code> and <code>down</code> functions into it. Run it with <code>pnpm payload migrate</code>. Passing <code>req</code> matters: when transactions are on (Chapter 6), each migration runs in one, and only calls that receive <code>req</code> take part, so a failure rolls them back too. Without transactions, as on the single local MongoDB server from Chapter 0, a failed migration can leave partial changes.</p>
+<p>For work Payload's API does not cover, the migration args also give direct access to MongoDB: <code>payload.db.collections.&lt;slug&gt;.collection</code>, with the <code>session</code> argument so the query joins the transaction.</p>
+<p><strong>Running migrations in production.</strong> The docs give two ways. Run them in CI before the build, so a failed migration blocks the deploy:</p>
+<pre><code class="language-json">&quot;scripts&quot;: {
+  &quot;ci&quot;: &quot;payload migrate &amp;&amp; pnpm build&quot;
+}
+</code></pre>
+<p>Or, if your build machine cannot reach the database, or you run one long-lived server, pass <code>prodMigrations</code> to the adapter; Payload then runs pending migrations at startup in production only:</p>
+<pre><code class="language-ts">import { migrations } from './migrations' // index.ts generated by Payload
+
+db: mongooseAdapter({
+  url: process.env.DATABASE_URL || '',
+  prodMigrations: migrations,
+}),
+</code></pre>
+<p>The docs warn that <code>prodMigrations</code> can slow down serverless cold starts, so keep it for long-running servers.</p>
+<p><strong>Changes that need care:</strong> renaming a field (existing documents keep the value under the old name, so copy it to the new name in a migration), turning <code>localized</code> on or off (Chapter 15), and changing a field's type. Always try the migration against a copy of production data first.</p>
+<p class="docs"><span class="lbl">Official docs</span> <a href="https://payloadcms.com/docs/database/migrations" target="_blank" rel="noopener">Migrations</a>, <a href="https://payloadcms.com/docs/database/transactions" target="_blank" rel="noopener">Transactions</a>, <a href="https://payloadcms.com/docs/database/mongodb" target="_blank" rel="noopener">MongoDB adapter</a></p>
+</div>
+<aside class="check"><p class="tag">Checkpoint</p><p><code>pnpm payload migrate:status</code> lists your migration as run.</p></aside><details class="stuck"><summary>If you get stuck</summary><ul><li><code>migrate</code> says nothing to run: check the file is in <code>src/migrations</code>, and that <code>migrate:status</code> does not already list it as run.</li></ul></details>
+<div class="body"><h3 class="ex">Exercises</h3>
+<ol>
+<li>Run the legacy-releases migration, then <code>pnpm payload migrate:status</code>, and check it is listed as run.</li>
+<li>Write a migration that fills <code>slug</code> for any release missing one, using the <code>formatSlug</code> helper from Chapter 8.</li>
+<li>Rename a field in a copy of the project (for example <code>description</code> to <code>summary</code>) and write the migration that copies the old values across.</li>
+</ol></div>
+<label class="done"><input type="checkbox" data-ch="17"> I finished this chapter</label>
+</section>
+<section class="chapter" id="ch-18">
+<header class="chead"><p class="num">Chapter 18</p><h2>The jobs queue</h2></header>
+<aside class="plain"><p class="tag">In plain words</p><p>Some work should not make the editor wait, like calling another website. The jobs queue saves that work as a job and runs it in the background, retrying if it fails.</p></aside><details class="words" open><summary>New words in this chapter</summary><dl><div><dt>Task</dt><dd>one kind of background work, like "send webhook"</dd></div><div><dt>Job</dt><dd>one queued run of a task</dd></div><div><dt>Queue</dt><dd>the waiting list of jobs</dd></div><div><dt>Cron</dt><dd>a timetable written like <code>*/1 * * * *</code> (every minute)</dd></div></dl></details>
+<div class="body"><p>The fire-and-forget <code>fetch</code> in the webhook plugin has a flaw: if the receiving site is down, the ping is lost. The jobs queue fixes that. Jobs are documents in a hidden <code>payload-jobs</code> collection, so they survive restarts and can retry.</p>
+<p>Three words to keep straight:</p>
+<ul>
+<li>A <strong>task</strong> is a named unit of work with typed input (<code>jobs.tasks</code>). A <strong>workflow</strong> chains several tasks.</li>
+<li><strong>Queuing</strong> writes a job to the database (<code>payload.jobs.queue</code>).</li>
+<li><strong>Running</strong> picks up queued jobs and executes them. Nothing runs by itself: you must set up a runner.</li>
+</ul>
+<p><strong>Step 1: let the plugin register a task and queue it.</strong> Update the Chapter 16 plugin so the hook only queues work:</p>
+<p>Here is the whole plugin file after the change. Replace the Chapter 16 version with it:</p>
+<pre><code class="language-ts">// src/plugins/webhooks/index.ts
+import type { CollectionAfterChangeHook, CollectionSlug, Config, TaskConfig } from 'payload'
+
+export type WebhookPluginOptions = {
+  collections: Partial&lt;Record&lt;CollectionSlug, true&gt;&gt;
+  url?: string
+  disabled?: boolean
+}
+
+// the task: the actual sending, with retries
+const sendWebhook = (url: string): TaskConfig =&gt; ({
+  slug: 'sendWebhook',
+  retries: 3,
+  inputSchema: [
+    { name: 'collection', type: 'text', required: true },
+    { name: 'id', type: 'text', required: true },
+    { name: 'operation', type: 'text', required: true },
+  ],
+  handler: async ({ input }) =&gt; {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    })
+    if (!res.ok) throw new Error(`Webhook returned ${res.status}`) // throwing triggers a retry
+    return { output: {} }
+  },
+})
+
+export const webhookPlugin =
+  (options: WebhookPluginOptions) =&gt;
+  (config: Config): Config =&gt; {
+    if (options.disabled || !options.url) return config
+
+    // the hook now only queues a job, so saving stays fast
+    const notify: CollectionAfterChangeHook = async ({ collection, doc, operation, req }) =&gt; {
+      await req.payload.jobs.queue({
+        task: 'sendWebhook',
+        input: { collection: collection.slug, id: String(doc.id), operation },
+      })
+      return doc
+    }
+
+    return {
+      ...config,
+      jobs: {
+        ...config.jobs,
+        tasks: [...(config.jobs?.tasks || []), sendWebhook(options.url)],
+      },
+      collections: (config.collections || []).map((c) =&gt;
+        options.collections[c.slug as CollectionSlug]
+          ? { ...c, hooks: { ...c.hooks, afterChange: [...(c.hooks?.afterChange || []), notify] } }
+          : c,
+      ),
+    }
+  }
+</code></pre>
+<p>Run <code>pnpm generate:types</code> afterwards: task slugs and inputs get generated types, so <code>jobs.queue</code> checks the <code>task</code> name and <code>input</code> shape for you. The docs often write tasks as <code>{...} as TaskConfig&lt;'sendWebhook'&gt;</code> once the types exist.</p>
+<p><strong>Step 2: choose how jobs run.</strong> This depends on where you deploy (Chapter 20):</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Where you run</th>
+<th>How to run jobs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Long-running server or container</td>
+<td>Separate worker: <code>pnpm payload jobs:run --cron "*/1 * * * *"</code> (recommended), or <code>jobs.autoRun</code> inside the app</td>
+</tr>
+<tr>
+<td>Serverless (Vercel and similar)</td>
+<td>An external cron calls <code>GET /api/payload-jobs/run</code> (and <code>/api/payload-jobs/handle-schedules</code> for schedules)</td>
+</tr>
+<tr>
+<td>Tests and scripts</td>
+<td><code>await payload.jobs.run()</code> (default queue, 10 jobs)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>autoRun</code> runs inside your Next.js process, and the docs say never to use it on serverless platforms:</p>
+<pre><code class="language-ts">jobs: {
+  autoRun: [{ cron: '* * * * *', queue: 'default', limit: 50 }],
+},
+</code></pre>
+<p>On Vercel, add a cron in <code>vercel.json</code> pointing at <code>/api/payload-jobs/run</code>, and protect the endpoint with <code>jobs.access.run</code>, comparing a <code>CRON_SECRET</code> bearer token as the docs show. By default only logged-in users may call it.</p>
+<p><strong>Step 3: recurring jobs and one-offs.</strong></p>
+<ul>
+<li><code>waitUntil: new Date(...)</code> on <code>jobs.queue</code> delays a single job. Scheduled publish (Chapter 13) uses this mechanism.</li>
+<li>A <code>schedule: [{ cron: '0 2 * * *', queue: 'nightly' }]</code> on a task queues it on a timetable, but only if something handles schedules: <code>jobs:run --handle-schedules</code>, <code>autoRun</code> (which handles schedules by default), or the <code>handle-schedules</code> endpoint. Use one of these per queue, not two, or you get duplicate jobs.</li>
+</ul>
+<p><strong>Seeing what happened.</strong> <code>payload-jobs</code> is hidden and denies access by default because inputs and errors can hold sensitive data. Read jobs with the Local API from trusted server code, or expose them to admins with <code>jobs.jobsCollectionOverrides</code> (set <code>admin.hidden: false</code> and a read rule for your admin role).</p>
+<p class="docs"><span class="lbl">Official docs</span> <a href="https://payloadcms.com/docs/jobs-queue/overview" target="_blank" rel="noopener">Jobs queue overview</a>, <a href="https://payloadcms.com/docs/jobs-queue/tasks" target="_blank" rel="noopener">Tasks</a>, <a href="https://payloadcms.com/docs/jobs-queue/jobs" target="_blank" rel="noopener">Jobs</a>, <a href="https://payloadcms.com/docs/jobs-queue/queues" target="_blank" rel="noopener">Queues</a>, <a href="https://payloadcms.com/docs/jobs-queue/schedules" target="_blank" rel="noopener">Schedules</a>, <a href="https://payloadcms.com/docs/jobs-queue/quick-start-example" target="_blank" rel="noopener">Quick-start example</a></p>
+</div>
+<aside class="check"><p class="tag">Checkpoint</p><p>After you publish a release, a job is queued, and it runs when you start <code>pnpm payload jobs:run</code>.</p></aside><details class="stuck"><summary>If you get stuck</summary><ul><li>Jobs are queued but never run: nothing is running the queue yet. Start the runner, or set up one of the options in Step 2.</li></ul></details>
+<div class="body"><h3 class="ex">Exercises</h3>
+<ol>
+<li>Point <code>RELEASE_WEBHOOK_URL</code> at a URL that returns an error, save a release, run <code>pnpm payload jobs:run</code> a few times and watch the retries in the job's log.</li>
+<li>Add a nightly task that lists releases dated tomorrow and logs them, then run it with <code>pnpm payload jobs:run --handle-schedules</code>.</li>
+<li>Make the <code>payload-jobs</code> collection visible to admins only.</li>
+</ol></div>
+<label class="done"><input type="checkbox" data-ch="18"> I finished this chapter</label>
+</section>
+<section class="chapter" id="ch-19">
+<header class="chead"><p class="num">Chapter 19</p><h2>Testing</h2></header>
+<aside class="plain"><p class="tag">In plain words</p><p>Tests are small programs that check your app still behaves, for example that logged-out visitors never see drafts. The template comes with two kinds: integration tests (Vitest) and browser tests (Playwright).</p></aside><aside class="heads"><p class="tag">Heads-up</p><p>The example test deletes every release in the database it uses. Always run it with the test <code>DATABASE_URL</code> shown in this chapter, never on its own.</p></aside><details class="words" open><summary>New words in this chapter</summary><dl><div><dt>Integration test</dt><dd>a test that calls your real code and database, with no browser</dd></div><div><dt>End-to-end test</dt><dd>a test that drives a real browser through your app</dd></div><div><dt>CI</dt><dd>a service that runs your tests on every push</dd></div></dl></details>
+<div class="body"><p>The 3.96 docs have no dedicated testing page, so this chapter follows what the blank template ships, which is a good signal of what the Payload team expects:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Script</th>
+<th>Tool</th>
+<th>Files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pnpm test:int</code></td>
+<td>Vitest (<code>vitest.config.mts</code>, jsdom, loads <code>.env</code> through <code>dotenv/config</code>)</td>
+<td><code>tests/int/**/*.int.spec.ts</code></td>
+</tr>
+<tr>
+<td><code>pnpm test:e2e</code></td>
+<td>Playwright (Chromium; starts <code>pnpm dev</code> for you)</td>
+<td><code>tests/e2e/*.e2e.spec.ts</code></td>
+</tr>
+<tr>
+<td><code>pnpm test</code></td>
+<td>Both, in that order</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Integration tests use the real Local API.</strong> No HTTP server, no mocks: <code>getPayload({ config })</code> boots Payload against a database, so access rules, hooks and validation all run for real. <strong>Use a separate database.</strong> The test below deletes every release in the database it connects to, so never run it against your development data. A variable typed before the command wins over <code>.env</code> (dotenv does not override it), so always run the tests like this:</p>
+<pre><code class="language-bash">DATABASE_URL=mongodb://127.0.0.1/release-room-test pnpm test:int
+</code></pre>
+<p><strong>Step 1: test the rules that matter most.</strong> For Release Room that is "the public never sees drafts" (Chapter 13) and "slugs are generated" (Chapter 8). Adjust the required fields to match your Chapter 4 collections:</p>
+<pre><code class="language-ts">// tests/int/releases.int.spec.ts
+import { getPayload, type Payload } from 'payload'
+import config from '@/payload.config'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+
+let payload: Payload
+let artistId: string | number
+
+describe('releases', () =&gt; {
+  beforeAll(async () =&gt; {
+    payload = await getPayload({ config: await config })
+    await payload.delete({ collection: 'releases', where: { id: { exists: true } } })
+    const artist = await payload.create({ collection: 'artists', data: { name: 'Test Artist' } })
+    artistId = artist.id
+  })
+
+  afterAll(async () =&gt; {
+    await payload.delete({ collection: 'releases', where: { id: { exists: true } } })
+    await payload.delete({ collection: 'artists', where: { id: { equals: artistId } } })
+  })
+
+  it('generates a slug from the title', async () =&gt; {
+    const r = await payload.create({
+      collection: 'releases',
+      data: { title: 'Night Drive', artist: artistId, type: 'album', releaseDate: '2026-12-01', _status: 'published' },
+    })
+    expect(r.slug).toBe('night-drive')
+  })
+
+  it('hides drafts from anonymous readers', async () =&gt; {
+    await payload.create({
+      collection: 'releases',
+      data: { title: 'Secret EP', artist: artistId, type: 'ep', releaseDate: '2027-01-01' }, // _status defaults to draft
+      draft: true,
+    })
+    const { docs } = await payload.find({ collection: 'releases', overrideAccess: false }) // no user = public
+    expect(docs.map((d) =&gt; d.title)).not.toContain('Secret EP')
+  })
+})
+</code></pre>
+<p>The key line is <code>overrideAccess: false</code>. The Local API skips access control by default, so a test without it proves nothing about your rules. Pass <code>user</code> to test as a specific role.</p>
+<p><strong>Step 2: test hooks and jobs the same way.</strong> Queue work through a normal save, then drain the queue yourself with <code>await payload.jobs.run()</code> and assert on the result (for the webhook task, point <code>RELEASE_WEBHOOK_URL</code> at a small local server or a mocked <code>fetch</code>). This is faster and more predictable than waiting for a cron.</p>
+<p><strong>Step 3: a thin layer of end-to-end tests.</strong> The template's Playwright helpers seed a user with the Local API, then log in through <code>/admin/login</code> by filling <code>#field-email</code> and <code>#field-password</code>. Keep e2e tests for things only a browser shows: that a custom component renders (Chapter 12), that editors do not see Publish, that live preview loads. Put everything else in integration tests.</p>
+<p><strong>Typecheck as a test.</strong> Run <code>pnpm generate:types</code> and then <code>pnpm exec tsc --noEmit</code> in CI (a service that runs your checks on every push). Generated types catch renamed fields across your frontend, hooks and scripts before any test runs.</p>
+<p>Docs and sources: the <a href="https://github.com/payloadcms/payload/tree/v3.96.0/templates/blank/tests" target="_blank" rel="noopener">blank template's tests folder</a> at v3.96.0, <a href="https://payloadcms.com/docs/local-api/access-control" target="_blank" rel="noopener">Local API: access control</a>, <a href="https://vitest.dev/guide/" target="_blank" rel="noopener">Vitest</a>, <a href="https://playwright.dev/docs/intro" target="_blank" rel="noopener">Playwright</a></p>
+</div>
+<aside class="check"><p class="tag">Checkpoint</p><p><code>DATABASE_URL=mongodb://127.0.0.1/release-room-test pnpm test:int</code> runs and your "public never sees drafts" test passes.</p></aside><details class="stuck"><summary>If you get stuck</summary><ul><li>Tests use a real database. Point them at a separate one so they do not change your development data.</li></ul></details>
+<div class="body"><h3 class="ex">Exercises</h3>
+<ol>
+<li>Add a test that an editor cannot change a published release (pass <code>user</code> with <code>role: 'editor'</code> and expect an error).</li>
+<li>Test the <code>/api/releases/by-slug/:slug</code> endpoint from Chapter 9 by calling its handler through <code>payload.find</code>, or with <code>fetch</code> against <code>pnpm dev</code> in an e2e test.</li>
+<li>Add a Playwright test that the dashboard shows the draft count from Chapter 12.</li>
+</ol></div>
+<label class="done"><input type="checkbox" data-ch="19"> I finished this chapter</label>
+</section>
+<section class="chapter" id="ch-20">
+<header class="chead"><p class="num">Chapter 20</p><h2>Deployment</h2></header>
+<aside class="plain"><p class="tag">In plain words</p><p>Deploying means running your app on a host so other people can use it. You need a production database, a place for uploaded files, your environment variables set on the host, and a way to run jobs.</p></aside><details class="words" open><summary>New words in this chapter</summary><dl><div><dt>Serverless</dt><dd>a host that starts your code per request and stops it afterwards, like Vercel</dd></div><div><dt>Build</dt><dd>the step that turns your project into files ready to run in production</dd></div><div><dt>Worker</dt><dd>a separate process that runs background jobs</dd></div></dl></details>
+<div class="body"><p>Payload deploys anywhere Next.js runs: <code>pnpm build</code> then <code>pnpm start</code> (<code>next start</code>). The questions are the ones the earlier chapters raised: where the database lives, where files live, how migrations run and how jobs run.</p>
+<p><strong>Step 1: pick a shape.</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Serverless (Vercel, Netlify and similar)</th>
+<th>Long-running server or container (VPS, Fly, Railway, ECS)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Uploads</td>
+<td>Must use a storage adapter (Ch. 11); mind the 4.5 MB body limit on Vercel, use <code>clientUploads</code></td>
+<td>Local disk only if it persists; a storage adapter is still easier</td>
+</tr>
+<tr>
+<td>Migrations (only if you have any)</td>
+<td>Run <code>payload migrate</code> before <code>next build</code> in the build step (Ch. 17)</td>
+<td>Build step, or <code>prodMigrations</code> at startup</td>
+</tr>
+<tr>
+<td>Jobs</td>
+<td>External cron calls <code>/api/payload-jobs/run</code>, secured with <code>CRON_SECRET</code> (Ch. 18)</td>
+<td>A separate worker running <code>payload jobs:run --cron ...</code></td>
+</tr>
+<tr>
+<td>Database</td>
+<td>A hosted MongoDB, such as MongoDB Atlas</td>
+<td>Any MongoDB the server can reach</td>
+</tr>
+</tbody>
+</table></div>
+<p>Heroku and DigitalOcean Apps have ephemeral disks, so uploads saved locally disappear on restart. The docs call this out specifically.</p>
+<p><strong>Step 2: a production checklist from the docs.</strong></p>
+<ul>
+<li><code>PAYLOAD_SECRET</code>: long and random, different per environment. It signs tokens.</li>
+<li><code>DATABASE_URL</code> and every other env var set on the platform (the templates read <code>process.env.DATABASE_URL</code>).</li>
+<li>Re-read every access function. The default (when you define none) is "logged-in users only", but any rule you wrote for the public is now live on the internet.</li>
+<li>HTTPS, then secure cookies on auth collections (<code>auth.cookies.secure: true</code>).</li>
+<li>Review the built-in abuse limits: failed-login lockout (<code>maxLoginAttempts</code>, <code>lockTime</code>), <code>maxDepth</code> (default 10), GraphQL complexity limits, and the <code>csrf</code> and <code>cors</code> lists from Chapter 10.</li>
+<li>If you do not use GraphQL, <code>graphQL.disable: true</code> removes the endpoint.</li>
+</ul>
+<p><strong>Step 3: Docker.</strong> The blank template includes a multi-stage <code>Dockerfile</code> based on Next.js's own example (<code>node:22.23.5-alpine</code>). It needs <code>output: 'standalone'</code> in <code>next.config.ts</code>:</p>
+<pre><code class="language-ts">const nextConfig: NextConfig = {
+  output: 'standalone',
+}
+export default withPayload(nextConfig, { devBundleServerPackages: false })
+</code></pre>
+<p>Pair it with a second service for jobs, as the docs show. This shows only the two <code>command</code> lines that differ; each service also needs the image or build settings from your own <code>docker-compose.yml</code>:</p>
+<pre><code class="language-yaml">services:
+  web:
+    command: pnpm start
+  worker:
+    command: pnpm payload jobs:run --cron &quot;* * * * *&quot; --queue default --handle-schedules
+</code></pre>
+<p><strong>Step 4: builds without a database.</strong> Next.js prerenders pages at build time, and any page that calls the Local API then needs the database during <code>next build</code>, which a Docker build usually cannot reach. The docs give two fixes: build with <code>next build --experimental-build-mode compile</code> (then <code>generate</code> later when the database is reachable; see the docs for <code>NEXT_PUBLIC_</code> variables), or mark those routes <code>export const dynamic = 'force-dynamic'</code>.</p>
+<p><strong>Step 5: keep the public site fresh (my suggestion).</strong> If your frontend pages are statically cached, a common approach is to call Next.js <code>revalidatePath</code> or <code>revalidateTag</code> from an <code>afterChange</code> hook on releases. That is a Next.js API, not a Payload one, and hooks also run from scripts and jobs outside a request, so guard it and test it on your platform. The jobs-queue webhook from Chapter 18 is the safer way to tell other sites to rebuild.</p>
+<p><strong>Other hosts.</strong> The docs also have Cloudflare Workers guides (video), and the hosted Payload Cloud service; I did not test either.</p>
+<p class="docs"><span class="lbl">Official docs</span> <a href="https://payloadcms.com/docs/production/deployment" target="_blank" rel="noopener">Production deployment</a>, <a href="https://payloadcms.com/docs/production/preventing-abuse" target="_blank" rel="noopener">Preventing abuse</a>, <a href="https://payloadcms.com/docs/production/building-without-a-db-connection" target="_blank" rel="noopener">Building without a DB connection</a>, <a href="https://nextjs.org/docs/app/getting-started/deploying" target="_blank" rel="noopener">Next.js deploying</a></p>
+</div>
+<aside class="check"><p class="tag">Checkpoint</p><p>You can write down where the app runs, where the database is, where uploads go and how jobs run.</p></aside><details class="stuck"><summary>If you get stuck</summary><ul><li>The build fails because pages query the database: see Step 4, builds without a database.</li></ul></details>
+<div class="body"><h3 class="ex">Exercises</h3>
+<ol>
+<li>Build the Docker image locally with <code>output: 'standalone'</code> and run it against a local MongoDB.</li>
+<li>Deploy to a Vercel preview with a hosted MongoDB and S3, run migrations in the build command, and add the jobs cron.</li>
+<li>Turn off GraphQL and confirm <code>/api/graphql</code> is gone.</li>
+</ol></div>
+<label class="done"><input type="checkbox" data-ch="20"> I finished this chapter</label>
+</section>
+
+  <section class="end" id="glossary">
+    <h2>Glossary</h2>
+    <div class="scroll"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning in Payload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Collection</td>
+<td>A set of documents sharing one schema, with its own APIs and admin list (Ch. 4)</td>
+</tr>
+<tr>
+<td>Global</td>
+<td>A single document, like site settings (Ch. 5)</td>
+</tr>
+<tr>
+<td>Field</td>
+<td>One piece of a schema; data fields store values, presentational fields (row, tabs, ui) only shape the admin</td>
+</tr>
+<tr>
+<td>Local API</td>
+<td>Calling Payload directly in server code: <code>payload.find(...)</code>. Skips access control unless <code>overrideAccess: false</code> (Ch. 9)</td>
+</tr>
+<tr>
+<td>REST / GraphQL API</td>
+<td>HTTP APIs generated under <code>/api</code> and <code>/api/graphql</code></td>
+</tr>
+<tr>
+<td><code>req</code></td>
+<td>The Payload request object; pass it through nested calls to share the user and the transaction</td>
+</tr>
+<tr>
+<td><code>depth</code></td>
+<td>How many levels of relationships and uploads are populated in a response</td>
+</tr>
+<tr>
+<td>Access control</td>
+<td>Functions returning <code>true</code>, <code>false</code> or a query constraint, per operation and per field (Ch. 7)</td>
+</tr>
+<tr>
+<td>Hook</td>
+<td>A function run at a lifecycle point, like <code>beforeChange</code> or <code>afterChange</code> (Ch. 8)</td>
+</tr>
+<tr>
+<td>Relationship / Join</td>
+<td>A stored reference to other documents / a virtual reverse lookup of them (Ch. 4)</td>
+</tr>
+<tr>
+<td>Upload collection</td>
+<td>A collection with <code>upload</code> set, storing files plus metadata (Ch. 11)</td>
+</tr>
+<tr>
+<td>Storage adapter</td>
+<td>A plugin that stores uploads in S3, R2, Vercel Blob and others</td>
+</tr>
+<tr>
+<td>Versions / Drafts / Autosave</td>
+<td>History; unpublished changes with <code>_status</code>; drafts saved while typing (Ch. 13)</td>
+</tr>
+<tr>
+<td>Preview / Live preview</td>
+<td>A link to the frontend / the frontend in an iframe that refreshes as you edit (Ch. 14)</td>
+</tr>
+<tr>
+<td>Localization / I18n</td>
+<td>Content in several languages / admin UI in several languages (Ch. 15)</td>
+</tr>
+<tr>
+<td>Plugin</td>
+<td>A function <code>(config) =&gt; config</code> (Ch. 16)</td>
+</tr>
+<tr>
+<td>Migration</td>
+<td>A file with <code>up</code> and <code>down</code> that changes schema or data (Ch. 17)</td>
+</tr>
+<tr>
+<td>Task / Workflow / Job</td>
+<td>A unit of background work / a chain of tasks / one queued run stored in <code>payload-jobs</code> (Ch. 18)</td>
+</tr>
+<tr>
+<td><code>autoRun</code></td>
+<td>Cron-driven job runner inside the app; for long-running servers only</td>
+</tr>
+<tr>
+<td>Import map</td>
+<td>The generated file that maps component path strings to real imports (Ch. 12)</td>
+</tr>
+<tr>
+<td><code>payload-types.ts</code></td>
+<td>Types generated from your config with <code>pnpm generate:types</code></td>
+</tr>
+<tr>
+<td><code>PAYLOAD_SECRET</code></td>
+<td>The key used to sign auth tokens; keep it long and private</td>
+</tr>
+<tr>
+<td>Route group</td>
+<td>A Next.js folder in parentheses, like <code>(payload)</code>, that groups files without changing the URL</td>
+</tr>
+<tr>
+<td>Server component</td>
+<td>A React component that runs only on the server; it can call the Local API</td>
+</tr>
+<tr>
+<td>Client component</td>
+<td>A React component that runs in the browser; its file starts with <code>'use client'</code></td>
+</tr>
+<tr>
+<td>Environment variable</td>
+<td>A setting read from <code>.env</code> or the host, like <code>DATABASE_URL</code></td>
+</tr>
+<tr>
+<td>Transaction</td>
+<td>A group of database changes that succeed or fail together</td>
+</tr>
+<tr>
+<td>ESM</td>
+<td>JavaScript modules written with <code>import</code> and <code>export</code>; Payload uses only these</td>
+</tr>
+<tr>
+<td>CORS / CSRF</td>
+<td>Browser rules on which sites may call your API / an attack that misuses a login cookie (Ch. 10)</td>
+</tr>
+<tr>
+<td>iframe</td>
+<td>A web page shown inside another page; live preview uses one (Ch. 14)</td>
+</tr>
+<tr>
+<td>Seed script</td>
+<td>A script that fills the database with sample content (Ch. 9)</td>
+</tr>
+</tbody>
+</table></div>
+  </section>
+  <section class="end" id="checked">
+    <h2>What I checked and what I did not</h2>
+    <p><strong>Checked:</strong> every API, option and command in this tutorial against the Payload docs source and the blank and plugin templates at the <code>v3.96.0</code> tag (the latest stable release on npm as of December 14, 2026; 4.0 is in beta). The Indonesian admin translation (<code>@payloadcms/translations/languages/id</code>) was checked in the published 3.96.0 package. Every payloadcms.com docs link matches a page in the 3.96.0 docs source, and a sample of them was opened live; the GitHub links exist on the 3.x branch and the v3.96.0 tag. For this beginner version I added Chapter 0, the plain-words boxes, new-word lists, checkpoints and stuck tips; the links in Chapter 0 to nodejs.org, pnpm.io, docs.docker.com and code.visualstudio.com are to those projects' own pages. On Dec 15 I reread the page as a beginner and fixed 16 gaps: setup steps, code that depended on later chapters, missing imports, install commands and example requests, and a test that could delete development data. The installer behavior in Chapter 2 was checked in the create-payload-app source at v3.96.0.</p>
+<p><strong>Not verified:</strong></p>
+<ul>
+<li><strong>No code was run.</strong> I did not build or run Release Room end to end, so treat the samples as carefully checked drafts. Expect small type fixes, especially in the tests (Ch. 19), the plugin (Ch. 16 and 18) and the preview route (Ch. 14).</li>
+<li><strong>My own suggestions,</strong> clearly marked in the text: keeping shadcn/ui out of the admin (Ch. 12), using <code>revalidatePath</code> or <code>revalidateTag</code> from hooks (Ch. 20), and the testing approach (Payload's docs have no testing page; Ch. 19 follows the template).</li>
+<li><strong>Experimental features:</strong> <code>definePlugin</code> (Ch. 16) and per-locale publishing with <code>localizeStatus</code> (Ch. 15) are marked experimental in the 3.96 docs and may change.</li>
+<li><strong>Small simplifications:</strong> some function signatures are shortened (for example, field <code>condition</code> also receives a third argument), and the plugin's <code>TaskConfig</code> is written without the generated type parameter the docs often use.</li>
+<li><strong>Payload 4.0</strong> is in beta on the main branch. When it ships, re-check config options, draft typing and plugin APIs against its upgrade guide.</li>
+<li>Hosting specifics (Vercel limits, Cloudflare Workers, Payload Cloud) are as the docs describe them; I did not deploy anywhere.</li>
+</ul>
+<p><strong>Where to go next:</strong> the official <a href="https://github.com/payloadcms/payload/tree/3.x/examples" target="_blank" rel="noopener">examples folder</a> (including live preview and auth examples) and the <a href="https://github.com/payloadcms/payload/tree/3.x/templates/website" target="_blank" rel="noopener">website template</a>, which combines most of these chapters in one real project.</p>
+  </section>
+</main>
+<footer><div class="wrap">Written for Payload 3.96.0, December 2026. The code samples were checked against Payload's docs and templates but not run end to end.</div></footer>
+
+<script>
+(function(){
+  var KEY = 'payload-tutorial-done-v1';
+  var done = {};
+  try { done = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { done = {}; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
+  function paint(){
+    var n = 0;
+    document.querySelectorAll('input[data-ch]').forEach(function(cb){
+      var ch = cb.getAttribute('data-ch');
+      cb.checked = !!done[ch];
+      if (done[ch]) n++;
+      var nav = document.querySelector('[data-nav="' + ch + '"]');
+      if (nav) nav.classList.toggle('is-done', !!done[ch]);
+      var t = document.querySelector('[data-tick="' + ch + '"]');
+      if (t) t.classList.toggle('on', !!done[ch]);
+    });
+    document.getElementById('doneCount').textContent = n;
+  }
+  document.querySelectorAll('input[data-ch]').forEach(function(cb){
+    cb.addEventListener('change', function(){
+      var ch = cb.getAttribute('data-ch');
+      if (cb.checked) done[ch] = true; else delete done[ch];
+      save(); paint();
+    });
+  });
+  paint();
+
+  // copy buttons above code blocks
+  document.querySelectorAll('pre').forEach(function(pre){
+    var code = pre.querySelector('code');
+    var lang = '';
+    if (code) { var m = (code.className || '').match(/language-(\w+)/); if (m) lang = m[1]; }
+    var names = {env:'.env file', ts:'TypeScript', tsx:'TypeScript (React)', bash:'Terminal', plaintext:'Text', js:'JavaScript', json:'JSON', scss:'SCSS', dockerfile:'Dockerfile', yaml:'YAML', sql:'SQL'};
+    var box = document.createElement('div'); box.className = 'codebox';
+    var bar = document.createElement('div'); bar.className = 'codebar';
+    var label = document.createElement('span'); label.textContent = names[lang] || lang || 'Code';
+    var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Copy';
+    btn.addEventListener('click', function(){
+      var text = (code || pre).innerText;
+      function ok(){ btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = 'Copy'; }, 1500); }
+      function fail(){ btn.textContent = 'Select and copy'; setTimeout(function(){ btn.textContent = 'Copy'; }, 2000); }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok).catch(fail);
+        else fail();
+      } catch (e) { fail(); }
+    });
+    bar.appendChild(label); bar.appendChild(btn);
+    pre.parentNode.insertBefore(box, pre); box.appendChild(bar); box.appendChild(pre);
+  });
+
+  // highlight the chapter in view
+  var links = {};
+  document.querySelectorAll('[data-nav]').forEach(function(a){ links[a.getAttribute('data-nav')] = a; });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) {
+          var id = e.target.id.replace('ch-', '');
+          Object.keys(links).forEach(function(k){ links[k].classList.toggle('is-here', k === id); });
+          var a = links[id]; if (a && a.scrollIntoView) { var s = a.parentNode; s.scrollLeft = a.offsetLeft - s.clientWidth / 2; }
+        }
+      });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    document.querySelectorAll('section.chapter').forEach(function(s){ io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

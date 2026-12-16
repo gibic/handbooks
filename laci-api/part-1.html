@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 1: Getting started · Laci API handbook: learn Bun, Hono and
+SQLite</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    background-color: #232629;
+    color: #7a7c7d;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #7a7c7d;  padding-left: 4px; }
+div.sourceCode
+  { color: #cfcfc2; background-color: #232629; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span { color: #cfcfc2; } /* Normal */
+code span.al { color: #95da4c; background-color: #4d1f24; font-weight: bold; } /* Alert */
+code span.an { color: #3f8058; } /* Annotation */
+code span.at { color: #2980b9; } /* Attribute */
+code span.bn { color: #f67400; } /* BaseN */
+code span.bu { color: #7f8c8d; } /* BuiltIn */
+code span.cf { color: #fdbc4b; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #3daee9; } /* Char */
+code span.cn { color: #27aeae; font-weight: bold; } /* Constant */
+code span.co { color: #7a7c7d; } /* Comment */
+code span.cv { color: #7f8c8d; } /* CommentVar */
+code span.do { color: #a43340; } /* Documentation */
+code span.dt { color: #2980b9; } /* DataType */
+code span.dv { color: #f67400; } /* DecVal */
+code span.er { color: #da4453; text-decoration: underline; } /* Error */
+code span.ex { color: #0099ff; font-weight: bold; } /* Extension */
+code span.fl { color: #f67400; } /* Float */
+code span.fu { color: #8e44ad; } /* Function */
+code span.im { color: #27ae60; } /* Import */
+code span.in { color: #c45b00; } /* Information */
+code span.kw { color: #cfcfc2; font-weight: bold; } /* Keyword */
+code span.op { color: #cfcfc2; } /* Operator */
+code span.ot { color: #27ae60; } /* Other */
+code span.pp { color: #27ae60; } /* Preprocessor */
+code span.re { color: #2980b9; background-color: #153042; } /* RegionMarker */
+code span.sc { color: #3daee9; } /* SpecialChar */
+code span.ss { color: #da4453; } /* SpecialString */
+code span.st { color: #f44f4f; } /* String */
+code span.va { color: #27aeae; } /* Variable */
+code span.vs { color: #da4453; } /* VerbatimString */
+code span.wa { color: #da4453; } /* Warning */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="../index.html">← All handbooks</a>
+  <span class="book">Laci API handbook: learn Bun, Hono and
+SQLite</span>
+</header>
+<div class="layout">
+<aside class="sidebar">
+  <nav class="parts" aria-label="Parts">
+    <p class="side-label">Parts</p>
+    <ul>
+      <li><a href="index.html">Overview</a></li>
+      <li class="current"><a href="part-1.html">Part 1: Getting
+started</a></li>
+      <li><a href="part-2.html">Part 2: Hono, the web layer</a></li>
+      <li><a href="part-3.html">Part 3: SQLite, the data layer</a></li>
+      <li><a href="part-4.html">Part 4: Users and security</a></li>
+      <li><a href="part-5.html">Part 5: Features on top</a></li>
+      <li><a href="part-6.html">Part 6: Testing and running it</a></li>
+      <li><a href="appendices.html">Appendices</a></li>
+    </ul>
+  </nav>
+  <nav class="toc" aria-label="On this page">
+    <p class="side-label">On this page</p>
+<ul>
+<li><a href="#part-1-getting-started"
+id="toc-part-1-getting-started">Part 1: Getting started</a>
+<ul>
+<li><a href="#chapter-0-the-javascript-and-typescript-you-need"
+id="toc-chapter-0-the-javascript-and-typescript-you-need">Chapter 0: The
+JavaScript and TypeScript you need</a></li>
+<li><a href="#chapter-1-what-were-building-a-bookmark-api"
+id="toc-chapter-1-what-were-building-a-bookmark-api">Chapter 1: What
+we're building, a bookmark API</a></li>
+<li><a href="#chapter-2-meet-bun-install-run-watch"
+id="toc-chapter-2-meet-bun-install-run-watch">Chapter 2: Meet Bun,
+install, run, watch</a></li>
+</ul></li>
+</ul>
+  </nav>
+</aside>
+<main class="content">
+<h1 id="part-1-getting-started">Part 1: Getting started</h1>
+<h2 id="chapter-0-the-javascript-and-typescript-you-need">Chapter 0: The
+JavaScript and TypeScript you need</h2>
+<p>You need six ideas to read laci-api: functions, objects, modules,
+<code>async</code>/<code>await</code>, JSON and TypeScript types. This
+chapter shows each one in the repo's own code, so nothing later comes as
+a surprise.</p>
+<h3 id="functions-and-modules">Functions and modules</h3>
+<p>A module is one file. It shares things with <code>export</code> and
+takes things from other files with <code>import</code>. Here is the
+whole of <code>src/services/normalize.ts</code>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">function</span> <span class="fu">normalizeEmail</span>(email<span class="op">:</span> <span class="dt">string</span>)<span class="op">:</span> <span class="dt">string</span> {</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> email<span class="op">.</span><span class="fu">trim</span>()<span class="op">.</span><span class="fu">toLowerCase</span>()<span class="op">;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">function</span> <span class="fu">normalizeUrl</span>(raw<span class="op">:</span> <span class="dt">string</span>)<span class="op">:</span> <span class="dt">string</span> {</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> url <span class="op">=</span> <span class="kw">new</span> <span class="fu">URL</span>(raw)<span class="op">;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  url<span class="op">.</span><span class="at">hash</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> url<span class="op">.</span><span class="at">href</span><span class="op">;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co">// &quot; News  Today &quot; → &quot;news today&quot;</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">function</span> <span class="fu">normalizeTag</span>(name<span class="op">:</span> <span class="dt">string</span>)<span class="op">:</span> <span class="dt">string</span> {</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> name<span class="op">.</span><span class="fu">trim</span>()<span class="op">.</span><span class="fu">toLowerCase</span>()<span class="op">.</span><span class="fu">replace</span>(<span class="ss">/</span><span class="sc">\s+</span><span class="ss">/g</span><span class="op">,</span> <span class="st">&quot; &quot;</span>)<span class="op">;</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>Each function takes a string and returns a cleaner string.
+<code>normalizeUrl</code> uses the built-in <code>URL</code> class: it
+parses the text, drops the <code>#fragment</code> part, and gives back
+the tidy form. Another file uses them like this:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> { normalizeTag<span class="op">,</span> normalizeUrl } <span class="im">from</span> <span class="st">&quot;../services/normalize&quot;</span><span class="op">;</span></span></code></pre></div>
+<h3 id="objects-and-types">Objects and types</h3>
+<p>TypeScript is JavaScript plus types. A type describes the shape of a
+value, and the checker warns you before the code runs when a value
+doesn't fit. <code>src/types.ts</code> describes what the app needs to
+start:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">export type</span> AppDeps <span class="op">=</span> {</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  db<span class="op">:</span> Db<span class="op">;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  jwtSecret<span class="op">:</span> <span class="dt">string</span><span class="op">;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  net<span class="op">:</span> NetDeps<span class="op">;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  scrapeTimeoutMs<span class="op">?:</span> <span class="dt">number</span><span class="op">;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Set from TRUSTED_PROXY; unset means rate limits key on the socket IP.</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  trustedProxy<span class="op">?:</span> TrustedProxy<span class="op">;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>}<span class="op">;</span></span></code></pre></div>
+<ul>
+<li><code>jwtSecret: string</code> means the field must be a
+string.</li>
+<li>The <code>?</code> in <code>scrapeTimeoutMs?</code> means the field
+may be left out.</li>
+<li><code>Db</code>, <code>NetDeps</code> and <code>TrustedProxy</code>
+are types defined in other files and imported here.</li>
+</ul>
+<h3 id="generics">Generics</h3>
+<p>Some types take another type as a setting, written in angle brackets.
+When you see <code>new Hono&lt;AppEnv&gt;()</code>, read it as "a Hono
+app whose context holds the things listed in <code>AppEnv</code>". You
+don't need to write generics to follow this handbook, only to read
+them.</p>
+<h3 id="async-and-await">async and await</h3>
+<p>Some work takes time: hashing a password, asking DNS for an address,
+fetching a page. Those functions return a promise, a value that arrives
+later. Inside an <code>async</code> function, <code>await</code> waits
+for it. From <code>src/routes/auth.ts</code>:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> passwordHash <span class="op">=</span> <span class="cf">await</span> Bun<span class="op">.</span><span class="at">password</span><span class="op">.</span><span class="fu">hash</span>(body<span class="op">.</span><span class="at">password</span><span class="op">,</span> {</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  algorithm<span class="op">:</span> <span class="st">&quot;argon2id&quot;</span><span class="op">,</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<p>The next line runs only once the hash is ready. Remember this,
+because Chapter 13 shows one place where <code>await</code> is not
+allowed.</p>
+<h3 id="json">JSON</h3>
+<p>JSON is the text format the API speaks. A bookmark goes over the wire
+like this:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">&quot;url&quot;</span><span class="fu">:</span> <span class="st">&quot;https://bun.com/&quot;</span><span class="fu">,</span> <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;Bun&quot;</span><span class="fu">,</span> <span class="dt">&quot;tags&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;tools&quot;</span><span class="ot">]</span> <span class="fu">}</span></span></code></pre></div>
+<p>Hono turns a JavaScript object into JSON with
+<code>c.json(...)</code>, and reads a request's JSON body for you.</p>
+<h3 id="try-it">Try it</h3>
+<ol type="1">
+<li>Install Bun (Chapter 2 shows how), then make a file
+<code>play.ts</code> with
+<code>import { normalizeTag } from "./src/services/normalize";</code>
+and <code>console.log(normalizeTag("  Web   Dev "));</code>.</li>
+<li>Run <code>bun play.ts</code>. You should see
+<code>web dev</code>.</li>
+<li>Change the call to <code>normalizeTag(42)</code>. Run
+<code>bun check</code> and read the type error it gives.</li>
+</ol>
+<h3 id="official-docs">Official docs</h3>
+<ul>
+<li><a
+href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Async_JS/Promises">MDN:
+How to use promises</a></li>
+<li><a
+href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/JSON">MDN:
+Working with JSON</a></li>
+<li><a
+href="https://www.typescriptlang.org/docs/handbook/typescript-in-5-minutes.html">TypeScript
+for JavaScript programmers</a></li>
+<li><a
+href="https://www.typescriptlang.org/docs/handbook/2/objects.html">TypeScript:
+Object types</a></li>
+<li><a
+href="https://www.typescriptlang.org/docs/handbook/2/generics.html">TypeScript:
+Generics</a></li>
+</ul>
+<h2 id="chapter-1-what-were-building-a-bookmark-api">Chapter 1: What
+we're building, a bookmark API</h2>
+<p>laci-api is a server that lets each user save web links, tag them and
+search them. It has no web page of its own: other programs talk to it
+over HTTP and get JSON back. That kind of program is called an API.</p>
+<h3 id="http-in-one-minute">HTTP in one minute</h3>
+<p>Every call to the API is a request and gets one response.</p>
+<ul>
+<li><strong>Method:</strong> what you want to do. <code>GET</code>
+reads, <code>POST</code> creates, <code>PATCH</code> changes part of
+something, <code>DELETE</code> removes.</li>
+<li><strong>Path:</strong> what you want to do it to, such as
+<code>/api/bookmarks/123</code>.</li>
+<li><strong>Headers:</strong> extra facts, such as
+<code>Authorization: Bearer &lt;token&gt;</code> to say who you
+are.</li>
+<li><strong>Body:</strong> the data you send, here always JSON.</li>
+<li><strong>Status code:</strong> a number in the response. 200 means
+OK, 201 means created, 400 means your input was wrong, 401 means you're
+not logged in, 404 means not found, 409 means it already exists, 429
+means slow down, 500 means the server broke.</li>
+</ul>
+<h3 id="the-routes">The routes</h3>
+<p>The <code>README.md</code> lists every route. They fall into four
+groups:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Group</th>
+<th>Routes</th>
+<th>What they do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Health</td>
+<td><code>GET /api/health</code></td>
+<td>Says whether the server and database work</td>
+</tr>
+<tr class="even">
+<td>Auth</td>
+<td><code>POST /api/auth/register</code>, <code>/login</code>,
+<code>GET /api/auth/me</code>, <code>/password</code>,
+<code>/logout-all</code>, <code>DELETE /api/auth/me</code></td>
+<td>Accounts, passwords and tokens</td>
+</tr>
+<tr class="odd">
+<td>Bookmarks</td>
+<td><code>GET</code>, <code>POST /api/bookmarks</code>,
+<code>GET</code>, <code>PATCH</code>,
+<code>DELETE /api/bookmarks/:id</code>, <code>/refresh</code>,
+<code>/import</code>, <code>/export</code></td>
+<td>Saving, listing, searching and changing links</td>
+</tr>
+<tr class="even">
+<td>Tags</td>
+<td><code>GET /api/tags</code></td>
+<td>Your tags, each with a count</td>
+</tr>
+</tbody>
+</table>
+<p>A short session looks like this, once the server runs (Chapter
+2):</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-X</span> POST localhost:3000/api/auth/register <span class="dt">\</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">&#39;content-type: application/json&#39;</span> <span class="dt">\</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;email&quot;:&quot;me@example.com&quot;,&quot;password&quot;:&quot;password123&quot;}&#39;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 201 {&quot;user&quot;:{&quot;id&quot;:&quot;...&quot;,&quot;email&quot;:&quot;me@example.com&quot;},&quot;token&quot;:&quot;eyJ...&quot;}</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-X</span> POST localhost:3000/api/bookmarks <span class="dt">\</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">&#39;content-type: application/json&#39;</span> <span class="dt">\</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">&#39;Authorization: Bearer eyJ...&#39;</span> <span class="dt">\</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;url&quot;:&quot;https://bun.com&quot;,&quot;tags&quot;:[&quot;tools&quot;]}&#39;</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co"># 201 {&quot;bookmark&quot;:{&quot;id&quot;:&quot;...&quot;,&quot;url&quot;:&quot;https://bun.com/&quot;,&quot;title&quot;:&quot;...&quot;,&quot;tags&quot;:[...]}}</span></span></code></pre></div>
+<p>Notice that the server added a title on its own. When you save a link
+without a title, laci-api fetches the page and reads its title (Chapters
+17 and 18).</p>
+<h3 id="how-the-folders-are-laid-out">How the folders are laid out</h3>
+<pre class="text"><code>src/
+  index.ts        the entry point: reads settings, opens the database, starts the server
+  app.ts          createApp(): puts middleware and routes together
+  env.ts          checks the settings
+  errors.ts       one error type for the whole app
+  types.ts        shared types
+  client.ts       a small command-line client
+  routes/         auth.ts, bookmarks.ts, tags.ts
+  middleware/     auth, rate limits, request ids, input checks
+  services/       URL cleaning, safe fetching, page reading, bookmark files
+  db/             schema.ts (the tables), index.ts (the connection), migrate.ts
+drizzle/          the SQL migrations, one file per change
+tests/            the tests, one file per area</code></pre>
+<p>Read it as three layers. Routes take a request and give a response.
+Services do the work that isn't about HTTP. The <code>db</code> folder
+talks to SQLite. Keeping them apart is why each part stays small enough
+to read.</p>
+<h3 id="why-these-tools">Why these tools</h3>
+<ul>
+<li><strong>Bun</strong> runs TypeScript directly, installs packages,
+runs tests and ships SQLite, all in one program.</li>
+<li><strong>Hono</strong> is a small web framework built on web
+standards (<code>Request</code>, <code>Response</code>), so what you
+learn carries over to other runtimes.</li>
+<li><strong>SQLite</strong> keeps the whole database in one file, with
+no separate server to install.</li>
+<li><strong>Drizzle</strong> lets you write database queries in
+TypeScript and checks them as you type.</li>
+<li><strong>Zod</strong> checks that incoming data has the right
+shape.</li>
+</ul>
+<h3 id="try-it-1">Try it</h3>
+<ol type="1">
+<li>Open <code>README.md</code> and find the route that would archive a
+bookmark. Which method and which body field does it use?</li>
+<li>Open <code>CLAUDE.md</code> and read the Rules section. Pick one
+rule you don't understand yet and note it down; a later chapter explains
+it.</li>
+</ol>
+<h3 id="official-docs-1">Official docs</h3>
+<ul>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP">MDN:
+HTTP</a></li>
+<li><a
+href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Messages">MDN:
+HTTP messages</a></li>
+<li><a
+href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status">MDN:
+HTTP status codes</a></li>
+<li><a href="https://hono.dev/docs/concepts/motivation">Hono:
+Motivation</a></li>
+</ul>
+<h2 id="chapter-2-meet-bun-install-run-watch">Chapter 2: Meet Bun,
+install, run, watch</h2>
+<p>Bun is one program that does the jobs that usually take four: it runs
+JavaScript and TypeScript, installs packages, runs tests and checks
+types. By the end of this chapter laci-api runs on your machine.</p>
+<h3 id="install-bun">Install Bun</h3>
+<p>On macOS or Linux:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://bun.com/install <span class="kw">|</span> <span class="fu">bash</span></span></code></pre></div>
+<p>On Windows, in PowerShell:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>powershell <span class="op">-</span>c <span class="st">&quot;irm bun.sh/install.ps1|iex&quot;</span></span></code></pre></div>
+<p>Then check it with <code>bun --version</code>.</p>
+<h3 id="get-the-code-and-its-packages">Get the code and its
+packages</h3>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/gibic/laci-api</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> laci-api</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="ex">bun</span> install</span></code></pre></div>
+<p><code>bun install</code> reads <code>package.json</code> and
+downloads what it lists into <code>node_modules/</code>. It also reads
+<code>bun.lock</code>, which pins the exact version of every package, so
+your copy matches the author's: Hono 5.0.1, Drizzle ORM 0.45.4, Zod
+4.6.7 and so on.</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="er">&quot;dependencies&quot;:</span> <span class="fu">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;@hono/zod-validator&quot;</span><span class="fu">:</span> <span class="st">&quot;^0.9.1&quot;</span><span class="fu">,</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;drizzle-orm&quot;</span><span class="fu">:</span> <span class="st">&quot;^0.45.4&quot;</span><span class="fu">,</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;hono&quot;</span><span class="fu">:</span> <span class="st">&quot;^5.0.1&quot;</span><span class="fu">,</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;linkedom&quot;</span><span class="fu">:</span> <span class="st">&quot;^0.18.15&quot;</span><span class="fu">,</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;zod&quot;</span><span class="fu">:</span> <span class="st">&quot;^4.6.7&quot;</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>Notice what is missing: there is no SQLite package. Bun ships SQLite
+inside itself as <code>bun:sqlite</code>.</p>
+<h3 id="settings-the-env-file">Settings: the .env file</h3>
+<p>The server needs one secret, used to sign login tokens (Chapter 15).
+Make a file named <code>.env</code> in the project folder:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="va">JWT_SECRET</span><span class="op">=</span>paste-at-least-32-random-characters-here</span></code></pre></div>
+<p>One way to make a random value is
+<code>bun -e "console.log(crypto.randomUUID() + crypto.randomUUID())"</code>.
+Bun reads <code>.env</code> by itself when it starts, so the code just
+reads <code>process.env</code>. The file is listed in
+<code>.gitignore</code>, so the secret never goes into git.</p>
+<p><code>src/env.ts</code> checks the settings before anything else
+runs. If <code>JWT_SECRET</code> is missing or shorter than 32
+characters, the server prints what is wrong and stops:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">function</span> <span class="fu">loadEnv</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  source<span class="op">:</span> <span class="bu">Record</span><span class="op">&lt;</span><span class="dt">string</span><span class="op">,</span> <span class="dt">string</span> <span class="op">|</span> <span class="dt">undefined</span><span class="op">&gt;</span> <span class="op">=</span> <span class="bu">process</span><span class="op">.</span><span class="at">env</span><span class="op">,</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>)<span class="op">:</span> AppConfig {</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> result <span class="op">=</span> EnvSchema<span class="op">.</span><span class="fu">safeParse</span>(source)<span class="op">;</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>result<span class="op">.</span><span class="at">success</span>) {</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> problems <span class="op">=</span> result<span class="op">.</span><span class="at">error</span><span class="op">.</span><span class="at">issues</span><span class="op">.</span><span class="fu">map</span>(</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>      (i) <span class="kw">=&gt;</span> <span class="vs">`- </span><span class="sc">${</span>i<span class="op">.</span><span class="at">path</span><span class="op">.</span><span class="fu">join</span>(<span class="st">&quot;.&quot;</span>)<span class="sc">}</span><span class="vs">: </span><span class="sc">${</span>i<span class="op">.</span><span class="at">message</span><span class="sc">}</span><span class="vs">`</span><span class="op">,</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    )<span class="op">;</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">console</span><span class="op">.</span><span class="fu">error</span>(<span class="vs">`Invalid environment variables: </span><span class="sc">\n${</span>problems<span class="op">.</span><span class="fu">join</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)<span class="sc">}</span><span class="vs">`</span>)<span class="op">;</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">process</span><span class="op">.</span><span class="fu">exit</span>(<span class="dv">1</span>)<span class="op">;</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> result<span class="op">.</span><span class="at">data</span><span class="op">;</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>Stopping early with a clear message is much better than starting and
+failing later in a confusing way. Chapter 6 explains
+<code>EnvSchema</code>.</p>
+<h3 id="the-four-scripts">The four scripts</h3>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="er">&quot;scripts&quot;:</span> <span class="fu">{</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;migrate&quot;</span><span class="fu">:</span> <span class="st">&quot;bun src/db/migrate.ts&quot;</span><span class="fu">,</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;start&quot;</span><span class="fu">:</span> <span class="st">&quot;bun run migrate &amp;&amp; bun src/index.ts&quot;</span><span class="fu">,</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;dev&quot;</span><span class="fu">:</span> <span class="st">&quot;bun run migrate &amp;&amp; bun --watch src/index.ts&quot;</span><span class="fu">,</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;test&quot;</span><span class="fu">:</span> <span class="st">&quot;bun test&quot;</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<ul>
+<li><strong><code>bun run migrate</code></strong> creates or updates the
+database file <code>data/laci.db</code> (Chapter 11).</li>
+<li><strong><code>bun run start</code></strong> migrates, then starts
+the server.</li>
+<li><strong><code>bun run dev</code></strong> does the same, but with
+<code>--watch</code>: when you save a file, Bun restarts the server for
+you.</li>
+<li><strong><code>bun test</code></strong> runs every test (Chapter
+21).</li>
+</ul>
+<p>Run <code>bun run dev</code> now. You should see
+<code>Listening on http://localhost:3000/</code>. In a second terminal,
+run <code>curl localhost:3000/api/health</code> and you get
+<code>{"ok":true}</code>.</p>
+<h3 id="typescript-with-no-build-step">TypeScript with no build
+step</h3>
+<p>In many setups you must compile TypeScript to JavaScript before
+running it. Bun runs <code>.ts</code> files directly;
+<code>bun src/index.ts</code> just works. Bun does not check types while
+running, though. It strips them and runs. To check types, run
+<code>bun check</code>, which reads <code>tsconfig.json</code> and
+reports the same errors as TypeScript's own checker. Two settings in
+that file matter most here:</p>
+<ul>
+<li><code>"strict": true</code> turns on the strict checks, such as
+refusing a value that might be <code>undefined</code> where one is
+required.</li>
+<li><code>"types": ["bun"]</code> tells the checker about Bun's own
+globals, such as <code>Bun.serve</code> and
+<code>Bun.password</code>.</li>
+</ul>
+<h3 id="the-entry-point">The entry point</h3>
+<p><code>src/index.ts</code> is only 23 lines. Read it top to
+bottom:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> env <span class="op">=</span> <span class="fu">loadEnv</span>()<span class="op">;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> db <span class="op">=</span> <span class="fu">createDb</span>(env<span class="op">.</span><span class="at">DATABASE_URL</span>)<span class="op">;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> app <span class="op">=</span> <span class="fu">createApp</span>({</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  db<span class="op">,</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  jwtSecret<span class="op">:</span> env<span class="op">.</span><span class="at">JWT_SECRET</span><span class="op">,</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  net<span class="op">:</span> { fetch<span class="op">,</span> lookup<span class="op">:</span> (hostname) <span class="kw">=&gt;</span> <span class="fu">lookup</span>(hostname<span class="op">,</span> { all<span class="op">:</span> <span class="kw">true</span> }) }<span class="op">,</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>  trustedProxy<span class="op">:</span> env<span class="op">.</span><span class="at">TRUSTED_PROXY</span> <span class="op">&amp;&amp;</span> {</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    proxies<span class="op">:</span> env<span class="op">.</span><span class="at">TRUSTED_PROXY</span><span class="op">,</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    header<span class="op">:</span> env<span class="op">.</span><span class="at">TRUSTED_PROXY_HEADER</span><span class="op">,</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>  }<span class="op">,</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> server <span class="op">=</span> Bun<span class="op">.</span><span class="fu">serve</span>({</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>  port<span class="op">:</span> env<span class="op">.</span><span class="at">PORT</span><span class="op">,</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>  fetch<span class="op">:</span> (req<span class="op">,</span> server) <span class="kw">=&gt;</span> app<span class="op">.</span><span class="fu">fetch</span>(req<span class="op">,</span> { server })<span class="op">,</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a><span class="bu">console</span><span class="op">.</span><span class="fu">log</span>(<span class="vs">`Listening on </span><span class="sc">${</span>server<span class="op">.</span><span class="at">url</span><span class="sc">}</span><span class="vs">`</span>)<span class="op">;</span></span></code></pre></div>
+<p>Settings, then database, then app, then server. Each later chapter
+zooms into one of these lines.</p>
+<h3 id="try-it-2">Try it</h3>
+<ol type="1">
+<li>Delete the <code>JWT_SECRET</code> line from <code>.env</code> and
+run <code>bun run dev</code>. Read the error, then put the line
+back.</li>
+<li>With <code>bun run dev</code> running, change
+<code>{ ok: true }</code> in the health route of <code>src/app.ts</code>
+to <code>{ ok: true, hello: "world" }</code>. Save, and call
+<code>/api/health</code> again without restarting anything.</li>
+<li>Undo the change, then run <code>bun test</code>. Every test should
+pass.</li>
+</ol>
+<h3 id="official-docs-2">Official docs</h3>
+<ul>
+<li><a href="https://bun.com/docs/installation">Bun:
+Installation</a></li>
+<li><a href="https://bun.com/docs/quickstart">Bun: Quickstart</a></li>
+<li><a href="https://bun.com/docs/typescript">Bun: TypeScript</a></li>
+<li><a href="https://bun.com/docs/pm/cli/install">Bun: bun
+install</a></li>
+<li><a href="https://bun.com/docs/runtime/watch-mode">Bun: Watch
+mode</a></li>
+<li><a href="https://bun.com/docs/runtime/environment-variables">Bun:
+Environment variables</a></li>
+<li><a href="https://bun.com/docs/runtime/check">Bun: bun check</a></li>
+</ul>
+<nav class="pager">
+<a class="prev" href="index.html">← Overview</a>
+<a class="next" href="part-2.html">Part 2: Hono, the web layer →</a>
+</nav>
+</main>
+</div>
+</body>
+</html>

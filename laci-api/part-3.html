@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 3: SQLite, the data layer · Laci API handbook: learn Bun,
+Hono and SQLite</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    background-color: #232629;
+    color: #7a7c7d;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #7a7c7d;  padding-left: 4px; }
+div.sourceCode
+  { color: #cfcfc2; background-color: #232629; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span { color: #cfcfc2; } /* Normal */
+code span.al { color: #95da4c; background-color: #4d1f24; font-weight: bold; } /* Alert */
+code span.an { color: #3f8058; } /* Annotation */
+code span.at { color: #2980b9; } /* Attribute */
+code span.bn { color: #f67400; } /* BaseN */
+code span.bu { color: #7f8c8d; } /* BuiltIn */
+code span.cf { color: #fdbc4b; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #3daee9; } /* Char */
+code span.cn { color: #27aeae; font-weight: bold; } /* Constant */
+code span.co { color: #7a7c7d; } /* Comment */
+code span.cv { color: #7f8c8d; } /* CommentVar */
+code span.do { color: #a43340; } /* Documentation */
+code span.dt { color: #2980b9; } /* DataType */
+code span.dv { color: #f67400; } /* DecVal */
+code span.er { color: #da4453; text-decoration: underline; } /* Error */
+code span.ex { color: #0099ff; font-weight: bold; } /* Extension */
+code span.fl { color: #f67400; } /* Float */
+code span.fu { color: #8e44ad; } /* Function */
+code span.im { color: #27ae60; } /* Import */
+code span.in { color: #c45b00; } /* Information */
+code span.kw { color: #cfcfc2; font-weight: bold; } /* Keyword */
+code span.op { color: #cfcfc2; } /* Operator */
+code span.ot { color: #27ae60; } /* Other */
+code span.pp { color: #27ae60; } /* Preprocessor */
+code span.re { color: #2980b9; background-color: #153042; } /* RegionMarker */
+code span.sc { color: #3daee9; } /* SpecialChar */
+code span.ss { color: #da4453; } /* SpecialString */
+code span.st { color: #f44f4f; } /* String */
+code span.va { color: #27aeae; } /* Variable */
+code span.vs { color: #da4453; } /* VerbatimString */
+code span.wa { color: #da4453; } /* Warning */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="../index.html">← All handbooks</a>
+  <span class="book">Laci API handbook: learn Bun, Hono and
+SQLite</span>
+</header>
+<div class="layout">
+<aside class="sidebar">
+  <nav class="parts" aria-label="Parts">
+    <p class="side-label">Parts</p>
+    <ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="part-1.html">Part 1: Getting started</a></li>
+      <li><a href="part-2.html">Part 2: Hono, the web layer</a></li>
+      <li class="current"><a href="part-3.html">Part 3: SQLite, the data
+layer</a></li>
+      <li><a href="part-4.html">Part 4: Users and security</a></li>
+      <li><a href="part-5.html">Part 5: Features on top</a></li>
+      <li><a href="part-6.html">Part 6: Testing and running it</a></li>
+      <li><a href="appendices.html">Appendices</a></li>
+    </ul>
+  </nav>
+  <nav class="toc" aria-label="On this page">
+    <p class="side-label">On this page</p>
+<ul>
+<li><a href="#part-3-sqlite-the-data-layer"
+id="toc-part-3-sqlite-the-data-layer">Part 3: SQLite, the data layer</a>
+<ul>
+<li><a href="#chapter-8-sqlite-basics"
+id="toc-chapter-8-sqlite-basics">Chapter 8: SQLite basics</a></li>
+<li><a href="#chapter-9-designing-the-tables"
+id="toc-chapter-9-designing-the-tables">Chapter 9: Designing the
+tables</a></li>
+<li><a
+href="#chapter-10-connecting-drizzle-on-bunsqlite-and-the-three-pragmas"
+id="toc-chapter-10-connecting-drizzle-on-bunsqlite-and-the-three-pragmas">Chapter
+10: Connecting: Drizzle on bun:sqlite and the three pragmas</a></li>
+<li><a href="#chapter-11-migrations-changing-the-database-safely"
+id="toc-chapter-11-migrations-changing-the-database-safely">Chapter 11:
+Migrations: changing the database safely</a></li>
+<li><a href="#chapter-12-reading-data"
+id="toc-chapter-12-reading-data">Chapter 12: Reading data</a></li>
+<li><a href="#chapter-13-writing-data-safely"
+id="toc-chapter-13-writing-data-safely">Chapter 13: Writing data
+safely</a></li>
+</ul></li>
+</ul>
+  </nav>
+</aside>
+<main class="content">
+<h1 id="part-3-sqlite-the-data-layer">Part 3: SQLite, the data
+layer</h1>
+<h2 id="chapter-8-sqlite-basics">Chapter 8: SQLite basics</h2>
+<p>A server forgets everything when it stops, unless it writes things
+down. A <strong>database</strong> is where it writes them, in a form it
+can search quickly. SQLite is a database that lives in a single file on
+disk, with no separate database server to install or run. laci-api keeps
+all its data in one file: <code>./data/laci.db</code> by default.</p>
+<h3 id="tables-rows-and-columns">Tables, rows and columns</h3>
+<p>A database holds <strong>tables</strong>. A table is like a
+spreadsheet tab with fixed column names: the <code>users</code> table
+has the columns <code>id</code>, <code>email</code>,
+<code>password_hash</code>, <code>token_version</code> and
+<code>created_at</code>. Each user is one <strong>row</strong>. You talk
+to the database in <strong>SQL</strong>, a language for asking questions
+about tables and changing them.</p>
+<p>Two statements cover most of what you will read in this part:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- add a row</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> users (<span class="kw">id</span>, email, password_hash, created_at)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (<span class="st">&#39;u1&#39;</span>, <span class="st">&#39;ana@example.com&#39;</span>, <span class="st">&#39;...&#39;</span>, <span class="dv">1797000000000</span>);</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">-- read rows</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="kw">id</span>, email <span class="kw">FROM</span> users <span class="kw">WHERE</span> email <span class="op">=</span> <span class="st">&#39;ana@example.com&#39;</span>;</span></code></pre></div>
+<p><code>WHERE</code> picks which rows you want. Without it,
+<code>SELECT</code> returns every row.</p>
+<h3 id="where-laci-api-opens-the-file">Where laci-api opens the
+file</h3>
+<p>The database layer came in commit 28ee65f.
+<code>src/db/index.ts</code> today:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> { Database } <span class="im">from</span> <span class="st">&quot;bun:sqlite&quot;</span><span class="op">;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> { drizzle } <span class="im">from</span> <span class="st">&quot;drizzle-orm/bun-sqlite&quot;</span><span class="op">;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> <span class="op">*</span> <span class="im">as</span> schema <span class="im">from</span> <span class="st">&quot;./schema&quot;</span><span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">function</span> <span class="fu">createDb</span>(path<span class="op">:</span> <span class="dt">string</span>) {</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> client <span class="op">=</span> <span class="kw">new</span> <span class="fu">Database</span>(path<span class="op">,</span> { create<span class="op">:</span> <span class="kw">true</span><span class="op">,</span> strict<span class="op">:</span> <span class="kw">true</span> })<span class="op">;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  client<span class="op">.</span><span class="fu">run</span>(<span class="st">&quot;PRAGMA foreign_keys = ON&quot;</span>)<span class="op">;</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  client<span class="op">.</span><span class="fu">run</span>(<span class="st">&quot;PRAGMA journal_mode = WAL&quot;</span>)<span class="op">;</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  client<span class="op">.</span><span class="fu">run</span>(<span class="st">&quot;PRAGMA busy_timeout = 5000&quot;</span>)<span class="op">;</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">drizzle</span>({ client<span class="op">,</span> schema })<span class="op">;</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>For this chapter, only the first line of the function matters.
+<code>bun:sqlite</code> is SQLite built into Bun: no package to install.
+<code>new Database(path, { create: true })</code> opens the file and
+creates it if it doesn't exist yet. (<code>strict: true</code> makes
+parameter mistakes throw an error instead of being quietly ignored.) The
+three <code>PRAGMA</code> lines and the <code>drizzle(...)</code> call
+are the subject of Chapter 10.</p>
+<p>The path comes from <code>DATABASE_URL</code> in your
+<code>.env</code>, or <code>./data/laci.db</code> when it is not set
+(<code>DEFAULT_DB_PATH</code> in <code>src/env.ts</code>). A special
+path, <code>:memory:</code>, keeps the database in memory only, which
+the tests use (Chapter 21).</p>
+<h3 id="a-query-you-already-met">A query you already met</h3>
+<p>The health route from Chapter 3 talks to SQLite directly, without
+Drizzle:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// select 1 alone never reads the file; this throws if the DB or its tables are broken</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>deps<span class="op">.</span><span class="at">db</span><span class="op">.</span><span class="at">$client</span><span class="op">.</span><span class="fu">query</span>(<span class="st">&quot;select 1 from users limit 1&quot;</span>)<span class="op">.</span><span class="fu">get</span>()<span class="op">;</span></span></code></pre></div>
+<ul>
+<li><code>deps.db.$client</code> is the raw <code>bun:sqlite</code>
+<code>Database</code> that Drizzle wraps.</li>
+<li><code>.query(sql)</code> prepares a statement. <code>.get()</code>
+runs it and returns the first row (or <code>null</code>). Its siblings
+are <code>.all()</code> (every row) and <code>.run()</code> (run it, no
+rows back).</li>
+<li><code>select 1 from users limit 1</code> returns at most one row
+with the value 1. It reads the <code>users</code> table, so it fails if
+the file or the table is broken. The comment explains why plain
+<code>select 1</code> would not be enough: it never touches the
+file.</li>
+</ul>
+<p><code>bun:sqlite</code> is <strong>synchronous</strong>:
+<code>.get()</code> returns the row directly, not a promise. That fact
+shapes how laci-api writes transactions in Chapter 13.</p>
+<h3 id="looking-at-the-data-yourself">Looking at the data yourself</h3>
+<p>You can open the same file with the <code>sqlite3</code> command-line
+shell (it comes with macOS and most Linux systems; on Windows, download
+it from sqlite.org). After you have registered a user and saved a
+bookmark or two:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sqlite3</span> data/laci.db</span></code></pre></div>
+<pre class="text"><code>sqlite&gt; .tables
+sqlite&gt; .schema users
+sqlite&gt; .mode box
+sqlite&gt; SELECT email, created_at FROM users;
+sqlite&gt; SELECT url, title FROM bookmarks ORDER BY created_at DESC LIMIT 5;
+sqlite&gt; .quit</code></pre>
+<p><code>.tables</code>, <code>.schema</code> and <code>.mode</code> are
+shell commands (they start with a dot); the rest is SQL. You will also
+see a table named <code>__drizzle_migrations</code>, which Chapter 11
+explains.</p>
+<h3 id="try-it">Try it</h3>
+<ol type="1">
+<li>Run the shell commands above. What type of value is in
+<code>created_at</code>? (Chapter 9 explains why it is a number.)</li>
+<li>Write a small script, <code>peek.ts</code>, and run it with
+<code>bun peek.ts</code>:</li>
+</ol>
+<div class="sourceCode" id="cb6"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> { Database } <span class="im">from</span> <span class="st">&quot;bun:sqlite&quot;</span><span class="op">;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> db <span class="op">=</span> <span class="kw">new</span> <span class="fu">Database</span>(<span class="st">&quot;data/laci.db&quot;</span><span class="op">,</span> { readonly<span class="op">:</span> <span class="kw">true</span> })<span class="op">;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> rows <span class="op">=</span> db<span class="op">.</span><span class="fu">query</span>(<span class="st">&quot;SELECT email, created_at FROM users&quot;</span>)<span class="op">.</span><span class="fu">all</span>()<span class="op">;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="bu">console</span><span class="op">.</span><span class="fu">log</span>(rows)<span class="op">;</span></span></code></pre></div>
+<ol start="3" type="1">
+<li>Change the query to count rows:
+<code>SELECT count(*) AS n FROM bookmarks</code>, and use
+<code>.get()</code> instead of <code>.all()</code>. What is the
+difference in what gets printed?</li>
+</ol>
+<h3 id="official-docs">Official docs</h3>
+<ul>
+<li><a href="https://www.sqlite.org/quickstart.html">SQLite in 5 minutes
+or less</a></li>
+<li><a href="https://www.sqlite.org/whentouse.html">Appropriate uses for
+SQLite</a> (when one file is the right choice, and when it is not)</li>
+<li><a href="https://www.sqlite.org/cli.html">SQLite command-line
+shell</a></li>
+<li><a href="https://www.sqlite.org/lang.html">SQL as understood by
+SQLite</a></li>
+<li><a href="https://bun.com/docs/runtime/sqlite">Bun: SQLite</a>
+(<code>Database</code>, <code>query</code>, <code>get</code>,
+<code>all</code>, <code>run</code>, <code>strict</code>)</li>
+</ul>
+<h2 id="chapter-9-designing-the-tables">Chapter 9: Designing the
+tables</h2>
+<p>Before writing code that saves data, decide what the data looks like.
+laci-api has four tables. Their design answers questions like: how do we
+know whose bookmark this is, how can one bookmark have many tags, and
+what stops the same URL being saved twice?</p>
+<p><em>Every row belongs to a user, and bookmark_tags links bookmarks to
+tags (laci-api's four tables; arrows are foreign keys).</em></p>
+<pre class="text"><code>            ┌──────────┐
+            │  users   │
+            └──────────┘
+             ▲        ▲
+     user_id │        │ user_id
+             │        │
+     ┌───────────┐  ┌──────┐
+     │ bookmarks │  │ tags │
+     └───────────┘  └──────┘
+             ▲        ▲
+ bookmark_id │        │ tag_id
+             │        │
+         ┌───────────────┐
+         │ bookmark_tags │
+         └───────────────┘</code></pre>
+<p>Every bookmark and every tag has a <code>user_id</code>, so every
+query can ask only for one user's rows. <code>bookmark_tags</code> holds
+nothing but pairs, and that is how one bookmark gets many tags and one
+tag many bookmarks.</p>
+<h3 id="the-schema-in-typescript">The schema in TypeScript</h3>
+<p>laci-api describes the tables in TypeScript, in
+<code>src/db/schema.ts</code>, and Drizzle turns that into SQL (Chapter
+11). The bookmarks table was added in commit 3c81580, tags and the link
+table in ecdeb48. Here is <code>users</code> today:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">const</span> users <span class="op">=</span> <span class="fu">sqliteTable</span>(<span class="st">&quot;users&quot;</span><span class="op">,</span> {</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  id<span class="op">:</span> <span class="fu">id</span>()<span class="op">,</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  email<span class="op">:</span> <span class="fu">text</span>(<span class="st">&quot;email&quot;</span>)<span class="op">.</span><span class="fu">notNull</span>()<span class="op">.</span><span class="fu">unique</span>()<span class="op">,</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  passwordHash<span class="op">:</span> <span class="fu">text</span>(<span class="st">&quot;password_hash&quot;</span>)<span class="op">.</span><span class="fu">notNull</span>()<span class="op">,</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Every token carries this as `ver`; bumping it cuts off all of the user&#39;s tokens.</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  tokenVersion<span class="op">:</span> <span class="fu">integer</span>(<span class="st">&quot;token_version&quot;</span>)<span class="op">.</span><span class="fu">notNull</span>()<span class="op">.</span><span class="fu">default</span>(<span class="dv">0</span>)<span class="op">,</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  createdAt<span class="op">:</span> <span class="fu">integer</span>(<span class="st">&quot;created_at&quot;</span><span class="op">,</span> { mode<span class="op">:</span> <span class="st">&quot;timestamp_ms&quot;</span> })</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">notNull</span>()</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">$defaultFn</span>(now)<span class="op">,</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<ul>
+<li><code>sqliteTable("users", {...})</code> names the table. Each key
+is the name you use in TypeScript (<code>passwordHash</code>); the
+string inside <code>text("password_hash")</code> is the column name in
+SQL. That is how the code can say <code>camelCase</code> while the
+database says <code>snake_case</code>.</li>
+<li><code>.notNull()</code> means the column must always have a
+value.</li>
+<li><code>.unique()</code> creates a unique index: SQLite itself refuses
+a second row with the same email.</li>
+<li><code>.default(0)</code> is a default stored in the database;
+<code>.$defaultFn(now)</code> is a default computed in TypeScript each
+time a row is inserted.</li>
+</ul>
+<h3 id="primary-keys-and-uuidv7-ids">Primary keys and UUIDv7 ids</h3>
+<p>Every row needs a <strong>primary key</strong>, a value that names
+exactly one row. laci-api shares one helper for it:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> id <span class="op">=</span> () <span class="kw">=&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">text</span>(<span class="st">&quot;id&quot;</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">primaryKey</span>()</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">$defaultFn</span>(() <span class="kw">=&gt;</span> Bun<span class="op">.</span><span class="fu">randomUUIDv7</span>())<span class="op">;</span></span></code></pre></div>
+<p><code>Bun.randomUUIDv7()</code> makes an id like
+<code>01a273d8-3581-76b7-9c3e-0de2edaab26f</code> (try
+<code>bun -e 'console.log(Bun.randomUUIDv7())'</code> a few times). A
+version 7 UUID starts with the current time, so ids made later sort
+after ids made earlier, and the rest is random enough that nobody can
+guess another user's ids. The cursor in Chapter 12 uses the id as a
+tie-breaker for that reason.</p>
+<h3 id="foreign-keys-whose-row-is-this">Foreign keys: whose row is
+this?</h3>
+<p>In <code>bookmarks</code>:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>userId<span class="op">:</span> <span class="fu">text</span>(<span class="st">&quot;user_id&quot;</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">notNull</span>()</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">references</span>(() <span class="kw">=&gt;</span> users<span class="op">.</span><span class="at">id</span><span class="op">,</span> { onDelete<span class="op">:</span> <span class="st">&quot;cascade&quot;</span> })<span class="op">,</span></span></code></pre></div>
+<p>A <strong>foreign key</strong> says this column must hold an
+<code>id</code> that exists in <code>users</code>. SQLite refuses a
+bookmark for a user that doesn't exist. <code>onDelete: "cascade"</code>
+says: when the user is deleted, delete their bookmarks too. The same
+goes for tags, and for the link rows when either side is deleted. That
+is why deleting an account (Chapter 15) is one <code>DELETE</code> on
+<code>users</code>: SQLite removes the rest.</p>
+<p>(Foreign keys only work when <code>PRAGMA foreign_keys = ON</code> is
+set. Chapter 10.)</p>
+<h3 id="unique-indexes-the-real-guard-against-duplicates">Unique
+indexes: the real guard against duplicates</h3>
+<p>The second argument of <code>sqliteTable</code> lists indexes:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>(t) <span class="kw">=&gt;</span> [</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">uniqueIndex</span>(<span class="st">&quot;bookmarks_user_url_unique&quot;</span>)<span class="op">.</span><span class="fu">on</span>(t<span class="op">.</span><span class="at">userId</span><span class="op">,</span> t<span class="op">.</span><span class="at">url</span>)<span class="op">,</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">index</span>(<span class="st">&quot;bookmarks_user_created_id_idx&quot;</span>)<span class="op">.</span><span class="fu">on</span>(t<span class="op">.</span><span class="at">userId</span><span class="op">,</span> t<span class="op">.</span><span class="at">createdAt</span><span class="op">,</span> t<span class="op">.</span><span class="at">id</span>)<span class="op">,</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>]<span class="op">,</span></span></code></pre></div>
+<p><code>bookmarks_user_url_unique</code> says: no two rows may have the
+same <code>user_id</code> and <code>url</code>. Two different users can
+both save the same page, but one user cannot save it twice. The route
+also checks first and answers nicely (Chapter 13), but two requests can
+arrive at the same moment, and only the database can be sure.
+<code>tags_user_name_unique</code> does the same for tag names.</p>
+<p>The second line is a plain index (not unique). It makes "this user's
+bookmarks, newest first" fast. Chapter 12 shows the query it serves.</p>
+<h3 id="many-to-many-the-link-table">Many-to-many: the link table</h3>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">const</span> bookmarkTags <span class="op">=</span> <span class="fu">sqliteTable</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;bookmark_tags&quot;</span><span class="op">,</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  {</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    bookmarkId<span class="op">:</span> <span class="fu">text</span>(<span class="st">&quot;bookmark_id&quot;</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>      <span class="op">.</span><span class="fu">notNull</span>()</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>      <span class="op">.</span><span class="fu">references</span>(() <span class="kw">=&gt;</span> bookmarks<span class="op">.</span><span class="at">id</span><span class="op">,</span> { onDelete<span class="op">:</span> <span class="st">&quot;cascade&quot;</span> })<span class="op">,</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    tagId<span class="op">:</span> <span class="fu">text</span>(<span class="st">&quot;tag_id&quot;</span>)</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>      <span class="op">.</span><span class="fu">notNull</span>()</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>      <span class="op">.</span><span class="fu">references</span>(() <span class="kw">=&gt;</span> tags<span class="op">.</span><span class="at">id</span><span class="op">,</span> { onDelete<span class="op">:</span> <span class="st">&quot;cascade&quot;</span> })<span class="op">,</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  }<span class="op">,</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>  (t) <span class="kw">=&gt;</span> [</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">primaryKey</span>({ columns<span class="op">:</span> [t<span class="op">.</span><span class="at">bookmarkId</span><span class="op">,</span> t<span class="op">.</span><span class="at">tagId</span>] })<span class="op">,</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">index</span>(<span class="st">&quot;bookmark_tags_tag_idx&quot;</span>)<span class="op">.</span><span class="fu">on</span>(t<span class="op">.</span><span class="at">tagId</span>)<span class="op">,</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>  ]<span class="op">,</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>)<span class="op">;</span></span></code></pre></div>
+<p>A bookmark tagged <code>news</code> and <code>tech</code> has two
+rows here. The primary key is the pair, so the same tag can't be linked
+to the same bookmark twice. The extra index on <code>tag_id</code>
+speeds up "which bookmarks have this tag?" and the tag counts in Chapter
+3's <code>GET /api/tags</code>.</p>
+<h3 id="booleans-and-times-are-numbers">Booleans and times are
+numbers</h3>
+<p>SQLite has no true/false type and no date type. Look at the SQL that
+Drizzle generated, in <code>drizzle/0001_bookmarks.sql</code>:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>`is_archived` <span class="dt">integer</span> <span class="kw">DEFAULT</span> <span class="kw">false</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>`created_at` <span class="dt">integer</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span></code></pre></div>
+<p>In the schema these are
+<code>integer("is_archived", { mode: "boolean" })</code> and
+<code>integer("created_at", { mode: "timestamp_ms" })</code>. SQLite
+stores 0 or 1, and milliseconds since 1 January 1970. The
+<code>mode</code> tells Drizzle to hand you a <code>boolean</code> and a
+<code>Date</code> in TypeScript. (That is the number you saw in Chapter
+8's Try it.) The API sends times as numbers too:
+<code>created_at: row.createdAt.getTime()</code> in
+<code>toBookmarkWithTags</code>.</p>
+<h3 id="try-it-1">Try it</h3>
+<ol type="1">
+<li>Open <code>sqlite3 data/laci.db</code> and run
+<code>.schema bookmarks</code>. Find each line of the TypeScript schema
+in the SQL.</li>
+<li>Save a bookmark, then try to insert a second row with the same
+<code>user_id</code> and <code>url</code> by hand in the shell. Read
+SQLite's error message: it names the columns
+(<code>bookmarks.user_id, bookmarks.url</code>). Which index in
+<code>.schema bookmarks</code> covers exactly those columns?</li>
+<li>On paper, add a <code>notes</code> table where each note belongs to
+a user and, optionally, to one bookmark. Which columns need
+<code>.references(...)</code>, and should deleting a bookmark delete its
+notes?</li>
+</ol>
+<h3 id="official-docs-1">Official docs</h3>
+<ul>
+<li><a href="https://www.sqlite.org/lang_createtable.html">SQLite:
+CREATE TABLE</a></li>
+<li><a href="https://www.sqlite.org/foreignkeys.html">SQLite: Foreign
+keys</a></li>
+<li><a href="https://www.sqlite.org/lang_createindex.html">SQLite:
+CREATE INDEX</a></li>
+<li><a href="https://www.sqlite.org/datatype3.html">SQLite:
+Datatypes</a> (why booleans and dates are stored as numbers)</li>
+<li><a
+href="https://orm.drizzle.team/docs/sqlite/sql-schema-declaration">Drizzle:
+Schema declaration</a></li>
+<li><a href="https://orm.drizzle.team/docs/sqlite/column-types">Drizzle:
+SQLite column types</a> (<code>text</code>, <code>integer</code> and its
+modes)</li>
+<li><a
+href="https://orm.drizzle.team/docs/sqlite/indexes-constraints">Drizzle:
+Indexes and constraints</a></li>
+<li><a href="https://bun.com/docs/runtime/utils">Bun: Utils</a>
+(<code>Bun.randomUUIDv7</code>)</li>
+</ul>
+<h2
+id="chapter-10-connecting-drizzle-on-bunsqlite-and-the-three-pragmas">Chapter
+10: Connecting: Drizzle on bun:sqlite and the three pragmas</h2>
+<p>Chapter 8 opened the database file. This chapter reads the rest of
+<code>createDb</code>: three settings that SQLite needs on every
+connection, and the line that wraps the connection in Drizzle.</p>
+<h3 id="what-an-orm-adds">What an ORM adds</h3>
+<p>You could write every query as a SQL string, like the health check
+does. The trouble: TypeScript can't see inside a string. A typo in a
+column name, or a number where text belongs, only shows up when the
+query runs. Drizzle is an <strong>ORM</strong> (object-relational
+mapper): you build queries with TypeScript functions that know the
+schema from Chapter 9, and it writes the SQL for you.</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">// SQL string: TypeScript knows nothing about the result</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>client<span class="op">.</span><span class="fu">query</span>(<span class="st">&quot;SELECT email FROM users WHERE id = ?&quot;</span>)<span class="op">.</span><span class="fu">get</span>(id)<span class="op">;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Drizzle: checked against the schema, result typed as { email: string } | undefined</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>db<span class="op">.</span><span class="fu">select</span>({ email<span class="op">:</span> users<span class="op">.</span><span class="at">email</span> })<span class="op">.</span><span class="fu">from</span>(users)<span class="op">.</span><span class="fu">where</span>(<span class="fu">eq</span>(users<span class="op">.</span><span class="at">id</span><span class="op">,</span> id))<span class="op">.</span><span class="fu">get</span>()<span class="op">;</span></span></code></pre></div>
+<p>Drizzle stays close to SQL: <code>select</code>, <code>from</code>,
+<code>where</code>, <code>join</code> read like the SQL they produce.
+When you need something it has no function for, <code>sql</code> lets
+you write that part by hand (Chapter 12).</p>
+<h3 id="createdb-line-by-line">createDb, line by line</h3>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">function</span> <span class="fu">createDb</span>(path<span class="op">:</span> <span class="dt">string</span>) {</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> client <span class="op">=</span> <span class="kw">new</span> <span class="fu">Database</span>(path<span class="op">,</span> { create<span class="op">:</span> <span class="kw">true</span><span class="op">,</span> strict<span class="op">:</span> <span class="kw">true</span> })<span class="op">;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  client<span class="op">.</span><span class="fu">run</span>(<span class="st">&quot;PRAGMA foreign_keys = ON&quot;</span>)<span class="op">;</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  client<span class="op">.</span><span class="fu">run</span>(<span class="st">&quot;PRAGMA journal_mode = WAL&quot;</span>)<span class="op">;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  client<span class="op">.</span><span class="fu">run</span>(<span class="st">&quot;PRAGMA busy_timeout = 5000&quot;</span>)<span class="op">;</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">drizzle</span>({ client<span class="op">,</span> schema })<span class="op">;</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="im">export type</span> Db <span class="op">=</span> <span class="bu">ReturnType</span><span class="op">&lt;</span><span class="kw">typeof</span> createDb<span class="op">&gt;;</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a><span class="im">export type</span> Tx <span class="op">=</span> Parameters<span class="op">&lt;</span>Parameters<span class="op">&lt;</span>Db[<span class="st">&quot;transaction&quot;</span>]<span class="op">&gt;</span>[<span class="dv">0</span>]<span class="op">&gt;</span>[<span class="dv">0</span>]<span class="op">;</span></span></code></pre></div>
+<p>A <code>PRAGMA</code> is a SQLite setting, changed with SQL. Each of
+these three has a reason.</p>
+<p><strong><code>foreign_keys = ON</code>.</strong> SQLite does not
+check foreign keys unless you ask, on every new connection. Without this
+line, the <code>references(...)</code> and
+<code>onDelete: "cascade"</code> from Chapter 9 would be written into
+the tables and then ignored: a bookmark could point to a user that
+doesn't exist, and deleting a user would leave their bookmarks
+behind.</p>
+<p><strong><code>journal_mode = WAL</code>.</strong> WAL (write-ahead
+logging) changes how SQLite saves changes: new writes go to a side file
+first, and readers keep reading the main file meanwhile. Readers don't
+wait for a writer, and a writer doesn't wait for readers. You will see
+two extra files next to the database, <code>laci.db-wal</code> and
+<code>laci.db-shm</code>. They are part of the database: copy or delete
+all three together, never just one (Chapter 22).</p>
+<p><strong><code>busy_timeout = 5000</code>.</strong> Only one writer
+can write at a time. If a second connection wants to write while the
+first is busy (for example <code>bun run migrate</code> in another
+terminal while the server runs), SQLite would fail at once with a
+"database is locked" error. This line tells it to wait up to 5000
+milliseconds for its turn first.</p>
+<p><strong><code>strict: true</code>.</strong> This one is a Bun option,
+not a pragma. It makes <code>bun:sqlite</code> throw when a query's
+parameters are missing, instead of quietly using <code>NULL</code>.</p>
+<p><strong><code>drizzle({ client, schema })</code>.</strong> Wraps the
+connection. Passing <code>schema</code> turns on Drizzle's relational
+query API, <code>db.query.users.findFirst(...)</code>, which the login
+route uses (Chapter 14).</p>
+<h3 id="types-from-the-function">Types from the function</h3>
+<p>The last two lines get types without writing them:</p>
+<ul>
+<li><code>Db</code> is whatever <code>createDb</code> returns. Every
+route takes <code>deps.db: Db</code>.</li>
+<li><code>Tx</code> is the type of the <code>tx</code> argument inside
+<code>db.transaction((tx) =&gt; ...)</code>. Read it from the inside
+out: <code>Db["transaction"]</code> is the method, its first parameter
+is the callback, and that callback's first parameter is <code>tx</code>.
+Helpers like <code>linkTags(tx: Tx, ...)</code> in Chapter 13 use
+it.</li>
+</ul>
+<p>If Drizzle changes those types in a later version, these two lines
+follow automatically.</p>
+<h3 id="try-it-2">Try it</h3>
+<ol type="1">
+<li>In the <code>sqlite3</code> shell, run
+<code>PRAGMA foreign_keys;</code>. It prints <code>0</code>, because the
+shell is a new connection that never turned it on. Now run
+<code>PRAGMA journal_mode;</code>. It prints <code>wal</code>, because
+WAL mode is saved in the file once set.</li>
+<li>In that same shell (foreign keys still off), insert a bookmark with
+<code>user_id</code> set to <code>'nobody'</code>. It works. Then run
+<code>PRAGMA foreign_keys = ON;</code> and try again. Delete the bad row
+afterwards.</li>
+<li>Look at the <code>data/</code> folder while the server runs. Which
+files are there? Stop the server and look again.</li>
+</ol>
+<h3 id="official-docs-2">Official docs</h3>
+<ul>
+<li><a
+href="https://orm.drizzle.team/docs/get-started/bun-sqlite-new">Drizzle:
+Get started with Bun SQLite</a></li>
+<li><a
+href="https://orm.drizzle.team/docs/sqlite/connect-bun-sqlite">Drizzle:
+Bun SQLite connection</a></li>
+<li><a
+href="https://www.sqlite.org/pragma.html#pragma_foreign_keys">SQLite:
+foreign_keys pragma</a></li>
+<li><a
+href="https://www.sqlite.org/pragma.html#pragma_journal_mode">SQLite:
+journal_mode pragma</a></li>
+<li><a
+href="https://www.sqlite.org/pragma.html#pragma_busy_timeout">SQLite:
+busy_timeout pragma</a></li>
+<li><a href="https://www.sqlite.org/wal.html">SQLite: Write-ahead
+logging</a></li>
+<li><a href="https://bun.com/docs/runtime/sqlite">Bun: SQLite</a> (the
+<code>strict</code> option)</li>
+</ul>
+<h2 id="chapter-11-migrations-changing-the-database-safely">Chapter 11:
+Migrations: changing the database safely</h2>
+<p>The schema changes as an app grows. laci-api started with only
+<code>users</code>, then added bookmarks, tags, a token version, and
+page details. But a running database already has tables and real data. A
+<strong>migration</strong> is a small SQL file that changes the database
+from one version to the next, without losing what is in it. Migrations
+run in order, each exactly once.</p>
+<h3 id="five-migrations-in-order">Five migrations, in order</h3>
+<pre class="text"><code>drizzle/
+  0000_users.sql
+  0001_bookmarks.sql
+  0002_tags.sql
+  0003_token_version.sql
+  0004_rich_metadata.sql
+  meta/
+    _journal.json
+    0000_snapshot.json … 0004_snapshot.json</code></pre>
+<p>The first ones create tables. Later ones change existing tables.
+<code>0003_token_version.sql</code> is one line:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">ALTER</span> <span class="kw">TABLE</span> `users` <span class="kw">ADD</span> `token_version` <span class="dt">integer</span> <span class="kw">DEFAULT</span> <span class="dv">0</span> <span class="kw">NOT</span> <span class="kw">NULL</span>;</span></code></pre></div>
+<p>The <code>DEFAULT 0</code> matters: existing users get 0 without
+anyone touching their rows. <code>0004_rich_metadata.sql</code> adds
+three columns that may be empty (<code>description</code>,
+<code>image_url</code>, <code>favicon_url</code>), so old bookmarks
+simply have <code>NULL</code> there.</p>
+<h3 id="generating-a-migration-with-drizzle-kit">Generating a migration
+with drizzle-kit</h3>
+<p>Nobody writes these files by hand. You change
+<code>src/db/schema.ts</code>, then run drizzle-kit, which compares the
+schema with the last snapshot in <code>drizzle/meta/</code> and writes
+the SQL for the difference. Its settings are in
+<code>drizzle.config.ts</code>:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="im">default</span> <span class="fu">defineConfig</span>({</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  dialect<span class="op">:</span> <span class="st">&quot;sqlite&quot;</span><span class="op">,</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  schema<span class="op">:</span> <span class="st">&quot;./src/db/schema.ts&quot;</span><span class="op">,</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  out<span class="op">:</span> <span class="st">&quot;./drizzle&quot;</span><span class="op">,</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  dbCredentials<span class="op">:</span> {</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    url<span class="op">:</span> <span class="bu">process</span><span class="op">.</span><span class="at">env</span><span class="op">.</span><span class="at">DATABASE_URL</span> <span class="op">??</span> DEFAULT_DB_PATH<span class="op">,</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  }<span class="op">,</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<p>The repo's README and CLAUDE.md give the command:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">bunx</span> drizzle-kit generate</span></code></pre></div>
+<p>(If it fails for you, earlier work on this repo found that
+<code>bunx --bun drizzle-kit generate</code>, which runs drizzle-kit
+with Bun instead of Node, was needed.)</p>
+<p>It adds a new numbered <code>.sql</code> file, a new snapshot, and a
+line in <code>_journal.json</code>, the list of migrations in order:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;idx&quot;</span><span class="fu">:</span> <span class="dv">3</span><span class="fu">,</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;version&quot;</span><span class="fu">:</span> <span class="st">&quot;6&quot;</span><span class="fu">,</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;when&quot;</span><span class="fu">:</span> <span class="dv">1797162484778</span><span class="fu">,</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;tag&quot;</span><span class="fu">:</span> <span class="st">&quot;0003_token_version&quot;</span><span class="fu">,</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;breakpoints&quot;</span><span class="fu">:</span> <span class="kw">true</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>Commit all three. They are part of the code.</p>
+<h3 id="applying-migrations-at-start">Applying migrations at start</h3>
+<p><code>bun run migrate</code> runs <code>src/db/migrate.ts</code>. Its
+last part runs only when the file is started directly, not when another
+file imports it:</p>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (import<span class="op">.</span><span class="at">meta</span><span class="op">.</span><span class="at">main</span>) {</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> path <span class="op">=</span> <span class="bu">process</span><span class="op">.</span><span class="at">env</span><span class="op">.</span><span class="at">DATABASE_URL</span> <span class="op">??</span> DEFAULT_DB_PATH<span class="op">;</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (path <span class="op">!==</span> <span class="st">&quot;:memory:&quot;</span>) {</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mkdirSync</span>(<span class="fu">dirname</span>(path)<span class="op">,</span> { recursive<span class="op">:</span> <span class="kw">true</span> })<span class="op">;</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> db <span class="op">=</span> <span class="fu">createDb</span>(path)<span class="op">;</span></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">migrate</span>(db<span class="op">,</span> { migrationsFolder<span class="op">:</span> <span class="st">&quot;./drizzle&quot;</span> })<span class="op">;</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> fixed <span class="op">=</span> <span class="fu">normalizeStoredUrls</span>(db)<span class="op">;</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>  <span class="bu">console</span><span class="op">.</span><span class="fu">log</span>(</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>    <span class="vs">`Migrations applied to </span><span class="sc">${</span>path<span class="sc">}</span><span class="vs"> (</span><span class="sc">${</span>fixed<span class="sc">}</span><span class="vs"> stored URLs normalized)`</span><span class="op">,</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>  )<span class="op">;</span></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>  db<span class="op">.</span><span class="at">$client</span><span class="op">.</span><span class="fu">close</span>()<span class="op">;</span></span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<ul>
+<li><code>mkdirSync(..., { recursive: true })</code> creates the
+<code>data/</code> folder if it is missing.</li>
+<li><code>migrate(db, { migrationsFolder: "./drizzle" })</code> is
+Drizzle's migrator. It keeps a table, <code>__drizzle_migrations</code>,
+of what already ran, and runs only the new files, in journal order.</li>
+<li><code>import.meta.main</code> is <code>true</code> only for the file
+Bun was asked to run. The tests import <code>migrate</code> from Drizzle
+themselves (Chapter 21), and they can import
+<code>normalizeStoredUrls</code> from this file without starting a
+migration.</li>
+</ul>
+<p>The <code>start</code> and <code>dev</code> scripts in
+<code>package.json</code> run <code>bun run migrate</code> before the
+server, so a fresh copy of the app always has an up-to-date
+database:</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="er">&quot;start&quot;:</span> <span class="er">&quot;bun</span> <span class="er">run</span> <span class="er">migrate</span> <span class="er">&amp;&amp;</span> <span class="er">bun</span> <span class="er">src/index.ts&quot;,</span></span></code></pre></div>
+<h3 id="never-edit-an-applied-migration">Never edit an applied
+migration</h3>
+<p>CLAUDE.md says it plainly: "Never edit an applied migration." Once
+<code>0002_tags.sql</code> has run on some database, that database will
+never run it again, because <code>__drizzle_migrations</code> says it is
+done. If you change the file, your database and everyone else's now
+disagree with the code, quietly. To fix a mistake, write a new migration
+that changes things forward.</p>
+<h3 id="a-migration-for-data-not-just-tables">A migration for data, not
+just tables</h3>
+<p>Some changes are about the rows, not the columns. In commit a1553ab,
+laci-api started cleaning URLs before saving them
+(<code>normalizeUrl</code>, Chapter 6). But rows saved earlier could
+still hold, as the code comment says,
+<code>"HTTPS://Example.com:443/a"</code>.
+<code>normalizeStoredUrls</code> in <code>src/db/migrate.ts</code> fixes
+them:</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Rows saved before URLs were normalized can hold &quot;HTTPS://Example.com:443/a&quot;.</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Rewrite them with normalizeUrl. When that makes two of one user&#39;s rows</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="co">// equal, keep the older one: move the tags over, then delete the newer one.</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">function</span> <span class="fu">normalizeStoredUrls</span>(db<span class="op">:</span> Db)<span class="op">:</span> <span class="dt">number</span> {</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> db<span class="op">.</span><span class="fu">transaction</span>((tx) <span class="kw">=&gt;</span> {</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (keptId) {</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>        tx<span class="op">.</span><span class="fu">run</span>(</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>          <span class="fu">sql</span><span class="vs">`INSERT OR IGNORE INTO bookmark_tags (bookmark_id, tag_id)</span></span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a><span class="vs">              SELECT </span><span class="sc">${</span>keptId<span class="sc">}</span><span class="vs">, tag_id FROM bookmark_tags WHERE bookmark_id = </span><span class="sc">${</span>row<span class="op">.</span><span class="at">id</span><span class="sc">}</span><span class="vs">`</span><span class="op">,</span></span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>        )<span class="op">;</span></span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>        tx<span class="op">.</span><span class="fu">delete</span>(bookmarks)<span class="op">.</span><span class="fu">where</span>(<span class="fu">eq</span>(bookmarks<span class="op">.</span><span class="at">id</span><span class="op">,</span> row<span class="op">.</span><span class="at">id</span>))<span class="op">.</span><span class="fu">run</span>()<span class="op">;</span></span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>        changed<span class="op">++;</span></span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">continue</span><span class="op">;</span></span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>The tricky part is the unique index from Chapter 9. Cleaning two URLs
+can make them equal, and SQLite would refuse the second. So the function
+first merges duplicates (keeping the older bookmark and moving the newer
+one's tags to it), and only then rewrites URLs. It runs in one
+transaction, so a crash halfway leaves the database as it was. Because
+the cleaned rows are already clean, running it again changes nothing,
+which is why it is safe to run on every start.</p>
+<h3 id="try-it-3">Try it</h3>
+<ol type="1">
+<li>Run
+<code>sqlite3 data/laci.db "SELECT * FROM __drizzle_migrations"</code>.
+How many rows are there, and how do they match
+<code>_journal.json</code>?</li>
+<li>Watch migrations run in steps. Use a separate file so your real data
+stays safe: <code>git checkout cfb51d2</code>, <code>bun install</code>,
+then <code>DATABASE_URL=./data/steps.db bun run migrate</code>. Count
+the rows with
+<code>sqlite3 data/steps.db "SELECT count(*) FROM __drizzle_migrations"</code>
+(3: migrations 0000 to 0002). Then <code>git checkout main</code>,
+<code>bun install</code>, run the same migrate command again and count
+again (5). Only the two newer migrations ran the second time.
+(<code>data/</code> is in <code>.gitignore</code>, so git leaves the
+file alone.)</li>
+<li>In a copy of the repo, add <code>note: text("note")</code> to
+<code>bookmarks</code> in the schema and run
+<code>bunx drizzle-kit generate</code>. Read the new SQL file. Then
+delete the copy.</li>
+</ol>
+<h3 id="official-docs-3">Official docs</h3>
+<ul>
+<li><a href="https://orm.drizzle.team/docs/sqlite/migrations">Drizzle:
+Migrations</a></li>
+<li><a
+href="https://orm.drizzle.team/docs/sqlite/drizzle-kit-generate">Drizzle:
+drizzle-kit generate</a></li>
+<li><a
+href="https://orm.drizzle.team/docs/sqlite/drizzle-kit-migrate">Drizzle:
+drizzle-kit migrate</a> (the other way: drizzle-kit applies them,
+instead of the app)</li>
+<li><a
+href="https://orm.drizzle.team/docs/sqlite/drizzle-config-file">Drizzle:
+Config file</a></li>
+</ul>
+<h2 id="chapter-12-reading-data">Chapter 12: Reading data</h2>
+<p>Most requests read data. This chapter reads the queries behind
+<code>GET /api/tags</code> and <code>GET /api/bookmarks</code>, from the
+simplest to the one that does search, a tag filter and pages. The
+bookmark routes arrived in commit ce384f8 and grew most of this in
+cfb51d2.</p>
+<h3 id="select-from-where">select, from, where</h3>
+<p>The smallest read in the app is <code>getOwned</code> in
+<code>src/routes/bookmarks.ts</code>. It loads one bookmark, but only if
+it belongs to the person asking:</p>
+<div class="sourceCode" id="cb24"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">getOwned</span>(db<span class="op">:</span> Db <span class="op">|</span> Tx<span class="op">,</span> userId<span class="op">:</span> <span class="dt">string</span><span class="op">,</span> id<span class="op">:</span> <span class="dt">string</span>)<span class="op">:</span> BookmarkWithTags {</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> row <span class="op">=</span> db</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">select</span>()</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">from</span>(bookmarks)</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">where</span>(<span class="fu">and</span>(<span class="fu">eq</span>(bookmarks<span class="op">.</span><span class="at">id</span><span class="op">,</span> id)<span class="op">,</span> <span class="fu">eq</span>(bookmarks<span class="op">.</span><span class="at">userId</span><span class="op">,</span> userId)))</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">get</span>()<span class="op">;</span></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>row) <span class="cf">throw</span> <span class="kw">new</span> <span class="fu">AppError</span>(<span class="st">&quot;not_found&quot;</span><span class="op">,</span> <span class="st">&quot;Bookmark not found&quot;</span>)<span class="op">;</span></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">toBookmarkWithTags</span>(row<span class="op">,</span> <span class="fu">loadTags</span>(db<span class="op">,</span> [row<span class="op">.</span><span class="at">id</span>])<span class="op">.</span><span class="fu">get</span>(row<span class="op">.</span><span class="at">id</span>) <span class="op">??</span> [])<span class="op">;</span></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>The SQL it sends is roughly
+<code>SELECT * FROM bookmarks WHERE id = ? AND user_id = ?</code>.</p>
+<ul>
+<li><code>eq(a, b)</code> is <code>a = b</code>. <code>and(...)</code>
+joins conditions with AND; <code>or(...)</code> with OR.</li>
+<li><code>.get()</code> returns the first row or <code>undefined</code>;
+<code>.all()</code> returns every row.</li>
+<li>Asking for someone else's bookmark gives the same 404 as a bookmark
+that doesn't exist. The caller learns nothing about other users' ids.
+Every query in laci-api is filtered by <code>userId</code> like
+this.</li>
+</ul>
+<p>The <code>?</code> marks are <strong>parameters</strong>: the values
+are sent separately from the SQL text, so a value can never change the
+query itself. Drizzle always does this for you. That is what protects
+against SQL injection.</p>
+<h3 id="relational-queries-findfirst">Relational queries: findFirst</h3>
+<p>The login route uses Drizzle's other style:</p>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> user <span class="op">=</span> <span class="cf">await</span> deps<span class="op">.</span><span class="at">db</span><span class="op">.</span><span class="at">query</span><span class="op">.</span><span class="at">users</span><span class="op">.</span><span class="fu">findFirst</span>({</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  where<span class="op">:</span> <span class="fu">eq</span>(users<span class="op">.</span><span class="at">email</span><span class="op">,</span> email)<span class="op">,</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<p><code>db.query.&lt;table&gt;.findFirst</code> is available because
+<code>createDb</code> passed the schema to Drizzle (Chapter 10). It
+reads more like a description than like SQL. laci-api mostly uses the
+<code>select()</code> style, which maps to SQL one to one.</p>
+<h3 id="a-join-with-a-count">A join with a count</h3>
+<p>Recall the tags route from Chapter 3:</p>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> rows <span class="op">=</span> <span class="cf">await</span> deps<span class="op">.</span><span class="at">db</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">select</span>({</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    id<span class="op">:</span> tags<span class="op">.</span><span class="at">id</span><span class="op">,</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    name<span class="op">:</span> tags<span class="op">.</span><span class="at">name</span><span class="op">,</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    count<span class="op">:</span> <span class="fu">count</span>(bookmarkTags<span class="op">.</span><span class="at">bookmarkId</span>)<span class="op">,</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">from</span>(tags)</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">leftJoin</span>(bookmarkTags<span class="op">,</span> <span class="fu">eq</span>(bookmarkTags<span class="op">.</span><span class="at">tagId</span><span class="op">,</span> tags<span class="op">.</span><span class="at">id</span>))</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">where</span>(<span class="fu">eq</span>(tags<span class="op">.</span><span class="at">userId</span><span class="op">,</span> c<span class="op">.</span><span class="fu">get</span>(<span class="st">&quot;userId&quot;</span>)))</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">groupBy</span>(tags<span class="op">.</span><span class="at">id</span>)</span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">orderBy</span>(<span class="fu">asc</span>(tags<span class="op">.</span><span class="at">name</span>))<span class="op">;</span></span></code></pre></div>
+<ul>
+<li><code>.select({...})</code> picks columns and names the result
+fields.</li>
+<li><code>.leftJoin(bookmarkTags, ...)</code> puts each tag next to its
+link rows. A <strong>left</strong> join keeps a tag even when it has no
+links.</li>
+<li><code>.groupBy(tags.id)</code> folds the rows back to one per tag,
+and <code>count(...)</code> counts the links in each group. A tag with
+no links counts 0, because <code>count</code> of a column skips the
+empty (<code>NULL</code>) values the left join produced.</li>
+</ul>
+<h3 id="tags-for-many-bookmarks-at-once">Tags for many bookmarks at
+once</h3>
+<p>A page of 20 bookmarks needs 20 lists of tags. Asking 20 times would
+be slow. <code>loadTags</code> asks once, with <code>inArray</code>:</p>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> rows <span class="op">=</span> db</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">select</span>({</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    bookmarkId<span class="op">:</span> bookmarkTags<span class="op">.</span><span class="at">bookmarkId</span><span class="op">,</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>    id<span class="op">:</span> tags<span class="op">.</span><span class="at">id</span><span class="op">,</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>    name<span class="op">:</span> tags<span class="op">.</span><span class="at">name</span><span class="op">,</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">from</span>(bookmarkTags)</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">innerJoin</span>(tags<span class="op">,</span> <span class="fu">eq</span>(tags<span class="op">.</span><span class="at">id</span><span class="op">,</span> bookmarkTags<span class="op">.</span><span class="at">tagId</span>))</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">where</span>(<span class="fu">inArray</span>(bookmarkTags<span class="op">.</span><span class="at">bookmarkId</span><span class="op">,</span> ids))</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">orderBy</span>(<span class="fu">asc</span>(tags<span class="op">.</span><span class="at">name</span>))</span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">all</span>()<span class="op">;</span></span></code></pre></div>
+<p><code>inArray(column, ids)</code> is SQL's <code>IN (...)</code>. An
+inner join keeps only matching rows. The loop after it groups the rows
+into a <code>Map</code> from bookmark id to its tags. (The function
+splits very long id lists into chunks of 10,000, as its comment
+explains, for the export in Chapter 19.)</p>
+<h3 id="the-list-route-building-a-where-step-by-step">The list route:
+building a WHERE step by step</h3>
+<p><code>GET /api/bookmarks</code> takes optional <code>q</code>,
+<code>tag</code>, <code>archived</code>, <code>limit</code> and
+<code>cursor</code> (the Zod schema in Chapter 6). It collects
+conditions in an array and joins them at the end:</p>
+<div class="sourceCode" id="cb28"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> conditions<span class="op">:</span> SQL[] <span class="op">=</span> [</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">eq</span>(bookmarks<span class="op">.</span><span class="at">userId</span><span class="op">,</span> c<span class="op">.</span><span class="fu">get</span>(<span class="st">&quot;userId&quot;</span>))<span class="op">,</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">eq</span>(bookmarks<span class="op">.</span><span class="at">isArchived</span><span class="op">,</span> query<span class="op">.</span><span class="at">archived</span> <span class="op">===</span> <span class="st">&quot;true&quot;</span>)<span class="op">,</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>]<span class="op">;</span></span></code></pre></div>
+<p><strong>Search with LIKE.</strong> For <code>?q=hono</code>:</p>
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (query<span class="op">.</span><span class="at">q</span>) {</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> pattern <span class="op">=</span> <span class="vs">`%</span><span class="sc">${</span><span class="fu">escapeLike</span>(query<span class="op">.</span><span class="at">q</span>)<span class="sc">}</span><span class="vs">%`</span><span class="op">;</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> match <span class="op">=</span> <span class="fu">or</span>(</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sql</span><span class="vs">`</span><span class="sc">${</span>bookmarks<span class="op">.</span><span class="at">title</span><span class="sc">}</span><span class="vs"> LIKE </span><span class="sc">${</span>pattern<span class="sc">}</span><span class="vs"> ESCAPE &#39;</span><span class="sc">\\</span><span class="vs">&#39;`</span><span class="op">,</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sql</span><span class="vs">`</span><span class="sc">${</span>bookmarks<span class="op">.</span><span class="at">url</span><span class="sc">}</span><span class="vs"> LIKE </span><span class="sc">${</span>pattern<span class="sc">}</span><span class="vs"> ESCAPE &#39;</span><span class="sc">\\</span><span class="vs">&#39;`</span><span class="op">,</span></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>  )<span class="op">;</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (match) conditions<span class="op">.</span><span class="fu">push</span>(match)<span class="op">;</span></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p><code>LIKE '%hono%'</code> matches any text that contains
+<code>hono</code> (<code>%</code> means "anything"). In LIKE,
+<code>%</code> and <code>_</code> are wildcards, so a user searching for
+<code>50%</code> would match far too much. <code>escapeLike</code> puts
+a backslash before them, and <code>ESCAPE '\'</code> tells SQLite that
+backslash means "take the next character literally":</p>
+<div class="sourceCode" id="cb30"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co">// % and _ are LIKE wildcards; \ is our escape character.</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> escapeLike <span class="op">=</span> (s<span class="op">:</span> <span class="dt">string</span>) <span class="kw">=&gt;</span> s<span class="op">.</span><span class="fu">replace</span>(<span class="ss">/</span><span class="sc">[\\%_]</span><span class="ss">/g</span><span class="op">,</span> (ch) <span class="kw">=&gt;</span> <span class="vs">`</span><span class="sc">\\${</span>ch<span class="sc">}</span><span class="vs">`</span>)<span class="op">;</span></span></code></pre></div>
+<p>The <code>sql</code> template is Drizzle's way to write raw SQL.
+<code>${bookmarks.title}</code> becomes the column name and
+<code>${pattern}</code> becomes a parameter, never pasted text.</p>
+<p><strong>A tag filter with EXISTS.</strong> For
+<code>?tag=news</code>:</p>
+<div class="sourceCode" id="cb31"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>conditions<span class="op">.</span><span class="fu">push</span>(</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">exists</span>(</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    db</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>      <span class="op">.</span><span class="fu">select</span>({ one<span class="op">:</span> <span class="fu">sql</span><span class="vs">`1`</span> })</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>      <span class="op">.</span><span class="fu">from</span>(bookmarkTags)</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>      <span class="op">.</span><span class="fu">innerJoin</span>(tags<span class="op">,</span> <span class="fu">eq</span>(tags<span class="op">.</span><span class="at">id</span><span class="op">,</span> bookmarkTags<span class="op">.</span><span class="at">tagId</span>))</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>      <span class="op">.</span><span class="fu">where</span>(</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>        <span class="fu">and</span>(</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>          <span class="fu">eq</span>(bookmarkTags<span class="op">.</span><span class="at">bookmarkId</span><span class="op">,</span> bookmarks<span class="op">.</span><span class="at">id</span>)<span class="op">,</span></span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>          <span class="fu">eq</span>(tags<span class="op">.</span><span class="at">name</span><span class="op">,</span> query<span class="op">.</span><span class="at">tag</span>)<span class="op">,</span></span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>        )<span class="op">,</span></span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>      )<span class="op">,</span></span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a>  )<span class="op">,</span></span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a>)<span class="op">;</span></span></code></pre></div>
+<p>Read it as: keep a bookmark if there exists a link row from this
+bookmark to a tag named <code>news</code>. A join would also work but
+could return a bookmark twice; <code>EXISTS</code> only asks yes or
+no.</p>
+<h3 id="pages-with-a-cursor">Pages with a cursor</h3>
+<p>A user may have thousands of bookmarks, so the list comes in pages.
+The simple way, <code>OFFSET 40</code>, gets slower the further you go
+and skips or repeats items when someone saves a bookmark between two
+page loads. laci-api uses a <strong>cursor</strong>: the next page
+starts after the last item you saw.</p>
+<p>The list is ordered newest first, by <code>created_at</code>, then by
+<code>id</code> for two bookmarks saved in the same millisecond:</p>
+<div class="sourceCode" id="cb32"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> rows <span class="op">=</span> <span class="cf">await</span> db</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">select</span>()</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">from</span>(bookmarks)</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">where</span>(<span class="fu">and</span>(<span class="op">...</span>conditions))</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">orderBy</span>(<span class="fu">desc</span>(bookmarks<span class="op">.</span><span class="at">createdAt</span>)<span class="op">,</span> <span class="fu">desc</span>(bookmarks<span class="op">.</span><span class="at">id</span>))</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">limit</span>(query<span class="op">.</span><span class="at">limit</span> <span class="op">+</span> <span class="dv">1</span>)<span class="op">;</span> <span class="co">// one extra row tells us if there is a next page</span></span></code></pre></div>
+<p>The cursor is the last item's <code>created_at</code> and
+<code>id</code>, packed into one URL-safe string:</p>
+<div class="sourceCode" id="cb33"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Cursor = base64url of &quot;createdAtMs:id&quot; of the last item on the page.</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> encodeCursor <span class="op">=</span> (b<span class="op">:</span> BookmarkWithTags) <span class="kw">=&gt;</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="bu">Buffer</span><span class="op">.</span><span class="fu">from</span>(<span class="vs">`</span><span class="sc">${</span>b<span class="op">.</span><span class="at">created_at</span><span class="sc">}</span><span class="vs">:</span><span class="sc">${</span>b<span class="op">.</span><span class="at">id</span><span class="sc">}</span><span class="vs">`</span>)<span class="op">.</span><span class="fu">toString</span>(<span class="st">&quot;base64url&quot;</span>)<span class="op">;</span></span></code></pre></div>
+<p>On the next request, <code>decodeCursor</code> unpacks it (and
+answers 400 if it was tampered with), and one condition does the
+rest:</p>
+<div class="sourceCode" id="cb34"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sql</span><span class="vs">`(</span><span class="sc">${</span>bookmarks<span class="op">.</span><span class="at">createdAt</span><span class="sc">}</span><span class="vs">, </span><span class="sc">${</span>bookmarks<span class="op">.</span><span class="at">id</span><span class="sc">}</span><span class="vs">) &lt; (</span><span class="sc">${</span>after<span class="op">.</span><span class="at">createdAt</span><span class="sc">}</span><span class="vs">, </span><span class="sc">${</span>after<span class="op">.</span><span class="at">id</span><span class="sc">}</span><span class="vs">)`</span></span></code></pre></div>
+<p>That is a <strong>row value</strong> comparison: SQLite compares the
+pairs like words in a dictionary, first <code>created_at</code>, then
+<code>id</code> when those are equal. "Everything that comes after the
+last item, in this order" in one line.</p>
+<p>Finally the route asked for <code>limit + 1</code> rows. If the extra
+row came back, there is another page and <code>next_cursor</code> is
+set; otherwise it is <code>null</code>:</p>
+<div class="sourceCode" id="cb35"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> page <span class="op">=</span> rows<span class="op">.</span><span class="fu">slice</span>(<span class="dv">0</span><span class="op">,</span> query<span class="op">.</span><span class="at">limit</span>)<span class="op">;</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="op">...</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> last <span class="op">=</span> items<span class="op">.</span><span class="fu">at</span>(<span class="op">-</span><span class="dv">1</span>)<span class="op">;</span></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> next_cursor <span class="op">=</span></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>  rows<span class="op">.</span><span class="at">length</span> <span class="op">&gt;</span> query<span class="op">.</span><span class="at">limit</span> <span class="op">&amp;&amp;</span> last <span class="op">?</span> <span class="fu">encodeCursor</span>(last) <span class="op">:</span> <span class="dt">null</span><span class="op">;</span></span></code></pre></div>
+<h3 id="why-that-index-exists">Why that index exists</h3>
+<p>The index <code>bookmarks_user_created_id_idx</code> from Chapter 9
+is on <code>(user_id, created_at, id)</code>, which is exactly this
+query: one user's rows, sorted by <code>created_at</code> then
+<code>id</code>, starting after a cursor. SQLite can walk the index in
+order and stop after <code>limit + 1</code> rows, without sorting the
+whole table.</p>
+<h3 id="try-it-4">Try it</h3>
+<ol type="1">
+<li>Save four bookmarks, then call
+<code>GET /api/bookmarks?limit=2</code>. Copy <code>next_cursor</code>
+into <code>?limit=2&amp;cursor=...</code>, and repeat until it is
+<code>null</code>.</li>
+<li>Decode a cursor yourself:
+<code>bun -e 'console.log(Buffer.from(process.argv[1], "base64url").toString())' &lt;cursor&gt;</code>.</li>
+<li>In the <code>sqlite3</code> shell, run
+<code>EXPLAIN QUERY PLAN SELECT * FROM bookmarks WHERE user_id = 'x' AND is_archived = 0 ORDER BY created_at DESC, id DESC LIMIT 21;</code>
+and find the index name in the answer.</li>
+</ol>
+<h3 id="official-docs-4">Official docs</h3>
+<ul>
+<li><a href="https://orm.drizzle.team/docs/sqlite/select">Drizzle:
+Select</a></li>
+<li><a href="https://orm.drizzle.team/docs/sqlite/operators">Drizzle:
+Filters</a> (<code>eq</code>, <code>and</code>, <code>or</code>,
+<code>inArray</code>, <code>exists</code>)</li>
+<li><a href="https://orm.drizzle.team/docs/sqlite/joins">Drizzle:
+Joins</a></li>
+<li><a href="https://orm.drizzle.team/docs/sqlite/rqb">Drizzle:
+Relational queries</a> (<code>findFirst</code>)</li>
+<li><a href="https://orm.drizzle.team/docs/sqlite/sql">Drizzle: sql
+operator</a></li>
+<li><a href="https://www.sqlite.org/lang_select.html">SQLite:
+SELECT</a></li>
+<li><a href="https://www.sqlite.org/lang_expr.html">SQLite: Expressions
+and LIKE</a> (LIKE, ESCAPE, EXISTS)</li>
+<li><a href="https://www.sqlite.org/rowvalue.html">SQLite: Row
+values</a></li>
+<li><a href="https://www.sqlite.org/optoverview.html">SQLite: Query
+optimizer overview</a> (how indexes are chosen)</li>
+</ul>
+<h2 id="chapter-13-writing-data-safely">Chapter 13: Writing data
+safely</h2>
+<p>Reading wrong data shows a wrong page. Writing wrong data stays
+wrong. Saving a bookmark touches three tables (the bookmark, its tags,
+the links), and either all of that must happen or none of it. This
+chapter reads the three write routes, <code>POST /</code>,
+<code>PATCH /:id</code> and <code>DELETE /:id</code> in
+<code>src/routes/bookmarks.ts</code>, and the helpers they share.</p>
+<h3 id="transactions-all-or-nothing">Transactions: all or nothing</h3>
+<p>A <strong>transaction</strong> groups several writes. If anything
+inside fails, SQLite undoes all of them, as if none happened. In
+Drizzle:</p>
+<div class="sourceCode" id="cb36"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> id <span class="op">=</span> db<span class="op">.</span><span class="fu">transaction</span>((tx) <span class="kw">=&gt;</span> {</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="co">// every write here uses tx, not db</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">...</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> row<span class="op">.</span><span class="at">id</span><span class="op">;</span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<p>Whatever the callback returns, <code>db.transaction</code> returns.
+If it throws, the transaction is rolled back and the error goes on to
+<code>onError</code> (Chapter 7).</p>
+<h3 id="saving-a-bookmark-in-four-steps">Saving a bookmark, in four
+steps</h3>
+<p>The create route has numbered comments. Here they are in order.</p>
+<p><strong>Step 0: a quick duplicate check.</strong></p>
+<div class="sourceCode" id="cb37"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="co">// 0. A saved URL fails fast, before DNS and the page fetch. The unique index still guards races.</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> saved <span class="op">=</span> db</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">select</span>({ id<span class="op">:</span> bookmarks<span class="op">.</span><span class="at">id</span> })</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">from</span>(bookmarks)</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">where</span>(<span class="fu">and</span>(<span class="fu">eq</span>(bookmarks<span class="op">.</span><span class="at">userId</span><span class="op">,</span> userId)<span class="op">,</span> <span class="fu">eq</span>(bookmarks<span class="op">.</span><span class="at">url</span><span class="op">,</span> body<span class="op">.</span><span class="at">url</span>)))</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">get</span>()<span class="op">;</span></span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (saved) <span class="cf">throw</span> <span class="kw">new</span> <span class="fu">AppError</span>(<span class="st">&quot;bookmark_exists&quot;</span><span class="op">,</span> <span class="st">&quot;Bookmark already saved&quot;</span>)<span class="op">;</span></span></code></pre></div>
+<p>This saves a slow page fetch when the URL is already saved. But the
+comment is honest: two requests can both pass this check at the same
+moment. The unique index from Chapter 9 is the real guard. When the
+second insert hits it, SQLite throws
+<code>UNIQUE constraint failed: bookmarks.user_id, bookmarks.url</code>,
+and <code>toAppError</code> turns that into the same 409
+<code>bookmark_exists</code> (Chapter 7).</p>
+<p><strong>Step 1: refuse passwords in URLs</strong>
+(<code>https://user:pass@site</code>), because the URL is shown in every
+list.</p>
+<p><strong>Step 2: slow work before the transaction.</strong></p>
+<div class="sourceCode" id="cb38"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="co">// 2. Slow async work happens BEFORE the transaction. scrapeMetadata runs</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="co">// the SSRF check right before fetching; a blocked URL gets the hostname.</span></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> title <span class="op">=</span> body<span class="op">.</span><span class="at">title</span><span class="op">;</span></span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> page <span class="op">=</span> <span class="kw">null</span><span class="op">;</span></span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (title <span class="op">===</span> <span class="kw">undefined</span>) {</span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>  scrapeLimit<span class="op">.</span><span class="fu">hit</span>(userId)<span class="op">;</span> <span class="co">// counts the DNS lookup too, blocked or not</span></span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>  page <span class="op">=</span> <span class="cf">await</span> <span class="fu">scrapeMetadata</span>(body<span class="op">.</span><span class="at">url</span><span class="op">,</span> net<span class="op">,</span> scrapeTimeoutMs)<span class="op">;</span></span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a>  title <span class="op">=</span> page<span class="op">?.</span><span class="at">title</span> <span class="op">??</span> parsed<span class="op">.</span><span class="at">hostname</span><span class="op">;</span></span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>If you don't send a title, the server fetches the page to read one
+(Chapter 18). That can take seconds. It happens here, outside the
+transaction, so the database is never held while waiting on the
+network.</p>
+<p><strong>Step 3: a synchronous transaction.</strong></p>
+<div class="sourceCode" id="cb39"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="co">// 3. Synchronous transaction: no await inside (bun:sqlite is sync).</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> id <span class="op">=</span> db<span class="op">.</span><span class="fu">transaction</span>((tx) <span class="kw">=&gt;</span> {</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> [row] <span class="op">=</span> tx</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">insert</span>(bookmarks)</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">values</span>({</span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>      userId<span class="op">,</span></span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>      url<span class="op">:</span> body<span class="op">.</span><span class="at">url</span><span class="op">,</span></span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>      title<span class="op">,</span></span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>      description<span class="op">:</span> page<span class="op">?.</span><span class="at">description</span> <span class="op">??</span> <span class="dt">null</span><span class="op">,</span></span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>      imageUrl<span class="op">:</span> page<span class="op">?.</span><span class="at">image_url</span> <span class="op">??</span> <span class="dt">null</span><span class="op">,</span></span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a>      faviconUrl<span class="op">:</span> page<span class="op">?.</span><span class="at">favicon_url</span> <span class="op">??</span> <span class="dt">null</span><span class="op">,</span></span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">returning</span>({ id<span class="op">:</span> bookmarks<span class="op">.</span><span class="at">id</span> })</span>
+<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">all</span>()<span class="op">;</span></span>
+<span id="cb39-15"><a href="#cb39-15" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>row)</span>
+<span id="cb39-16"><a href="#cb39-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">throw</span> <span class="kw">new</span> <span class="fu">AppError</span>(<span class="st">&quot;internal_error&quot;</span><span class="op">,</span> <span class="st">&quot;Insert returned no row&quot;</span>)<span class="op">;</span></span>
+<span id="cb39-17"><a href="#cb39-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">linkTags</span>(tx<span class="op">,</span> userId<span class="op">,</span> row<span class="op">.</span><span class="at">id</span><span class="op">,</span> body<span class="op">.</span><span class="at">tags</span> <span class="op">??</span> [])<span class="op">;</span></span>
+<span id="cb39-18"><a href="#cb39-18" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> row<span class="op">.</span><span class="at">id</span><span class="op">;</span></span>
+<span id="cb39-19"><a href="#cb39-19" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span>
+<span id="cb39-20"><a href="#cb39-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-21"><a href="#cb39-21" aria-hidden="true" tabindex="-1"></a><span class="cf">return</span> c<span class="op">.</span><span class="fu">json</span>({ bookmark<span class="op">:</span> <span class="fu">getOwned</span>(db<span class="op">,</span> userId<span class="op">,</span> id) }<span class="op">,</span> <span class="dv">201</span>)<span class="op">;</span></span></code></pre></div>
+<ul>
+<li><code>.insert(bookmarks).values({...})</code> writes one row.
+<code>id</code>, <code>createdAt</code> and <code>updatedAt</code> are
+filled by the <code>$defaultFn</code>s from Chapter 9.</li>
+<li><code>.returning({ id: bookmarks.id })</code> asks SQLite to send
+back the new row's id, so no second query is needed.</li>
+<li><strong>No <code>await</code> inside.</strong>
+<code>bun:sqlite</code> is synchronous (Chapter 8), and so is Drizzle's
+transaction on it. If the callback were <code>async</code> and awaited
+something, the function would return a promise at the first
+<code>await</code>, and the transaction would finish before the rest of
+the code ran. Keeping everything synchronous inside, and the slow
+<code>await</code> in step 2 before it, avoids that trap.</li>
+<li>The answer is 201 (Created), with the bookmark as
+<code>getOwned</code> reads it back.</li>
+</ul>
+<h3 id="tags-insert-or-ignore">Tags: insert or ignore</h3>
+<p><code>linkTags</code> makes sure each tag exists, then links it:</p>
+<div class="sourceCode" id="cb40"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">linkTags</span>(</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>  tx<span class="op">:</span> Tx<span class="op">,</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>  userId<span class="op">:</span> <span class="dt">string</span><span class="op">,</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>  bookmarkId<span class="op">:</span> <span class="dt">string</span><span class="op">,</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>  names<span class="op">:</span> <span class="dt">string</span>[]<span class="op">,</span></span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>)<span class="op">:</span> <span class="dt">void</span> {</span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (names<span class="op">.</span><span class="at">length</span> <span class="op">===</span> <span class="dv">0</span>) <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>  tx<span class="op">.</span><span class="fu">insert</span>(tags)</span>
+<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">values</span>(names<span class="op">.</span><span class="fu">map</span>((name) <span class="kw">=&gt;</span> ({ userId<span class="op">,</span> name })))</span>
+<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">onConflictDoNothing</span>()</span>
+<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">run</span>()<span class="op">;</span></span>
+<span id="cb40-12"><a href="#cb40-12" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> rows <span class="op">=</span> tx</span>
+<span id="cb40-13"><a href="#cb40-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">select</span>({ id<span class="op">:</span> tags<span class="op">.</span><span class="at">id</span> })</span>
+<span id="cb40-14"><a href="#cb40-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">from</span>(tags)</span>
+<span id="cb40-15"><a href="#cb40-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">where</span>(<span class="fu">and</span>(<span class="fu">eq</span>(tags<span class="op">.</span><span class="at">userId</span><span class="op">,</span> userId)<span class="op">,</span> <span class="fu">inArray</span>(tags<span class="op">.</span><span class="at">name</span><span class="op">,</span> names)))</span>
+<span id="cb40-16"><a href="#cb40-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">all</span>()<span class="op">;</span></span>
+<span id="cb40-17"><a href="#cb40-17" aria-hidden="true" tabindex="-1"></a>  tx<span class="op">.</span><span class="fu">insert</span>(bookmarkTags)</span>
+<span id="cb40-18"><a href="#cb40-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">values</span>(rows<span class="op">.</span><span class="fu">map</span>((r) <span class="kw">=&gt;</span> ({ bookmarkId<span class="op">,</span> tagId<span class="op">:</span> r<span class="op">.</span><span class="at">id</span> })))</span>
+<span id="cb40-19"><a href="#cb40-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">run</span>()<span class="op">;</span></span>
+<span id="cb40-20"><a href="#cb40-20" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p><code>.onConflictDoNothing()</code> becomes
+<code>ON CONFLICT DO NOTHING</code>, SQLite's version of "insert or
+ignore": a tag the user already has hits the unique index on
+<code>(user_id, name)</code> and is quietly skipped. Then one select
+fetches the ids of all the tags, old and new, and one insert writes all
+the links. It takes <code>tx</code>, so it is part of the same
+transaction as the bookmark.</p>
+<h3 id="updating-patch">Updating: PATCH</h3>
+<div class="sourceCode" id="cb41"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> updated <span class="op">=</span> tx</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">update</span>(bookmarks)</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">set</span>({</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>    title<span class="op">:</span> body<span class="op">.</span><span class="at">title</span><span class="op">,</span> <span class="co">// undefined → column left unchanged</span></span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>    isArchived<span class="op">:</span> body<span class="op">.</span><span class="at">is_archived</span><span class="op">,</span></span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>    updatedAt<span class="op">:</span> <span class="kw">new</span> <span class="bu">Date</span>()<span class="op">,</span></span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">where</span>(<span class="fu">and</span>(<span class="fu">eq</span>(bookmarks<span class="op">.</span><span class="at">id</span><span class="op">,</span> id)<span class="op">,</span> <span class="fu">eq</span>(bookmarks<span class="op">.</span><span class="at">userId</span><span class="op">,</span> userId)))</span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">returning</span>({ id<span class="op">:</span> bookmarks<span class="op">.</span><span class="at">id</span> })</span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">all</span>()<span class="op">;</span></span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (updated<span class="op">.</span><span class="at">length</span> <span class="op">===</span> <span class="dv">0</span>)</span>
+<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a>  <span class="cf">throw</span> <span class="kw">new</span> <span class="fu">AppError</span>(<span class="st">&quot;not_found&quot;</span><span class="op">,</span> <span class="st">&quot;Bookmark not found&quot;</span>)<span class="op">;</span></span></code></pre></div>
+<p>The comment points out a handy Drizzle rule: a field set to
+<code>undefined</code> is left out of the <code>UPDATE</code>, so a
+PATCH that only sends <code>is_archived</code> leaves the title alone.
+The <code>where</code> includes <code>userId</code>, so updating someone
+else's bookmark changes zero rows, and the route answers 404, exactly
+like a missing one (the rule from Chapter 12).</p>
+<p>When <code>tags</code> is sent, it replaces the whole set:</p>
+<div class="sourceCode" id="cb42"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (body<span class="op">.</span><span class="at">tags</span> <span class="op">!==</span> <span class="kw">undefined</span>) {</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  <span class="co">// tags replaces the whole set; [] removes every tag</span></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>  tx<span class="op">.</span><span class="fu">delete</span>(bookmarkTags)</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">where</span>(<span class="fu">eq</span>(bookmarkTags<span class="op">.</span><span class="at">bookmarkId</span><span class="op">,</span> id))</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">run</span>()<span class="op">;</span></span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">linkTags</span>(tx<span class="op">,</span> userId<span class="op">,</span> id<span class="op">,</span> body<span class="op">.</span><span class="at">tags</span>)<span class="op">;</span></span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">deleteOrphanTags</span>(tx<span class="op">,</span> userId)<span class="op">;</span></span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<h3 id="deleting-and-cleaning-up-tags">Deleting, and cleaning up
+tags</h3>
+<div class="sourceCode" id="cb43"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> deleted <span class="op">=</span> tx</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">delete</span>(bookmarks)</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">where</span>(<span class="fu">and</span>(<span class="fu">eq</span>(bookmarks<span class="op">.</span><span class="at">id</span><span class="op">,</span> id)<span class="op">,</span> <span class="fu">eq</span>(bookmarks<span class="op">.</span><span class="at">userId</span><span class="op">,</span> userId)))</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">returning</span>({ id<span class="op">:</span> bookmarks<span class="op">.</span><span class="at">id</span> })</span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">all</span>()<span class="op">;</span></span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (deleted<span class="op">.</span><span class="at">length</span> <span class="op">===</span> <span class="dv">0</span>)</span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">throw</span> <span class="kw">new</span> <span class="fu">AppError</span>(<span class="st">&quot;not_found&quot;</span><span class="op">,</span> <span class="st">&quot;Bookmark not found&quot;</span>)<span class="op">;</span></span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a><span class="fu">deleteOrphanTags</span>(tx<span class="op">,</span> userId)<span class="op">;</span> <span class="co">// its links went with it (ON DELETE CASCADE)</span></span></code></pre></div>
+<p>The answer is <code>c.body(null, 204)</code>: success, nothing to
+send. The link rows disappear on their own, thanks to the cascade from
+Chapter 9. But a tag whose last bookmark is gone would stay in
+<code>GET /api/tags</code> with a count of 0.
+<code>deleteOrphanTags</code> removes those, in the same
+transaction:</p>
+<div class="sourceCode" id="cb44"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="co">// A tag with no bookmarks left is deleted in the same transaction.</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">deleteOrphanTags</span>(tx<span class="op">:</span> Tx<span class="op">,</span> userId<span class="op">:</span> <span class="dt">string</span>)<span class="op">:</span> <span class="dt">void</span> {</span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>  tx<span class="op">.</span><span class="fu">delete</span>(tags)</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">where</span>(</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>      <span class="fu">and</span>(</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>        <span class="fu">eq</span>(tags<span class="op">.</span><span class="at">userId</span><span class="op">,</span> userId)<span class="op">,</span></span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>        <span class="fu">notExists</span>(</span>
+<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a>          tx</span>
+<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a>            <span class="op">.</span><span class="fu">select</span>({ one<span class="op">:</span> <span class="fu">sql</span><span class="vs">`1`</span> })</span>
+<span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a>            <span class="op">.</span><span class="fu">from</span>(bookmarkTags)</span>
+<span id="cb44-11"><a href="#cb44-11" aria-hidden="true" tabindex="-1"></a>            <span class="op">.</span><span class="fu">where</span>(<span class="fu">eq</span>(bookmarkTags<span class="op">.</span><span class="at">tagId</span><span class="op">,</span> tags<span class="op">.</span><span class="at">id</span>))<span class="op">,</span></span>
+<span id="cb44-12"><a href="#cb44-12" aria-hidden="true" tabindex="-1"></a>        )<span class="op">,</span></span>
+<span id="cb44-13"><a href="#cb44-13" aria-hidden="true" tabindex="-1"></a>      )<span class="op">,</span></span>
+<span id="cb44-14"><a href="#cb44-14" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb44-15"><a href="#cb44-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">run</span>()<span class="op">;</span></span>
+<span id="cb44-16"><a href="#cb44-16" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>It is the <code>EXISTS</code> idea from Chapter 12, turned around:
+delete this user's tags for which no link row exists.</p>
+<h3 id="writing-many-rows-a-preview">Writing many rows: a preview</h3>
+<p>Importing a bookmark file can mean thousands of rows.
+<code>importEntries</code> uses the same ideas (one transaction,
+<code>onConflictDoNothing</code> for tags) and adds one more: it inserts
+in chunks of 500 rows, because SQLite limits how many parameters one
+statement may have. Chapter 19 reads it in full.</p>
+<h3 id="try-it-5">Try it</h3>
+<ol type="1">
+<li>Save the same URL twice. Then save it once more with
+<code>#section</code> at the end (Chapter 6 removes the fragment). What
+does each attempt return?</li>
+<li>PATCH a bookmark with <code>{"tags": []}</code>, then call
+<code>GET /api/tags</code>. Is the tag gone?</li>
+<li>Predict, then try. In a copy of the code, make the transaction
+callback <code>async</code> and add <code>await Bun.sleep(10)</code>
+before <code>linkTags</code>. Before running anything, write down what
+you expect to go wrong, using the "No await inside" note above. Then run
+<code>bun test</code> and compare what happens with your guess. Undo the
+change afterwards.</li>
+</ol>
+<h3 id="official-docs-5">Official docs</h3>
+<ul>
+<li><a href="https://orm.drizzle.team/docs/sqlite/insert">Drizzle:
+Insert</a> (<code>returning</code>,
+<code>onConflictDoNothing</code>)</li>
+<li><a href="https://orm.drizzle.team/docs/sqlite/update">Drizzle:
+Update</a></li>
+<li><a href="https://orm.drizzle.team/docs/sqlite/delete">Drizzle:
+Delete</a></li>
+<li><a href="https://orm.drizzle.team/docs/sqlite/transactions">Drizzle:
+Transactions</a></li>
+<li><a href="https://www.sqlite.org/lang_insert.html">SQLite:
+INSERT</a></li>
+<li><a href="https://www.sqlite.org/lang_returning.html">SQLite:
+RETURNING</a></li>
+<li><a href="https://www.sqlite.org/lang_conflict.html">SQLite: ON
+CONFLICT</a></li>
+<li><a href="https://www.sqlite.org/lang_transaction.html">SQLite:
+Transactions</a></li>
+<li><a href="https://www.sqlite.org/isolation.html">SQLite:
+Isolation</a> (what other connections see while you write)</li>
+</ul>
+<nav class="pager">
+<a class="prev" href="part-2.html">← Part 2: Hono, the web layer</a>
+<a class="next" href="part-4.html">Part 4: Users and security →</a>
+</nav>
+</main>
+</div>
+</body>
+</html>

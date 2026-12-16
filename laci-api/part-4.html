@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 4: Users and security · Laci API handbook: learn Bun, Hono
+and SQLite</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    background-color: #232629;
+    color: #7a7c7d;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #7a7c7d;  padding-left: 4px; }
+div.sourceCode
+  { color: #cfcfc2; background-color: #232629; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span { color: #cfcfc2; } /* Normal */
+code span.al { color: #95da4c; background-color: #4d1f24; font-weight: bold; } /* Alert */
+code span.an { color: #3f8058; } /* Annotation */
+code span.at { color: #2980b9; } /* Attribute */
+code span.bn { color: #f67400; } /* BaseN */
+code span.bu { color: #7f8c8d; } /* BuiltIn */
+code span.cf { color: #fdbc4b; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #3daee9; } /* Char */
+code span.cn { color: #27aeae; font-weight: bold; } /* Constant */
+code span.co { color: #7a7c7d; } /* Comment */
+code span.cv { color: #7f8c8d; } /* CommentVar */
+code span.do { color: #a43340; } /* Documentation */
+code span.dt { color: #2980b9; } /* DataType */
+code span.dv { color: #f67400; } /* DecVal */
+code span.er { color: #da4453; text-decoration: underline; } /* Error */
+code span.ex { color: #0099ff; font-weight: bold; } /* Extension */
+code span.fl { color: #f67400; } /* Float */
+code span.fu { color: #8e44ad; } /* Function */
+code span.im { color: #27ae60; } /* Import */
+code span.in { color: #c45b00; } /* Information */
+code span.kw { color: #cfcfc2; font-weight: bold; } /* Keyword */
+code span.op { color: #cfcfc2; } /* Operator */
+code span.ot { color: #27ae60; } /* Other */
+code span.pp { color: #27ae60; } /* Preprocessor */
+code span.re { color: #2980b9; background-color: #153042; } /* RegionMarker */
+code span.sc { color: #3daee9; } /* SpecialChar */
+code span.ss { color: #da4453; } /* SpecialString */
+code span.st { color: #f44f4f; } /* String */
+code span.va { color: #27aeae; } /* Variable */
+code span.vs { color: #da4453; } /* VerbatimString */
+code span.wa { color: #da4453; } /* Warning */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="../index.html">← All handbooks</a>
+  <span class="book">Laci API handbook: learn Bun, Hono and
+SQLite</span>
+</header>
+<div class="layout">
+<aside class="sidebar">
+  <nav class="parts" aria-label="Parts">
+    <p class="side-label">Parts</p>
+    <ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="part-1.html">Part 1: Getting started</a></li>
+      <li><a href="part-2.html">Part 2: Hono, the web layer</a></li>
+      <li><a href="part-3.html">Part 3: SQLite, the data layer</a></li>
+      <li class="current"><a href="part-4.html">Part 4: Users and
+security</a></li>
+      <li><a href="part-5.html">Part 5: Features on top</a></li>
+      <li><a href="part-6.html">Part 6: Testing and running it</a></li>
+      <li><a href="appendices.html">Appendices</a></li>
+    </ul>
+  </nav>
+  <nav class="toc" aria-label="On this page">
+    <p class="side-label">On this page</p>
+<ul>
+<li><a href="#part-4-users-and-security"
+id="toc-part-4-users-and-security">Part 4: Users and security</a>
+<ul>
+<li><a href="#chapter-14-accounts-and-passwords"
+id="toc-chapter-14-accounts-and-passwords">Chapter 14: Accounts and
+passwords</a></li>
+<li><a href="#chapter-15-logging-in-with-jwt"
+id="toc-chapter-15-logging-in-with-jwt">Chapter 15: Logging in with
+JWT</a></li>
+<li><a href="#chapter-16-rate-limits"
+id="toc-chapter-16-rate-limits">Chapter 16: Rate limits</a></li>
+<li><a href="#chapter-17-fetching-other-websites-safely-ssrf"
+id="toc-chapter-17-fetching-other-websites-safely-ssrf">Chapter 17:
+Fetching other websites safely (SSRF)</a></li>
+</ul></li>
+</ul>
+  </nav>
+</aside>
+<main class="content">
+<h1 id="part-4-users-and-security">Part 4: Users and security</h1>
+<h2 id="chapter-14-accounts-and-passwords">Chapter 14: Accounts and
+passwords</h2>
+<p>Every bookmark belongs to a user, so users need a way to sign up and
+sign in. That means storing passwords, which is where many apps get
+security wrong. The rule is simple: <strong>never store the password
+itself</strong>, only a hash of it. The register and login routes in
+<code>src/routes/auth.ts</code> (first added in commit e532aa3) show
+how.</p>
+<h3 id="what-a-password-hash-is">What a password hash is</h3>
+<p>A <strong>hash function</strong> turns any text into a fixed-length
+string, in a way that can't be reversed. To check a password later, you
+hash what the user typed and compare. If your database leaks, attackers
+get hashes, not passwords.</p>
+<p>Ordinary hashes (like SHA-256) are built to be fast, which is bad
+here: an attacker can try billions of guesses per second. Password
+hashes such as <strong>argon2id</strong> are built to be slow and to use
+a lot of memory on purpose, and they mix in a random
+<strong>salt</strong>, so two users with the same password get different
+hashes. Bun has this built in as <code>Bun.password</code>, so no extra
+package is needed.</p>
+<h3 id="register">Register</h3>
+<div class="sourceCode" id="cb1"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> RegisterBody <span class="op">=</span> z<span class="op">.</span><span class="fu">object</span>({</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  email<span class="op">:</span> z<span class="op">.</span><span class="fu">email</span>()<span class="op">.</span><span class="fu">max</span>(<span class="dv">254</span>)<span class="op">,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  password<span class="op">:</span> z<span class="op">.</span><span class="fu">string</span>()<span class="op">.</span><span class="fu">min</span>(<span class="dv">8</span>)<span class="op">.</span><span class="fu">max</span>(<span class="dv">128</span>)<span class="op">,</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="fu">post</span>(<span class="st">&quot;/register&quot;</span><span class="op">,</span> <span class="fu">validate</span>(<span class="st">&quot;json&quot;</span><span class="op">,</span> RegisterBody)<span class="op">,</span> <span class="kw">async</span> (c) <span class="kw">=&gt;</span> {</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> body <span class="op">=</span> c<span class="op">.</span><span class="at">req</span><span class="op">.</span><span class="fu">valid</span>(<span class="st">&quot;json&quot;</span>)<span class="op">;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> email <span class="op">=</span> <span class="fu">normalizeEmail</span>(body<span class="op">.</span><span class="at">email</span>)<span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> passwordHash <span class="op">=</span> <span class="cf">await</span> Bun<span class="op">.</span><span class="at">password</span><span class="op">.</span><span class="fu">hash</span>(body<span class="op">.</span><span class="at">password</span><span class="op">,</span> {</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    algorithm<span class="op">:</span> <span class="st">&quot;argon2id&quot;</span><span class="op">,</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> [user] <span class="op">=</span> <span class="cf">await</span> deps<span class="op">.</span><span class="at">db</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">insert</span>(users)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">values</span>({ email<span class="op">,</span> passwordHash })</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">returning</span>({</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>      id<span class="op">:</span> users<span class="op">.</span><span class="at">id</span><span class="op">,</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>      email<span class="op">:</span> users<span class="op">.</span><span class="at">email</span><span class="op">,</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>      tokenVersion<span class="op">:</span> users<span class="op">.</span><span class="at">tokenVersion</span><span class="op">,</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    })<span class="op">;</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>user) <span class="cf">throw</span> <span class="kw">new</span> <span class="fu">AppError</span>(<span class="st">&quot;internal_error&quot;</span><span class="op">,</span> <span class="st">&quot;Insert returned no row&quot;</span>)<span class="op">;</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> token <span class="op">=</span> <span class="cf">await</span> <span class="fu">signToken</span>(user<span class="op">,</span> deps<span class="op">.</span><span class="at">jwtSecret</span>)<span class="op">;</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> c<span class="op">.</span><span class="fu">json</span>({ user<span class="op">:</span> { id<span class="op">:</span> user<span class="op">.</span><span class="at">id</span><span class="op">,</span> email<span class="op">:</span> user<span class="op">.</span><span class="at">email</span> }<span class="op">,</span> token }<span class="op">,</span> <span class="dv">201</span>)<span class="op">;</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div>
+<p>In order:</p>
+<ol type="1">
+<li><strong>Normalize the email.</strong> <code>normalizeEmail</code> in
+<code>src/services/normalize.ts</code> is
+<code>email.trim().toLowerCase()</code>, so
+<code>Ana@Example.com </code> and <code>ana@example.com</code> are one
+account.</li>
+<li><strong>Hash the password.</strong> <code>Bun.password.hash</code>
+returns a promise because it is slow on purpose. The result is a single
+string that contains the algorithm, its settings, the salt and the hash,
+so <code>verify</code> later knows how to check it.</li>
+<li><strong>Insert the user</strong> and get the new row back with
+<code>.returning(...)</code> (Chapter 13).</li>
+<li><strong>Sign a token</strong> (Chapter 15) and answer 201 with the
+user and the token. The hash is never sent.</li>
+</ol>
+<p>What if the email is taken? There is no "check first" here: the
+unique index on <code>users.email</code> (Chapter 9) refuses the insert,
+and <code>toAppError</code> turns <code>SQLITE_CONSTRAINT_UNIQUE</code>
+on <code>users.email</code> into a 409 <code>email_taken</code> (Chapter
+7). One rule, enforced in one place.</p>
+<p>The <code>.max(128)</code> on the password is not just tidiness:
+hashing is slow, and a one-megabyte "password" would make the server do
+a lot of work for one request.</p>
+<h3 id="login-and-the-dummy-hash">Login, and the dummy hash</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> DUMMY_HASH <span class="op">=</span> <span class="cf">await</span> Bun<span class="op">.</span><span class="at">password</span><span class="op">.</span><span class="fu">hash</span>(<span class="st">&quot;not-a-real-password&quot;</span><span class="op">,</span> {</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  algorithm<span class="op">:</span> <span class="st">&quot;argon2id&quot;</span><span class="op">,</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="fu">post</span>(<span class="st">&quot;/login&quot;</span><span class="op">,</span> <span class="fu">validate</span>(<span class="st">&quot;json&quot;</span><span class="op">,</span> LoginBody)<span class="op">,</span> <span class="kw">async</span> (c) <span class="kw">=&gt;</span> {</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> body <span class="op">=</span> c<span class="op">.</span><span class="at">req</span><span class="op">.</span><span class="fu">valid</span>(<span class="st">&quot;json&quot;</span>)<span class="op">;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> email <span class="op">=</span> <span class="fu">normalizeEmail</span>(body<span class="op">.</span><span class="at">email</span>)<span class="op">;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> user <span class="op">=</span> <span class="cf">await</span> deps<span class="op">.</span><span class="at">db</span><span class="op">.</span><span class="at">query</span><span class="op">.</span><span class="at">users</span><span class="op">.</span><span class="fu">findFirst</span>({</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    where<span class="op">:</span> <span class="fu">eq</span>(users<span class="op">.</span><span class="at">email</span><span class="op">,</span> email)<span class="op">,</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> ok <span class="op">=</span> <span class="cf">await</span> Bun<span class="op">.</span><span class="at">password</span><span class="op">.</span><span class="fu">verify</span>(</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    body<span class="op">.</span><span class="at">password</span><span class="op">,</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    user<span class="op">?.</span><span class="at">passwordHash</span> <span class="op">??</span> DUMMY_HASH<span class="op">,</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  )<span class="op">;</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>user <span class="op">||</span> <span class="op">!</span>ok)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">throw</span> <span class="kw">new</span> <span class="fu">AppError</span>(<span class="st">&quot;unauthorized&quot;</span><span class="op">,</span> <span class="st">&quot;Invalid email or password&quot;</span>)<span class="op">;</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> token <span class="op">=</span> <span class="cf">await</span> <span class="fu">signToken</span>(user<span class="op">,</span> deps<span class="op">.</span><span class="at">jwtSecret</span>)<span class="op">;</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> c<span class="op">.</span><span class="fu">json</span>({ user<span class="op">:</span> { id<span class="op">:</span> user<span class="op">.</span><span class="at">id</span><span class="op">,</span> email<span class="op">:</span> user<span class="op">.</span><span class="at">email</span> }<span class="op">,</span> token }<span class="op">,</span> <span class="dv">200</span>)<span class="op">;</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div>
+<p>Look at what happens when no user has that email. The code still runs
+<code>Bun.password.verify</code>, against <code>DUMMY_HASH</code>, a
+hash made once when the server starts (a top-level <code>await</code>,
+which Bun allows in modules). Why waste the time?</p>
+<p>Because time leaks information. Checking a password with argon2id is
+slow on purpose. If an unknown email answered at once and a known email
+with a wrong password answered only after that slow check, an attacker
+could measure the difference and learn which emails have accounts.
+Verifying against a dummy hash makes both cases do the same slow work.
+And both get exactly the same answer: 401, "Invalid email or password".
+The message never says which part was wrong.</p>
+<p>The same pattern appears in <code>checkPassword</code>, used when
+changing the password or deleting the account (Chapter 15).</p>
+<h3 id="brute-force-one-more-layer">Brute force: one more layer</h3>
+<p>A slow hash makes each guess expensive for an attacker offline.
+Online, against the API itself, the rate limiter adds a second layer: 10
+register or login attempts per minute per IP address (Chapter 16), and
+10 password checks per minute per user for the routes that ask for the
+current password.</p>
+<h3 id="try-it">Try it</h3>
+<ol type="1">
+<li>Register with
+<code>curl -X POST localhost:3000/api/auth/register -H 'content-type: application/json' -d '{"email":"Ana@Example.com","password":"correct horse"}'</code>.
+Register again with <code>ana@example.com</code>. Which status and code
+come back?</li>
+<li>Open
+<code>sqlite3 data/laci.db "SELECT email, password_hash FROM users"</code>.
+What does the start of the hash tell you?</li>
+<li>Time two failed logins with <code>time curl ...</code>: one for an
+email that exists (wrong password), one for an email that doesn't. Are
+the times close? Then, in a copy of the code, replace
+<code>user?.passwordHash ?? DUMMY_HASH</code> with an early
+<code>throw</code> when <code>user</code> is missing, and time them
+again.</li>
+</ol>
+<h3 id="official-docs">Official docs</h3>
+<ul>
+<li><a href="https://bun.com/docs/runtime/hashing">Bun: Hashing</a>
+(<code>Bun.password.hash</code> and <code>verify</code>, argon2id and
+bcrypt)</li>
+</ul>
+<h2 id="chapter-15-logging-in-with-jwt">Chapter 15: Logging in with
+JWT</h2>
+<p>HTTP forgets you between requests. After login, the client needs
+something to send with every later request that proves who it is.
+laci-api gives it a <strong>token</strong>: a signed note that says
+"this is user X, until time Y". The format is <strong>JWT</strong> (JSON
+Web Token).</p>
+<h3 id="what-is-inside-a-token">What is inside a token</h3>
+<p><code>signToken</code> in <code>src/routes/auth.ts</code>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">async</span> <span class="kw">function</span> <span class="fu">signToken</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  user<span class="op">:</span> { id<span class="op">:</span> <span class="dt">string</span><span class="op">;</span> tokenVersion<span class="op">:</span> <span class="dt">number</span> }<span class="op">,</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  secret<span class="op">:</span> <span class="dt">string</span><span class="op">,</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>)<span class="op">:</span> <span class="bu">Promise</span><span class="op">&lt;</span><span class="dt">string</span><span class="op">&gt;</span> {</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> iat <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">floor</span>(<span class="bu">Date</span><span class="op">.</span><span class="fu">now</span>() <span class="op">/</span> <span class="dv">1000</span>)<span class="op">;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">sign</span>(</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    { sub<span class="op">:</span> user<span class="op">.</span><span class="at">id</span><span class="op">,</span> ver<span class="op">:</span> user<span class="op">.</span><span class="at">tokenVersion</span><span class="op">,</span> iat<span class="op">,</span> exp<span class="op">:</span> iat <span class="op">+</span> TOKEN_TTL_SECONDS }<span class="op">,</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    secret<span class="op">,</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;HS256&quot;</span><span class="op">,</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  )<span class="op">;</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>The <strong>payload</strong> has four fields:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Meaning</th>
+<th>In laci-api</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>sub</code></td>
+<td>subject: who the token is about</td>
+<td>the user's id</td>
+</tr>
+<tr class="even">
+<td><code>ver</code></td>
+<td>laci-api's own field</td>
+<td>the user's <code>token_version</code> when signed</td>
+</tr>
+<tr class="odd">
+<td><code>iat</code></td>
+<td>issued at</td>
+<td>now, in seconds</td>
+</tr>
+<tr class="even">
+<td><code>exp</code></td>
+<td>expires</td>
+<td>7 days later
+(<code>TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><code>sign</code> (from <code>hono/jwt</code>) turns the payload into
+a string of three parts separated by dots: a header, the payload, and a
+<strong>signature</strong>. HS256 computes the signature from the first
+two parts and <code>JWT_SECRET</code>. Anyone can read a JWT's payload
+(it is only base64 encoded, not encrypted), so never put secrets in it.
+But nobody can change it without the secret: changing even one character
+makes the signature wrong. That is why Chapter 2 insisted on a long,
+random <code>JWT_SECRET</code>.</p>
+<p>The client sends the token in a header on every request:</p>
+<pre class="text"><code>Authorization: Bearer eyJhbGciOiJIUzI1NiIs...</code></pre>
+<h3 id="checking-a-token-requireauth">Checking a token: requireAuth</h3>
+<p>Hono has a JWT middleware that reads the header, checks the signature
+and the <code>exp</code> time, and stores the payload as
+<code>c.get("jwtPayload")</code>. The first version of
+<code>requireAuth</code>, in commit 40a7830, used it and then only
+checked <code>sub</code>. Today <code>src/middleware/auth.ts</code> does
+more:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">const</span> requireAuth <span class="op">=</span> (deps<span class="op">:</span> { db<span class="op">:</span> Db<span class="op">;</span> jwtSecret<span class="op">:</span> <span class="dt">string</span> }) <span class="kw">=&gt;</span> {</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> verifyJwt <span class="op">=</span> <span class="fu">jwt</span>({ secret<span class="op">:</span> deps<span class="op">.</span><span class="at">jwtSecret</span><span class="op">,</span> alg<span class="op">:</span> <span class="st">&quot;HS256&quot;</span> })<span class="op">;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">defineMiddleware</span><span class="op">&lt;</span>AppEnv<span class="op">&gt;</span>((c<span class="op">,</span> next) <span class="kw">=&gt;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">verifyJwt</span>(c<span class="op">,</span> <span class="kw">async</span> () <span class="kw">=&gt;</span> {</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> payload<span class="op">:</span> <span class="dt">unknown</span> <span class="op">=</span> c<span class="op">.</span><span class="fu">get</span>(<span class="st">&quot;jwtPayload&quot;</span>)<span class="op">;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="kw">typeof</span> payload <span class="op">!==</span> <span class="st">&quot;object&quot;</span> <span class="op">||</span> payload <span class="op">===</span> <span class="kw">null</span>) {</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">throw</span> <span class="kw">new</span> <span class="fu">AppError</span>(<span class="st">&quot;unauthorized&quot;</span><span class="op">,</span> <span class="st">&quot;Unauthorized&quot;</span>)<span class="op">;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> sub <span class="op">=</span> <span class="st">&quot;sub&quot;</span> <span class="kw">in</span> payload <span class="op">?</span> payload<span class="op">.</span><span class="at">sub</span> <span class="op">:</span> <span class="kw">undefined</span><span class="op">;</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> ver <span class="op">=</span> <span class="fu">tokenVersion</span>(payload)<span class="op">;</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="kw">typeof</span> sub <span class="op">!==</span> <span class="st">&quot;string&quot;</span> <span class="op">||</span> sub <span class="op">===</span> <span class="st">&quot;&quot;</span> <span class="op">||</span> ver <span class="op">===</span> <span class="kw">undefined</span>) {</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">throw</span> <span class="kw">new</span> <span class="fu">AppError</span>(<span class="st">&quot;unauthorized&quot;</span><span class="op">,</span> <span class="st">&quot;Unauthorized&quot;</span>)<span class="op">;</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>      <span class="co">// A deleted user, or a token older than the user&#39;s last version bump,</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>      <span class="co">// is refused like a bad signature, so callers can&#39;t tell which it was.</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> user <span class="op">=</span> deps<span class="op">.</span><span class="at">db</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>        <span class="op">.</span><span class="fu">select</span>({ tokenVersion<span class="op">:</span> users<span class="op">.</span><span class="at">tokenVersion</span> })</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>        <span class="op">.</span><span class="fu">from</span>(users)</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>        <span class="op">.</span><span class="fu">where</span>(<span class="fu">eq</span>(users<span class="op">.</span><span class="at">id</span><span class="op">,</span> sub))</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>        <span class="op">.</span><span class="fu">get</span>()<span class="op">;</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="op">!</span>user <span class="op">||</span> user<span class="op">.</span><span class="at">tokenVersion</span> <span class="op">!==</span> ver) {</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">throw</span> <span class="kw">new</span> <span class="fu">AppError</span>(<span class="st">&quot;unauthorized&quot;</span><span class="op">,</span> <span class="st">&quot;Unauthorized&quot;</span>)<span class="op">;</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>      c<span class="op">.</span><span class="fu">set</span>(<span class="st">&quot;userId&quot;</span><span class="op">,</span> sub)<span class="op">;</span></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>      c<span class="op">.</span><span class="fu">set</span>(<span class="st">&quot;tokenVersion&quot;</span><span class="op">,</span> ver)<span class="op">;</span></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>      <span class="cf">await</span> <span class="fu">next</span>()<span class="op">;</span></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>    })<span class="op">,</span></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>  )<span class="op">;</span></span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>}<span class="op">;</span></span></code></pre></div>
+<p>Step by step:</p>
+<ol type="1">
+<li><code>jwt({ secret, alg: "HS256" })</code> is Hono's middleware.
+Saying <code>alg</code> explicitly matters: the server accepts only the
+algorithm it signs with. A bad or expired token stops here with Hono's
+401 <code>HTTPException</code>, which <code>toAppError</code> turns into
+<code>unauthorized</code> (Chapter 7).</li>
+<li><code>requireAuth</code> calls it with its own function as
+<code>next</code>, so its extra checks run only after the signature is
+good.</li>
+<li>The payload is typed <code>unknown</code>: never trust its shape.
+<code>sub</code> must be a non-empty string, and <code>ver</code> must
+be a whole number of 0 or more.</li>
+<li>One small query reads the user's current <code>token_version</code>.
+If the user is gone, or the token carries an older version, the answer
+is the same 401 as a forged token.</li>
+<li>Only then are <code>userId</code> and <code>tokenVersion</code>
+stored for the handlers.</li>
+</ol>
+<p>A small helper reads <code>ver</code>, with a rule for tokens made
+before the field existed:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Tokens signed before token_version existed have no `ver`: they count as 0.</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">tokenVersion</span>(payload<span class="op">:</span> <span class="dt">object</span>)<span class="op">:</span> <span class="dt">number</span> <span class="op">|</span> <span class="dt">undefined</span> {</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>(<span class="st">&quot;ver&quot;</span> <span class="kw">in</span> payload)) <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> ver <span class="op">=</span> payload<span class="op">.</span><span class="at">ver</span><span class="op">;</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="kw">typeof</span> ver <span class="op">===</span> <span class="st">&quot;number&quot;</span> <span class="op">&amp;&amp;</span> <span class="bu">Number</span><span class="op">.</span><span class="fu">isSafeInteger</span>(ver) <span class="op">&amp;&amp;</span> ver <span class="op">&gt;=</span> <span class="dv">0</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">?</span> ver</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">:</span> <span class="kw">undefined</span><span class="op">;</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>Since the migration gave every existing user
+<code>token_version</code> 0 (Chapter 11), old tokens kept working the
+day this shipped.</p>
+<h3 id="logging-out-everywhere">Logging out everywhere</h3>
+<p>A JWT is checked by its signature, so the server keeps no list of
+tokens. Then how do you cancel one? That is what
+<code>token_version</code> (commit 7ef93c5) is for. Every token carries
+the version it was signed with; bumping the number in the database makes
+every older token fail step 4 above:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="fu">post</span>(<span class="st">&quot;/logout-all&quot;</span><span class="op">,</span> <span class="fu">requireAuth</span>(deps)<span class="op">,</span> (c) <span class="kw">=&gt;</span> {</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> bumped <span class="op">=</span> deps<span class="op">.</span><span class="at">db</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">update</span>(users)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">set</span>({ tokenVersion<span class="op">:</span> <span class="fu">sql</span><span class="vs">`</span><span class="sc">${</span>users<span class="op">.</span><span class="at">tokenVersion</span><span class="sc">}</span><span class="vs"> + 1`</span> })</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">where</span>(<span class="fu">sameVersion</span>(c<span class="op">.</span><span class="fu">get</span>(<span class="st">&quot;userId&quot;</span>)<span class="op">,</span> c<span class="op">.</span><span class="fu">get</span>(<span class="st">&quot;tokenVersion&quot;</span>)))</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">returning</span>({ id<span class="op">:</span> users<span class="op">.</span><span class="at">id</span> })</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">get</span>()<span class="op">;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>bumped) <span class="cf">throw</span> <span class="kw">new</span> <span class="fu">AppError</span>(<span class="st">&quot;unauthorized&quot;</span><span class="op">,</span> <span class="st">&quot;Unauthorized&quot;</span>)<span class="op">;</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> c<span class="op">.</span><span class="fu">body</span>(<span class="kw">null</span><span class="op">,</span> <span class="dv">204</span>)<span class="op">;</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div>
+<ul>
+<li>The <code>sql</code> template around
+<code>${users.tokenVersion} + 1</code> adds one inside SQLite, in the
+same statement, so two requests can't both read 3 and both write 4.</li>
+<li><code>sameVersion</code> adds a condition: only update if the
+version is still the one this request's token carried.</li>
+</ul>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Writes are guarded on the version the request&#39;s token carried, so a</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co">// request racing a version bump fails instead of landing.</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> sameVersion <span class="op">=</span> (userId<span class="op">:</span> <span class="dt">string</span><span class="op">,</span> version<span class="op">:</span> <span class="dt">number</span>) <span class="kw">=&gt;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">and</span>(<span class="fu">eq</span>(users<span class="op">.</span><span class="at">id</span><span class="op">,</span> userId)<span class="op">,</span> <span class="fu">eq</span>(users<span class="op">.</span><span class="at">tokenVersion</span><span class="op">,</span> version))<span class="op">;</span></span></code></pre></div>
+<h3 id="changing-the-password-deleting-the-account">Changing the
+password, deleting the account</h3>
+<p>Both arrived in commit ca3386c, and both ask for the current password
+first, through <code>checkPassword</code> (the dummy-hash pattern from
+Chapter 14, plus the per-user <code>passwordLimit</code>).</p>
+<p><code>POST /api/auth/password</code> saves the new hash
+<strong>and</strong> bumps the version in one update, then signs a fresh
+token with the new version. Your other devices are logged out; this one
+gets the new token in the answer:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> user <span class="op">=</span> deps<span class="op">.</span><span class="at">db</span><span class="op">.</span><span class="fu">transaction</span>((tx) <span class="kw">=&gt;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  tx</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">update</span>(users)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">set</span>({ passwordHash<span class="op">,</span> tokenVersion<span class="op">:</span> <span class="fu">sql</span><span class="vs">`</span><span class="sc">${</span>users<span class="op">.</span><span class="at">tokenVersion</span><span class="sc">}</span><span class="vs"> + 1`</span> })</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">where</span>(<span class="fu">sameVersion</span>(userId<span class="op">,</span> c<span class="op">.</span><span class="fu">get</span>(<span class="st">&quot;tokenVersion&quot;</span>)))</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">returning</span>({ id<span class="op">:</span> users<span class="op">.</span><span class="at">id</span><span class="op">,</span> tokenVersion<span class="op">:</span> users<span class="op">.</span><span class="at">tokenVersion</span> })</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">get</span>()<span class="op">,</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>)<span class="op">;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="op">!</span>user) <span class="cf">throw</span> <span class="kw">new</span> <span class="fu">AppError</span>(<span class="st">&quot;unauthorized&quot;</span><span class="op">,</span> <span class="st">&quot;Unauthorized&quot;</span>)<span class="op">;</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> token <span class="op">=</span> <span class="cf">await</span> <span class="fu">signToken</span>(user<span class="op">,</span> deps<span class="op">.</span><span class="at">jwtSecret</span>)<span class="op">;</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="cf">return</span> c<span class="op">.</span><span class="fu">json</span>({ token }<span class="op">,</span> <span class="dv">200</span>)<span class="op">;</span></span></code></pre></div>
+<p>Notice the order again: the slow <code>Bun.password.hash</code> runs
+before the transaction, and <code>signToken</code> (which is
+<code>async</code>) after it. Nothing inside awaits (Chapter 13).</p>
+<p><code>DELETE /api/auth/me</code> is one delete:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Foreign keys cascade to bookmarks, tags and their links.</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> deleted <span class="op">=</span> deps<span class="op">.</span><span class="at">db</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">delete</span>(users)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">where</span>(<span class="fu">sameVersion</span>(userId<span class="op">,</span> c<span class="op">.</span><span class="fu">get</span>(<span class="st">&quot;tokenVersion&quot;</span>)))</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">returning</span>({ id<span class="op">:</span> users<span class="op">.</span><span class="at">id</span> })</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">get</span>()<span class="op">;</span></span></code></pre></div>
+<p>The <code>ON DELETE CASCADE</code> from Chapter 9 removes everything
+else.</p>
+<h3 id="try-it-1">Try it</h3>
+<ol type="1">
+<li>Log in and copy the token. Paste its middle part into
+<code>bun -e 'console.log(JSON.parse(Buffer.from(process.argv[1], "base64url").toString()))' &lt;middle-part&gt;</code>.
+Find <code>sub</code>, <code>ver</code>, <code>iat</code> and
+<code>exp</code>.</li>
+<li>Call <code>GET /api/auth/me</code> with the token. Then call
+<code>POST /api/auth/logout-all</code> and call <code>/me</code> again
+with the same token.</li>
+<li>Change one letter in the token's middle part and call
+<code>/me</code>. Which code comes back, and is it any different from
+the logged-out case?</li>
+</ol>
+<h3 id="official-docs-1">Official docs</h3>
+<ul>
+<li><a href="https://hono.dev/docs/middleware/builtin/jwt">Hono: JWT
+middleware</a> (<code>jwt()</code>, <code>jwtPayload</code>, the
+<code>alg</code> option)</li>
+<li><a href="https://hono.dev/docs/helpers/jwt">Hono: JWT helper</a>
+(<code>sign</code>, <code>verify</code>, <code>decode</code>)</li>
+</ul>
+<h2 id="chapter-16-rate-limits">Chapter 16: Rate limits</h2>
+<p>A login form that answers as fast as it can lets someone try
+thousands of passwords a minute. A route that fetches web pages lets one
+user make your server fetch thousands of pages. A <strong>rate
+limit</strong> caps how often one client can do something. When the cap
+is hit, the API answers <strong>429 Too Many Requests</strong> and says
+when to try again.</p>
+<h3 id="a-fixed-window-counter">A fixed-window counter</h3>
+<p><code>src/middleware/rateLimit.ts</code> (first in commit 40a7830)
+starts with the counter:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">function</span> <span class="fu">createRateLimiter</span>(limit<span class="op">:</span> <span class="dt">number</span><span class="op">,</span> windowMs<span class="op">:</span> <span class="dt">number</span>) {</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> windows <span class="op">=</span> <span class="kw">new</span> <span class="bu">Map</span><span class="op">&lt;</span><span class="dt">string</span><span class="op">,</span> { start<span class="op">:</span> <span class="dt">number</span><span class="op">;</span> count<span class="op">:</span> <span class="dt">number</span> }<span class="op">&gt;</span>()<span class="op">;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> {</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">hit</span>(key<span class="op">:</span> <span class="dt">string</span>)<span class="op">:</span> <span class="dt">void</span> {</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> now <span class="op">=</span> <span class="bu">Date</span><span class="op">.</span><span class="fu">now</span>()<span class="op">;</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> w <span class="op">=</span> windows<span class="op">.</span><span class="fu">get</span>(key)<span class="op">;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="op">!</span>w <span class="op">||</span> now <span class="op">-</span> w<span class="op">.</span><span class="at">start</span> <span class="op">&gt;=</span> windowMs) {</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>        windows<span class="op">.</span><span class="fu">set</span>(key<span class="op">,</span> { start<span class="op">:</span> now<span class="op">,</span> count<span class="op">:</span> <span class="dv">1</span> })<span class="op">;</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (windows<span class="op">.</span><span class="at">size</span> <span class="op">&gt;</span> <span class="dv">10_000</span>) {</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>          <span class="cf">for</span> (<span class="kw">const</span> [k<span class="op">,</span> v] <span class="kw">of</span> windows) {</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> (now <span class="op">-</span> v<span class="op">.</span><span class="at">start</span> <span class="op">&gt;=</span> windowMs) windows<span class="op">.</span><span class="fu">delete</span>(k)<span class="op">;</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>          }</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>      w<span class="op">.</span><span class="at">count</span><span class="op">++;</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (w<span class="op">.</span><span class="at">count</span> <span class="op">&gt;</span> limit) {</span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>        <span class="kw">const</span> retryAfter <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">ceil</span>((w<span class="op">.</span><span class="at">start</span> <span class="op">+</span> windowMs <span class="op">-</span> now) <span class="op">/</span> <span class="dv">1000</span>)<span class="op">;</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">throw</span> <span class="kw">new</span> <span class="fu">AppError</span>(<span class="st">&quot;rate_limited&quot;</span><span class="op">,</span> <span class="st">&quot;Too many requests&quot;</span><span class="op">,</span> {</span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>          headers<span class="op">:</span> { <span class="st">&quot;Retry-After&quot;</span><span class="op">:</span> <span class="bu">String</span>(retryAfter) }<span class="op">,</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>        })<span class="op">;</span></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>    }<span class="op">,</span></span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a>  }<span class="op">;</span></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<ul>
+<li>Each <strong>key</strong> (an IP address or a user id) gets a
+window: when it started and how many hits it has had.</li>
+<li>The first hit, or the first hit after the window is over, starts a
+new window with a count of 1.</li>
+<li>Any other hit adds 1. Past the limit, it throws a 429 with a
+<code>Retry-After</code> header: the seconds until the window ends.
+(This is where <code>AppError</code>'s <code>headers</code> from Chapter
+7 is used.)</li>
+<li>When the map grows past 10,000 keys, old windows are swept out, so
+memory can't grow forever.</li>
+</ul>
+<p>The counts live in the server's memory, in a plain <code>Map</code>.
+That is simple and fast, but it has two limits worth knowing: the counts
+reset when the server restarts, and if you ever ran two copies of the
+server, each would count on its own.</p>
+<h3 id="four-limiters">Four limiters</h3>
+<p><code>createApp</code> makes them, one per kind of work:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Created per app, so every test app starts with empty counters.</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> authLimit <span class="op">=</span> <span class="fu">createRateLimiter</span>(<span class="dv">10</span><span class="op">,</span> <span class="dv">60_000</span>)<span class="op">;</span> <span class="co">// per IP, login + register</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> scrapeLimit <span class="op">=</span> <span class="fu">createRateLimiter</span>(<span class="dv">30</span><span class="op">,</span> <span class="dv">60_000</span>)<span class="op">;</span> <span class="co">// per user, page fetches</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> importLimit <span class="op">=</span> <span class="fu">createRateLimiter</span>(<span class="dv">5</span><span class="op">,</span> <span class="dv">60_000</span>)<span class="op">;</span> <span class="co">// per user, file imports</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> passwordLimit <span class="op">=</span> <span class="fu">createRateLimiter</span>(<span class="dv">10</span><span class="op">,</span> <span class="dv">60_000</span>)<span class="op">;</span> <span class="co">// per user, password checks</span></span></code></pre></div>
+<p>A logged-in user is keyed by user id: you saw
+<code>scrapeLimit.hit(userId)</code> in Chapter 13 and
+<code>deps.passwordLimit.hit(userId)</code> in Chapter 15. Login and
+register happen before anyone is logged in, so they are keyed by IP
+address, through a middleware:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">const</span> rateLimitByIp <span class="op">=</span> (limiter<span class="op">:</span> RateLimiter<span class="op">,</span> trust<span class="op">?:</span> TrustedProxy) <span class="kw">=&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">defineMiddleware</span><span class="op">&lt;</span>AppEnv<span class="op">&gt;</span>(<span class="kw">async</span> (c<span class="op">,</span> next) <span class="kw">=&gt;</span> {</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    limiter<span class="op">.</span><span class="fu">hit</span>(<span class="fu">ipKey</span>(c<span class="op">,</span> trust))<span class="op">;</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">await</span> <span class="fu">next</span>()<span class="op">;</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span></code></pre></div>
+<h3 id="finding-the-clients-ip">Finding the client's IP</h3>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">function</span> <span class="fu">ipKey</span>(c<span class="op">:</span> Context<span class="op">&lt;</span>AppEnv<span class="op">&gt;,</span> trust<span class="op">?:</span> TrustedProxy)<span class="op">:</span> <span class="dt">string</span> {</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> socketIp <span class="op">=</span> c<span class="op">.</span><span class="at">env</span><span class="op">?.</span><span class="at">server</span><span class="op">?.</span><span class="fu">requestIP</span>(c<span class="op">.</span><span class="at">req</span><span class="op">.</span><span class="at">raw</span>)<span class="op">?.</span><span class="at">address</span><span class="op">;</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> ip <span class="op">=</span> <span class="fu">clientIp</span>(</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    socketIp<span class="op">,</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    trust <span class="op">?</span> c<span class="op">.</span><span class="at">req</span><span class="op">.</span><span class="fu">header</span>(trust<span class="op">.</span><span class="at">header</span>) <span class="op">:</span> <span class="dt">undefined</span><span class="op">,</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    trust<span class="op">,</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  )<span class="op">;</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> ip <span class="op">?</span> <span class="fu">clientKey</span>(ip) <span class="op">:</span> <span class="st">&quot;unknown&quot;</span><span class="op">;</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p><code>c.env.server</code> is the Bun server that Chapter 3 passed in
+with <code>app.fetch(req, { server })</code>.
+<code>server.requestIP(request)</code> gives the address of the computer
+on the other end of the connection.</p>
+<h3 id="one-ipv6-network-counts-as-one-client">One IPv6 network counts
+as one client</h3>
+<p>An IPv4 user usually has one address. An IPv6 user is often given a
+whole block of addresses (a /64, which holds 2^64 of them) and can
+switch between them freely. Counting each address alone would let that
+user dodge the limit. <code>clientKey</code> counts the first four
+groups (the /64) as one key:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">function</span> <span class="fu">clientKey</span>(ip<span class="op">:</span> <span class="dt">string</span>)<span class="op">:</span> <span class="dt">string</span> {</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>ip<span class="op">.</span><span class="fu">includes</span>(<span class="st">&quot;:&quot;</span>)) <span class="cf">return</span> ip<span class="op">;</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> mapped <span class="op">=</span> <span class="ss">/</span><span class="sc">^</span><span class="ss">::ffff:</span><span class="sc">(\d+\.\d+\.\d+\.\d+)$</span><span class="ss">/i</span><span class="op">.</span><span class="fu">exec</span>(ip)<span class="op">;</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (mapped<span class="op">?.</span>[<span class="dv">1</span>]) <span class="cf">return</span> mapped[<span class="dv">1</span>]<span class="op">;</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">...</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="vs">`</span><span class="sc">${</span>groups<span class="op">.</span><span class="fu">slice</span>(<span class="dv">0</span><span class="op">,</span> <span class="dv">4</span>)<span class="op">.</span><span class="fu">join</span>(<span class="st">&quot;:&quot;</span>)<span class="sc">}</span><span class="vs">::/64`</span><span class="op">;</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>The <code>::ffff:</code> line handles IPv4 addresses written in IPv6
+form, so <code>::ffff:1.2.3.4</code> and <code>1.2.3.4</code> are the
+same client. The lines in between expand <code>::</code> shorthand so
+every address is compared in its full form.</p>
+<h3 id="behind-a-proxy">Behind a proxy</h3>
+<p>In production, the server often sits behind Nginx or Cloudflare
+(Chapter 22). Then every connection comes from the proxy, and every user
+would share one counter. Proxies pass the real address in a header such
+as <code>X-Forwarded-For</code>. But anyone can send that header, so
+reading it blindly would let an attacker pick any IP they like.</p>
+<p>laci-api's answer, from commit c3e9510, is the
+<code>TRUSTED_PROXY</code> setting: a list of proxy addresses or ranges.
+It is off by default, as the code comment says:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Proxies whose forwarded header we believe. Off by default, so a server that</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="co">// faces the internet directly can&#39;t be fooled by a forged X-Forwarded-For.</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="im">export type</span> TrustedProxy <span class="op">=</span> { proxies<span class="op">:</span> BlockList<span class="op">;</span> header<span class="op">:</span> <span class="dt">string</span> }<span class="op">;</span></span></code></pre></div>
+<p><code>parseTrustedProxies</code> turns the setting into a Node.js
+<code>BlockList</code> (a fast "is this IP in these ranges?" checker,
+which Bun supports), and <code>src/env.ts</code> checks it when the
+server starts (Chapter 6). <code>clientIp</code> then reads the header
+only when the connection really comes from a trusted proxy:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co">// The client&#39;s IP as the trusted proxies saw it. The header is only read when</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="co">// the connection comes from a trusted proxy. Each proxy appends to the right,</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="co">// so walk from the right and stop at the first address that isn&#39;t a trusted</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="co">// proxy: everything left of it was written by the client and can be forged.</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">function</span> <span class="fu">clientIp</span>(</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>  socketIp<span class="op">:</span> <span class="dt">string</span> <span class="op">|</span> <span class="dt">undefined</span><span class="op">,</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>  forwarded<span class="op">:</span> <span class="dt">string</span> <span class="op">|</span> <span class="dt">undefined</span><span class="op">,</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>  trust<span class="op">:</span> TrustedProxy <span class="op">|</span> <span class="dt">undefined</span><span class="op">,</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>)<span class="op">:</span> <span class="dt">string</span> <span class="op">|</span> <span class="dt">undefined</span> {</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>socketIp <span class="op">||</span> <span class="op">!</span>trust <span class="op">||</span> <span class="op">!</span>forwarded <span class="op">||</span> <span class="op">!</span><span class="fu">isTrusted</span>(socketIp<span class="op">,</span> trust<span class="op">.</span><span class="at">proxies</span>)) {</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> socketIp<span class="op">;</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> ip <span class="op">=</span> socketIp<span class="op">;</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> hops <span class="op">=</span> forwarded<span class="op">.</span><span class="fu">split</span>(<span class="st">&quot;,&quot;</span>)<span class="op">;</span></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (<span class="kw">let</span> i <span class="op">=</span> hops<span class="op">.</span><span class="at">length</span> <span class="op">-</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&gt;=</span> <span class="dv">0</span><span class="op">;</span> i<span class="op">--</span>) {</span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> hop <span class="op">=</span> <span class="fu">forwardedIp</span>(hops[i] <span class="op">??</span> <span class="st">&quot;&quot;</span>)<span class="op">;</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>hop) <span class="cf">break</span><span class="op">;</span> <span class="co">// not an IP: keep the last hop a trusted proxy reported</span></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>    ip <span class="op">=</span> hop<span class="op">;</span></span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span><span class="fu">isTrusted</span>(hop<span class="op">,</span> trust<span class="op">.</span><span class="at">proxies</span>)) <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> ip<span class="op">;</span></span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>An example. The header says
+<code>X-Forwarded-For: 6.6.6.6, 203.0.113.7</code> and the connection
+comes from your proxy at 10.0.0.2 (trusted). Reading from the right:
+<code>203.0.113.7</code> is not a trusted proxy, so it is the client,
+and the loop stops. The <code>6.6.6.6</code> on the left was typed by
+the client and is ignored.</p>
+<p><code>TRUSTED_PROXY_HEADER</code> picks the header name, for proxies
+that use another one (Cloudflare, for example, also sends
+<code>CF-Connecting-IP</code>). It defaults to
+<code>x-forwarded-for</code>.</p>
+<h3 id="try-it-2">Try it</h3>
+<ol type="1">
+<li>Send 11 wrong logins in a row:
+<code>for i in $(seq 11); do curl -s -o /dev/null -w '%{http_code}\n' -X POST localhost:3000/api/auth/login -H 'content-type: application/json' -d '{"email":"a@b.co","password":"x"}'; done</code>.
+When does 429 appear? Repeat the last one with <code>curl -i</code> and
+read <code>Retry-After</code>.</li>
+<li>Work out by hand what <code>clientKey</code> returns for
+<code>2001:db8:1:2:aaaa::5</code> and for
+<code>2001:db8:1:2:bbbb::9</code>. Are they the same client?</li>
+<li>With <code>TRUSTED_PROXY</code> unset, send a login with
+<code>-H 'X-Forwarded-For: 1.2.3.4'</code> eleven times. Does the header
+change which counter you hit?</li>
+</ol>
+<h3 id="official-docs-2">Official docs</h3>
+<ul>
+<li><a href="https://bun.com/docs/runtime/http/server">Bun: HTTP
+server</a> (<code>server.requestIP</code>)</li>
+<li><a href="https://nodejs.org/api/net.html">Node.js: net</a>
+(<code>BlockList</code>, <code>isIP</code>)</li>
+<li><a href="https://hono.dev/docs/helpers/conninfo">Hono: ConnInfo
+helper</a> (Hono's other way to get the client address)</li>
+<li><a
+href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status">MDN:
+HTTP status codes</a> (429)</li>
+</ul>
+<h2 id="chapter-17-fetching-other-websites-safely-ssrf">Chapter 17:
+Fetching other websites safely (SSRF)</h2>
+<p>When you save a link without a title, laci-api fetches the page to
+read one. That means a stranger can make your server open any URL they
+type. If the URL is <code>http://127.0.0.1:8080/admin</code>, or the
+cloud metadata address <code>http://169.254.169.254/</code>, your server
+would be reaching into places only it can reach. This attack is called
+<strong>server-side request forgery</strong> (SSRF).
+<code>src/services/ssrf.ts</code> is the guard. It started in commit
+f7a65be and was tightened in 31586f4, 7b4a961 and bd80fbf.</p>
+<h3 id="three-layers">Three layers</h3>
+<ol type="1">
+<li><strong>Check the address.</strong> Is the URL's host a private or
+special address? Refuse.</li>
+<li><strong>Check every DNS answer, then connect to exactly the address
+you checked.</strong> A public-looking name can point to a private
+address.</li>
+<li><strong>Check again on every redirect.</strong> A public page can
+answer "go to <code>http://127.0.0.1/</code>".</li>
+</ol>
+<h3 id="layer-1-blocked-address-ranges">Layer 1: blocked address
+ranges</h3>
+<p>The file builds a Node.js <code>BlockList</code> (the same tool as
+Chapter 16) of ranges that must never be fetched:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> blocked <span class="op">=</span> <span class="kw">new</span> <span class="fu">BlockList</span>()<span class="op">;</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (<span class="kw">const</span> [net<span class="op">,</span> prefix] <span class="kw">of</span> [</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  [<span class="st">&quot;0.0.0.0&quot;</span><span class="op">,</span> <span class="dv">8</span>]<span class="op">,</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  [<span class="st">&quot;10.0.0.0&quot;</span><span class="op">,</span> <span class="dv">8</span>]<span class="op">,</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  [<span class="st">&quot;100.64.0.0&quot;</span><span class="op">,</span> <span class="dv">10</span>]<span class="op">,</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>  [<span class="st">&quot;127.0.0.0&quot;</span><span class="op">,</span> <span class="dv">8</span>]<span class="op">,</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>  [<span class="st">&quot;169.254.0.0&quot;</span><span class="op">,</span> <span class="dv">16</span>]<span class="op">,</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>  [<span class="st">&quot;172.16.0.0&quot;</span><span class="op">,</span> <span class="dv">12</span>]<span class="op">,</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>  [<span class="st">&quot;192.0.0.0&quot;</span><span class="op">,</span> <span class="dv">24</span>]<span class="op">,</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>  [<span class="st">&quot;192.168.0.0&quot;</span><span class="op">,</span> <span class="dv">16</span>]<span class="op">,</span></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>  [<span class="st">&quot;198.18.0.0&quot;</span><span class="op">,</span> <span class="dv">15</span>]<span class="op">,</span></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>  [<span class="st">&quot;224.0.0.0&quot;</span><span class="op">,</span> <span class="dv">4</span>]<span class="op">,</span></span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>  [<span class="st">&quot;240.0.0.0&quot;</span><span class="op">,</span> <span class="dv">4</span>]<span class="op">,</span></span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>] <span class="im">as</span> <span class="kw">const</span>) {</span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>  blocked<span class="op">.</span><span class="fu">addSubnet</span>(net<span class="op">,</span> prefix<span class="op">,</span> <span class="st">&quot;ipv4&quot;</span>)<span class="op">;</span></span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>blocked<span class="op">.</span><span class="fu">addAddress</span>(<span class="st">&quot;::&quot;</span><span class="op">,</span> <span class="st">&quot;ipv6&quot;</span>)<span class="op">;</span></span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a>blocked<span class="op">.</span><span class="fu">addAddress</span>(<span class="st">&quot;::1&quot;</span><span class="op">,</span> <span class="st">&quot;ipv6&quot;</span>)<span class="op">;</span></span>
+<span id="cb20-19"><a href="#cb20-19" aria-hidden="true" tabindex="-1"></a>blocked<span class="op">.</span><span class="fu">addSubnet</span>(<span class="st">&quot;fc00::&quot;</span><span class="op">,</span> <span class="dv">7</span><span class="op">,</span> <span class="st">&quot;ipv6&quot;</span>)<span class="op">;</span></span>
+<span id="cb20-20"><a href="#cb20-20" aria-hidden="true" tabindex="-1"></a>blocked<span class="op">.</span><span class="fu">addSubnet</span>(<span class="st">&quot;fe80::&quot;</span><span class="op">,</span> <span class="dv">10</span><span class="op">,</span> <span class="st">&quot;ipv6&quot;</span>)<span class="op">;</span></span>
+<span id="cb20-21"><a href="#cb20-21" aria-hidden="true" tabindex="-1"></a>blocked<span class="op">.</span><span class="fu">addSubnet</span>(<span class="st">&quot;ff00::&quot;</span><span class="op">,</span> <span class="dv">8</span><span class="op">,</span> <span class="st">&quot;ipv6&quot;</span>)<span class="op">;</span></span></code></pre></div>
+<p><code>127.0.0.0/8</code> is this machine, <code>10.0.0.0/8</code>,
+<code>172.16.0.0/12</code> and <code>192.168.0.0/16</code> are home and
+office networks, <code>169.254.0.0/16</code> is where cloud servers keep
+their metadata service, and <code>::1</code> and <code>fc00::/7</code>
+are the IPv6 versions of "this machine" and "private network".</p>
+<p>The list goes on with ranges that are less obvious: IPv6 addresses
+that carry an IPv4 address inside them. For example
+<code>[::127.0.0.1]</code> is an IPv6 address, but some network gear
+would deliver it to 127.0.0.1. These lines came from a security review
+in commits 31586f4 and 7b4a961, and each has a comment:</p>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>blocked<span class="op">.</span><span class="fu">addSubnet</span>(<span class="st">&quot;::&quot;</span><span class="op">,</span> <span class="dv">96</span><span class="op">,</span> <span class="st">&quot;ipv6&quot;</span>)<span class="op">;</span> <span class="co">// IPv4-compatible: [::127.0.0.1] → ::7f00:1</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>blocked<span class="op">.</span><span class="fu">addSubnet</span>(<span class="st">&quot;64:ff9b::&quot;</span><span class="op">,</span> <span class="dv">96</span><span class="op">,</span> <span class="st">&quot;ipv6&quot;</span>)<span class="op">;</span> <span class="co">// NAT64 well-known prefix</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>blocked<span class="op">.</span><span class="fu">addSubnet</span>(<span class="st">&quot;64:ff9b:1::&quot;</span><span class="op">,</span> <span class="dv">48</span><span class="op">,</span> <span class="st">&quot;ipv6&quot;</span>)<span class="op">;</span> <span class="co">// NAT64 local-use prefix</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>blocked<span class="op">.</span><span class="fu">addSubnet</span>(<span class="st">&quot;2002::&quot;</span><span class="op">,</span> <span class="dv">16</span><span class="op">,</span> <span class="st">&quot;ipv6&quot;</span>)<span class="op">;</span> <span class="co">// 6to4</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>blocked<span class="op">.</span><span class="fu">addSubnet</span>(<span class="st">&quot;2001::&quot;</span><span class="op">,</span> <span class="dv">32</span><span class="op">,</span> <span class="st">&quot;ipv6&quot;</span>)<span class="op">;</span> <span class="co">// Teredo</span></span></code></pre></div>
+<p>Commit 7b4a961 added two more: <code>::ffff:0:0:0/96</code> (the
+"IPv4-translated" form, which is not the same as the
+<code>::ffff:127.0.0.1</code> form that <code>BlockList</code> already
+checks against the IPv4 rules) and <code>fec0::/10</code> (old
+site-local addresses, still routed on some networks).</p>
+<p>The lesson for a beginner is not to memorize these. It is that a
+block list is easy to get almost right, so keep it in one place, comment
+every line, and test it.</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">function</span> <span class="fu">isBlockedIp</span>(ip<span class="op">:</span> <span class="dt">string</span>)<span class="op">:</span> <span class="dt">boolean</span> {</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> family <span class="op">=</span> <span class="fu">isIP</span>(ip)<span class="op">;</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (family <span class="op">===</span> <span class="dv">0</span>) <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span> <span class="co">// not an IP at all: refuse</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> blocked<span class="op">.</span><span class="fu">check</span>(ip<span class="op">,</span> family <span class="op">===</span> <span class="dv">4</span> <span class="op">?</span> <span class="st">&quot;ipv4&quot;</span> <span class="op">:</span> <span class="st">&quot;ipv6&quot;</span>)<span class="op">;</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>Notice the default: something that isn't a valid IP is refused. When
+in doubt, say no.</p>
+<h3 id="layer-2-check-the-name-then-pin-the-address">Layer 2: check the
+name, then pin the address</h3>
+<p><code>assertUrlAllowed</code> runs before any fetch:</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (url<span class="op">.</span><span class="at">protocol</span> <span class="op">!==</span> <span class="st">&quot;http:&quot;</span> <span class="op">&amp;&amp;</span> url<span class="op">.</span><span class="at">protocol</span> <span class="op">!==</span> <span class="st">&quot;https:&quot;</span>) <span class="cf">throw</span> <span class="fu">notAllowed</span>()<span class="op">;</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (url<span class="op">.</span><span class="at">username</span> <span class="op">||</span> url<span class="op">.</span><span class="at">password</span>) <span class="cf">throw</span> <span class="fu">notAllowed</span>()<span class="op">;</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="co">// new URL() keeps the brackets of an IPv6 host: [::1]</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> host <span class="op">=</span> url<span class="op">.</span><span class="at">hostname</span><span class="op">.</span><span class="fu">replace</span>(<span class="ss">/</span><span class="sc">^\[(</span><span class="ss">.</span><span class="sc">*)\]$</span><span class="ss">/</span><span class="op">,</span> <span class="st">&quot;$1&quot;</span>)<span class="op">.</span><span class="fu">toLowerCase</span>()<span class="op">;</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">isIP</span>(host)) {</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">isBlockedIp</span>(host)) <span class="cf">throw</span> <span class="fu">notAllowed</span>()<span class="op">;</span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> { url<span class="op">,</span> ip<span class="op">:</span> host }<span class="op">;</span></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>  host <span class="op">===</span> <span class="st">&quot;localhost&quot;</span> <span class="op">||</span></span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>  host<span class="op">.</span><span class="fu">endsWith</span>(<span class="st">&quot;.localhost&quot;</span>) <span class="op">||</span></span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>  host<span class="op">.</span><span class="fu">endsWith</span>(<span class="st">&quot;.local&quot;</span>) <span class="op">||</span></span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>  <span class="op">!</span>host<span class="op">.</span><span class="fu">includes</span>(<span class="st">&quot;.&quot;</span>)</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>) {</span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>  <span class="cf">throw</span> <span class="fu">notAllowed</span>()<span class="op">;</span></span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> addresses<span class="op">:</span> { address<span class="op">:</span> <span class="dt">string</span> }[]<span class="op">;</span></span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span> {</span>
+<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a>  addresses <span class="op">=</span> <span class="cf">await</span> net<span class="op">.</span><span class="fu">lookup</span>(host)<span class="op">;</span></span>
+<span id="cb23-22"><a href="#cb23-22" aria-hidden="true" tabindex="-1"></a>} <span class="cf">catch</span> {</span>
+<span id="cb23-23"><a href="#cb23-23" aria-hidden="true" tabindex="-1"></a>  <span class="cf">throw</span> <span class="fu">notAllowed</span>()<span class="op">;</span> <span class="co">// a name that doesn&#39;t resolve can&#39;t be fetched anyway</span></span>
+<span id="cb23-24"><a href="#cb23-24" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb23-25"><a href="#cb23-25" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> first <span class="op">=</span> addresses[<span class="dv">0</span>]<span class="op">;</span></span>
+<span id="cb23-26"><a href="#cb23-26" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="op">!</span>first <span class="op">||</span> addresses<span class="op">.</span><span class="fu">some</span>((a) <span class="kw">=&gt;</span> <span class="fu">isBlockedIp</span>(a<span class="op">.</span><span class="at">address</span>))) {</span>
+<span id="cb23-27"><a href="#cb23-27" aria-hidden="true" tabindex="-1"></a>  <span class="cf">throw</span> <span class="fu">notAllowed</span>()<span class="op">;</span></span>
+<span id="cb23-28"><a href="#cb23-28" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb23-29"><a href="#cb23-29" aria-hidden="true" tabindex="-1"></a><span class="cf">return</span> { url<span class="op">,</span> ip<span class="op">:</span> first<span class="op">.</span><span class="at">address</span> }<span class="op">;</span></span></code></pre></div>
+<p>A name like <code>example.com</code> is looked up in DNS, and
+<strong>every</strong> address it returns must be public. If any one is
+private, the URL is refused. The function returns the URL and one
+checked address.</p>
+<p>Why return the address? Because of a trick called <strong>DNS
+rebinding</strong>: an attacker's name answers with a public address
+when you check it, then with 127.0.0.1 a moment later when
+<code>fetch</code> looks it up again. <code>safeFetch</code> closes that
+gap by connecting to the checked address itself:</p>
+<div class="sourceCode" id="cb24"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co">// http: connect to the checked IP, else fetch&#39;s own DNS lookup could answer</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="co">// 127.0.0.1 the second time (DNS rebinding). https is covered by the</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="co">// certificate check: an internal server has no certificate for the attacker&#39;s name.</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> target <span class="op">=</span> url<span class="op">.</span><span class="at">href</span><span class="op">;</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> headers <span class="op">=</span> <span class="kw">new</span> <span class="fu">Headers</span>(init<span class="op">.</span><span class="at">headers</span>)<span class="op">;</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (url<span class="op">.</span><span class="at">protocol</span> <span class="op">===</span> <span class="st">&quot;http:&quot;</span>) {</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> pinned <span class="op">=</span> <span class="kw">new</span> <span class="fu">URL</span>(url)<span class="op">;</span></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>  pinned<span class="op">.</span><span class="at">hostname</span> <span class="op">=</span> ip<span class="op">.</span><span class="fu">includes</span>(<span class="st">&quot;:&quot;</span>) <span class="op">?</span> <span class="vs">`[</span><span class="sc">${</span>ip<span class="sc">}</span><span class="vs">]`</span> <span class="op">:</span> ip<span class="op">;</span></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>  target <span class="op">=</span> pinned<span class="op">.</span><span class="at">href</span><span class="op">;</span></span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>  headers<span class="op">.</span><span class="fu">set</span>(<span class="st">&quot;Host&quot;</span><span class="op">,</span> url<span class="op">.</span><span class="at">host</span>)<span class="op">;</span></span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>For <code>http:</code>, the request goes to the IP, with the original
+name in the <code>Host</code> header so the website still knows which
+site you want. The comment explains why <code>https:</code> doesn't need
+this: the attacker's name has no valid certificate on an internal
+server.</p>
+<h3 id="layer-3-every-redirect-is-checked-again">Layer 3: every redirect
+is checked again</h3>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> res <span class="op">=</span> <span class="cf">await</span> net<span class="op">.</span><span class="fu">fetch</span>(target<span class="op">,</span> { <span class="op">...</span>init<span class="op">,</span> headers<span class="op">,</span> redirect<span class="op">:</span> <span class="st">&quot;manual&quot;</span> })<span class="op">;</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> location <span class="op">=</span> res<span class="op">.</span><span class="at">headers</span><span class="op">.</span><span class="fu">get</span>(<span class="st">&quot;location&quot;</span>)<span class="op">;</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (res<span class="op">.</span><span class="at">status</span> <span class="op">&lt;</span> <span class="dv">300</span> <span class="op">||</span> res<span class="op">.</span><span class="at">status</span> <span class="op">&gt;</span> <span class="dv">399</span> <span class="op">||</span> location <span class="op">===</span> <span class="kw">null</span>) {</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> { res<span class="op">,</span> url }<span class="op">;</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a><span class="cf">await</span> res<span class="op">.</span><span class="at">body</span><span class="op">?.</span><span class="fu">cancel</span>()<span class="op">;</span></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (hop <span class="op">===</span> MAX_REDIRECTS) <span class="cf">throw</span> <span class="kw">new</span> <span class="bu">Error</span>(<span class="st">&quot;Too many redirects&quot;</span>)<span class="op">;</span></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>({ url<span class="op">,</span> ip } <span class="op">=</span> <span class="cf">await</span> <span class="fu">assertUrlAllowed</span>(<span class="kw">new</span> <span class="fu">URL</span>(location<span class="op">,</span> url)<span class="op">.</span><span class="at">href</span><span class="op">,</span> net))<span class="op">;</span></span></code></pre></div>
+<p><code>redirect: "manual"</code> tells <code>fetch</code> not to
+follow redirects by itself. The loop reads the <code>Location</code>
+header, runs the full check on the new URL, and only then follows it, at
+most five times (<code>MAX_REDIRECTS = 5</code>).</p>
+<h3 id="saved-but-never-fetched">Saved, but never fetched</h3>
+<p>In the create route (Chapter 13), a private URL is not an error. The
+comment says:</p>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co">// No DNS here: a private or unresolvable URL is saved, just never fetched.</span></span></code></pre></div>
+<p>You may want to bookmark <code>http://localhost:5173</code> for your
+own project. That is fine: it is stored, the title falls back to the
+hostname, and the server never opens it. The check runs where the fetch
+happens, inside <code>scrapeMetadata</code>, whose comment explains why:
+"a public name can point to a private address later". This design came
+from a question in the code audit about refusing localhost links on
+save, and landed in commit bd80fbf ("save private and local links
+without fetching them").</p>
+<h3 id="netdeps-no-real-network-in-tests">NetDeps: no real network in
+tests</h3>
+<p>The guard needs two network functions, and it takes them as a
+parameter instead of importing them:</p>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co">// The two network functions the app uses. index.ts passes the real ones,</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="co">// tests pass fakes, so no test ever touches the network.</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="im">export type</span> NetDeps <span class="op">=</span> {</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  fetch<span class="op">:</span> (input<span class="op">:</span> <span class="dt">string</span><span class="op">,</span> init<span class="op">:</span> RequestInit) <span class="kw">=&gt;</span> <span class="bu">Promise</span><span class="op">&lt;</span>Response<span class="op">&gt;;</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  lookup<span class="op">:</span> (hostname<span class="op">:</span> <span class="dt">string</span>) <span class="kw">=&gt;</span> <span class="bu">Promise</span><span class="op">&lt;</span>{ address<span class="op">:</span> <span class="dt">string</span><span class="op">;</span> family<span class="op">:</span> <span class="dt">number</span> }[]<span class="op">&gt;;</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>}<span class="op">;</span></span></code></pre></div>
+<p><code>src/index.ts</code> passes Bun's <code>fetch</code> and Node's
+DNS <code>lookup</code> (Chapter 4):
+<code>net: { fetch, lookup: (hostname) =&gt; lookup(hostname, { all: true }) }</code>.
+<code>{ all: true }</code> asks for every address, not just the first,
+which layer 2 needs. The tests pass a fake DNS and a fake
+<code>fetch</code> instead (Chapter 21). It is
+<code>createApp(deps)</code> from Chapter 4 paying off.</p>
+<h3 id="try-it-3">Try it</h3>
+<ol type="1">
+<li>Save <code>{"url": "http://127.0.0.1:3000/api/health"}</code>
+without a title. What title does the bookmark get? Then call
+<code>POST /api/bookmarks/&lt;id&gt;/refresh</code> on it: you get a 422
+with the code <code>metadata_unavailable</code>, because
+<code>scrapeMetadata</code> refused the URL and returned
+<code>null</code>.</li>
+<li>From the repo folder, run
+<code>bun -e 'import { isBlockedIp } from "./src/services/ssrf"; for (const ip of ["8.8.8.8", "10.1.2.3", "::ffff:127.0.0.1", "::127.0.0.1", "hello"]) console.log(ip, isBlockedIp(ip))'</code>.
+Only <code>8.8.8.8</code> prints <code>false</code>.</li>
+<li>Open <code>tests/scraping.test.ts</code> and find the test "http://
+connects to the checked IP with the real Host, on every hop (no DNS
+rebinding)". Which URLs does the fake <code>fetch</code> expect, and
+which <code>Host</code> headers does it record?</li>
+</ol>
+<h3 id="official-docs-3">Official docs</h3>
+<ul>
+<li><a href="https://bun.com/docs/runtime/networking/fetch">Bun:
+fetch</a> (<code>redirect</code>, <code>signal</code>)</li>
+<li><a href="https://bun.com/docs/runtime/networking/dns">Bun:
+DNS</a></li>
+<li><a href="https://nodejs.org/api/dns.html">Node.js: dns</a>
+(<code>lookup</code> with <code>all: true</code>)</li>
+<li><a href="https://nodejs.org/api/net.html">Node.js: net</a>
+(<code>BlockList</code>, <code>isIP</code>)</li>
+<li><a
+href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch">MDN:
+Using the Fetch API</a></li>
+</ul>
+<nav class="pager">
+<a class="prev" href="part-3.html">← Part 3: SQLite, the data layer</a>
+<a class="next" href="part-5.html">Part 5: Features on top →</a>
+</nav>
+</main>
+</div>
+</body>
+</html>

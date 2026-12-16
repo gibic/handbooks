@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 6: Testing and running it · Laci API handbook: learn Bun,
+Hono and SQLite</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    background-color: #232629;
+    color: #7a7c7d;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #7a7c7d;  padding-left: 4px; }
+div.sourceCode
+  { color: #cfcfc2; background-color: #232629; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span { color: #cfcfc2; } /* Normal */
+code span.al { color: #95da4c; background-color: #4d1f24; font-weight: bold; } /* Alert */
+code span.an { color: #3f8058; } /* Annotation */
+code span.at { color: #2980b9; } /* Attribute */
+code span.bn { color: #f67400; } /* BaseN */
+code span.bu { color: #7f8c8d; } /* BuiltIn */
+code span.cf { color: #fdbc4b; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #3daee9; } /* Char */
+code span.cn { color: #27aeae; font-weight: bold; } /* Constant */
+code span.co { color: #7a7c7d; } /* Comment */
+code span.cv { color: #7f8c8d; } /* CommentVar */
+code span.do { color: #a43340; } /* Documentation */
+code span.dt { color: #2980b9; } /* DataType */
+code span.dv { color: #f67400; } /* DecVal */
+code span.er { color: #da4453; text-decoration: underline; } /* Error */
+code span.ex { color: #0099ff; font-weight: bold; } /* Extension */
+code span.fl { color: #f67400; } /* Float */
+code span.fu { color: #8e44ad; } /* Function */
+code span.im { color: #27ae60; } /* Import */
+code span.in { color: #c45b00; } /* Information */
+code span.kw { color: #cfcfc2; font-weight: bold; } /* Keyword */
+code span.op { color: #cfcfc2; } /* Operator */
+code span.ot { color: #27ae60; } /* Other */
+code span.pp { color: #27ae60; } /* Preprocessor */
+code span.re { color: #2980b9; background-color: #153042; } /* RegionMarker */
+code span.sc { color: #3daee9; } /* SpecialChar */
+code span.ss { color: #da4453; } /* SpecialString */
+code span.st { color: #f44f4f; } /* String */
+code span.va { color: #27aeae; } /* Variable */
+code span.vs { color: #da4453; } /* VerbatimString */
+code span.wa { color: #da4453; } /* Warning */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="../index.html">← All handbooks</a>
+  <span class="book">Laci API handbook: learn Bun, Hono and
+SQLite</span>
+</header>
+<div class="layout">
+<aside class="sidebar">
+  <nav class="parts" aria-label="Parts">
+    <p class="side-label">Parts</p>
+    <ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="part-1.html">Part 1: Getting started</a></li>
+      <li><a href="part-2.html">Part 2: Hono, the web layer</a></li>
+      <li><a href="part-3.html">Part 3: SQLite, the data layer</a></li>
+      <li><a href="part-4.html">Part 4: Users and security</a></li>
+      <li><a href="part-5.html">Part 5: Features on top</a></li>
+      <li class="current"><a href="part-6.html">Part 6: Testing and
+running it</a></li>
+      <li><a href="appendices.html">Appendices</a></li>
+    </ul>
+  </nav>
+  <nav class="toc" aria-label="On this page">
+    <p class="side-label">On this page</p>
+<ul>
+<li><a href="#part-6-testing-and-running-it"
+id="toc-part-6-testing-and-running-it">Part 6: Testing and running
+it</a>
+<ul>
+<li><a href="#chapter-21-testing-with-bun-test"
+id="toc-chapter-21-testing-with-bun-test">Chapter 21: Testing with bun
+test</a></li>
+<li><a href="#chapter-22-running-it-for-real"
+id="toc-chapter-22-running-it-for-real">Chapter 22: Running it for
+real</a></li>
+</ul></li>
+</ul>
+  </nav>
+</aside>
+<main class="content">
+<h1 id="part-6-testing-and-running-it">Part 6: Testing and running
+it</h1>
+<h2 id="chapter-21-testing-with-bun-test">Chapter 21: Testing with bun
+test</h2>
+<p>laci-api has 202 tests on main, and they run with no server, no
+database file and no internet. This chapter shows how. The test files
+are in <code>tests/</code>: one per area (<code>auth</code>,
+<code>bookmarks</code>, <code>tags</code>, <code>import</code>,
+<code>scraping</code>, <code>app</code>) plus <code>helpers.ts</code>,
+which every file shares. Commit 7999ea6 split the tests into these files
+and added the helpers, and every later feature came with its own
+tests.</p>
+<h3 id="the-shape-of-a-test">The shape of a test</h3>
+<p>The smallest file, <code>tests/tags.test.ts</code>, shows the whole
+pattern:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> { describe<span class="op">,</span> expect<span class="op">,</span> test } <span class="im">from</span> <span class="st">&quot;bun:test&quot;</span><span class="op">;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> { testApp<span class="op">,</span> signIn<span class="op">,</span> post<span class="op">,</span> quiet } <span class="im">from</span> <span class="st">&quot;./helpers&quot;</span><span class="op">;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">describe</span>(<span class="st">&quot;tags&quot;</span><span class="op">,</span> () <span class="kw">=&gt;</span> {</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">test</span>(<span class="st">&quot;GET /api/tags: counts, sorted by name, only your own&quot;</span><span class="op">,</span> <span class="kw">async</span> () <span class="kw">=&gt;</span> {</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> app <span class="op">=</span> <span class="fu">testApp</span>()<span class="op">;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> a <span class="op">=</span> <span class="cf">await</span> <span class="fu">signIn</span>(app)<span class="op">;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> b <span class="op">=</span> <span class="cf">await</span> <span class="fu">signIn</span>(app)<span class="op">;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">await</span> <span class="fu">post</span>(app<span class="op">,</span> a<span class="op">,</span> { url<span class="op">:</span> <span class="st">&quot;https://1.com&quot;</span><span class="op">,</span> title<span class="op">:</span> <span class="st">&quot;1&quot;</span><span class="op">,</span> tags<span class="op">:</span> [<span class="st">&quot;b&quot;</span><span class="op">,</span> <span class="st">&quot;a&quot;</span>] })<span class="op">;</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">await</span> <span class="fu">post</span>(app<span class="op">,</span> a<span class="op">,</span> { url<span class="op">:</span> <span class="st">&quot;https://2.com&quot;</span><span class="op">,</span> title<span class="op">:</span> <span class="st">&quot;2&quot;</span><span class="op">,</span> tags<span class="op">:</span> [<span class="st">&quot;a&quot;</span>] })<span class="op">;</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">await</span> <span class="fu">post</span>(app<span class="op">,</span> b<span class="op">,</span> { url<span class="op">:</span> <span class="st">&quot;https://3.com&quot;</span><span class="op">,</span> title<span class="op">:</span> <span class="st">&quot;3&quot;</span><span class="op">,</span> tags<span class="op">:</span> [<span class="st">&quot;z&quot;</span><span class="op">,</span> <span class="st">&quot;a&quot;</span>] })<span class="op">;</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> res <span class="op">=</span> <span class="cf">await</span> app<span class="op">.</span><span class="fu">request</span>(<span class="st">&quot;/api/tags&quot;</span><span class="op">,</span> { headers<span class="op">:</span> a })<span class="op">;</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> { tags } <span class="op">=</span> (<span class="cf">await</span> res<span class="op">.</span><span class="fu">json</span>()) <span class="im">as</span> {</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>      tags<span class="op">:</span> { name<span class="op">:</span> <span class="dt">string</span><span class="op">;</span> count<span class="op">:</span> <span class="dt">number</span> }[]<span class="op">;</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    }<span class="op">;</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">expect</span>(tags<span class="op">.</span><span class="fu">map</span>(({ name<span class="op">,</span> count }) <span class="kw">=&gt;</span> ({ name<span class="op">,</span> count })))<span class="op">.</span><span class="fu">toEqual</span>([</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>      { name<span class="op">:</span> <span class="st">&quot;a&quot;</span><span class="op">,</span> count<span class="op">:</span> <span class="dv">2</span> }<span class="op">,</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>      { name<span class="op">:</span> <span class="st">&quot;b&quot;</span><span class="op">,</span> count<span class="op">:</span> <span class="dv">1</span> }<span class="op">,</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    ])<span class="op">;</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span></code></pre></div>
+<p><code>bun:test</code> is built into Bun, so there's nothing to
+install. <code>describe</code> groups tests, <code>test</code> is one
+test, and <code>expect(...).toEqual(...)</code> checks a result. If
+you've used Jest or Vitest, this will look familiar; Bun's test runner
+uses the same names.</p>
+<p>Read the test name: "counts, sorted by name, only your own". The test
+proves three things at once: user <code>a</code> sees counts, sorted,
+and never sees user <code>b</code>'s tag <code>z</code>. A good test
+name says what should be true.</p>
+<h3 id="no-server-needed-apprequest">No server needed: app.request</h3>
+<p><code>app.request("/api/tags", { headers: a })</code> sends a request
+straight into the Hono app, as if it came over the network, and returns
+a normal <code>Response</code>. No port, no <code>Bun.serve</code>. This
+works because <code>createApp</code> (Chapter 4) returns the app without
+starting it; only <code>src/index.ts</code> starts a server.</p>
+<h3 id="a-fresh-database-for-every-test">A fresh database for every
+test</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">const</span> testAppWithDb <span class="op">=</span> (</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  net<span class="op">:</span> NetDeps <span class="op">=</span> <span class="fu">fakeNet</span>()<span class="op">,</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  scrapeTimeoutMs<span class="op">?:</span> <span class="dt">number</span><span class="op">,</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  trustedProxy<span class="op">?:</span> TrustedProxy<span class="op">,</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>) <span class="kw">=&gt;</span> {</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> db <span class="op">=</span> <span class="fu">createDb</span>(<span class="st">&quot;:memory:&quot;</span>)<span class="op">;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">migrate</span>(db<span class="op">,</span> { migrationsFolder<span class="op">:</span> <span class="st">&quot;./drizzle&quot;</span> })<span class="op">;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> app <span class="op">=</span> <span class="fu">createApp</span>({</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    db<span class="op">,</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    jwtSecret<span class="op">:</span> SECRET<span class="op">,</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    net<span class="op">,</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    scrapeTimeoutMs<span class="op">,</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    trustedProxy<span class="op">,</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> { app<span class="op">,</span> db }<span class="op">;</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>}<span class="op">;</span></span></code></pre></div>
+<p><code>":memory:"</code> is a special SQLite name: the database lives
+in memory and disappears when the test ends. Each test calls
+<code>testApp()</code> and gets its own empty database, with the real
+migrations applied (Chapter 11). Tests can't leak data into each other,
+so there's no need for <code>beforeEach</code> cleanup hooks. That's the
+payoff of passing <code>db</code> into <code>createApp</code> instead of
+importing a global one.</p>
+<h3 id="a-fake-internet">A fake internet</h3>
+<p>The metadata and SSRF code (Chapters 17 and 18) would normally reach
+real websites. The tests pass fakes through <code>NetDeps</code>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// A fake DNS: names not in the table resolve to a public address.</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">function</span> <span class="fu">fakeLookup</span>(</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  table<span class="op">:</span> <span class="bu">Record</span><span class="op">&lt;</span><span class="dt">string</span><span class="op">,</span> <span class="dt">string</span>[]<span class="op">&gt;</span> <span class="op">=</span> {}<span class="op">,</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>)<span class="op">:</span> NetDeps[<span class="st">&quot;lookup&quot;</span>] {</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">// A fake fetch that answers by exact URL. Anything else is a test bug, so it throws.</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co">// A Response body can be read once: use a function to answer the same URL twice.</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co">// `calls` records every URL that was requested, in order.</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">function</span> <span class="fu">fakeFetch</span>(routes<span class="op">:</span> <span class="bu">Record</span><span class="op">&lt;</span><span class="dt">string</span><span class="op">,</span> FakeAnswer<span class="op">&gt;</span> <span class="op">=</span> {}) {</span></code></pre></div>
+<p>A test lists the pages it expects, with small helpers like
+<code>html("&lt;title&gt;New&lt;/title&gt;")</code> and
+<code>redirect("https://new.com/page")</code>, and then checks
+<code>fetch.calls</code> to see exactly which URLs the code asked for.
+Because unknown URLs throw, a test can't quietly hit the real
+internet.</p>
+<h3 id="helpers-that-read-like-sentences">Helpers that read like
+sentences</h3>
+<div class="sourceCode" id="cb5"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Registers a fresh user and returns the Authorization header for them.</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">async</span> <span class="kw">function</span> <span class="fu">signIn</span>(app<span class="op">:</span> App)<span class="op">:</span> <span class="bu">Promise</span><span class="op">&lt;</span><span class="bu">Record</span><span class="op">&lt;</span><span class="dt">string</span><span class="op">,</span> <span class="dt">string</span><span class="op">&gt;&gt;</span> {</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> email <span class="op">=</span> <span class="vs">`user</span><span class="sc">${</span><span class="op">++</span>userCount<span class="sc">}</span><span class="vs">@example.com`</span><span class="op">;</span></span></code></pre></div>
+<p><code>signIn</code>, <code>post</code> and <code>send</code> hide the
+repeated setup, so each test shows only what it is about.
+<code>quiet()</code> silences <code>console.error</code> for tests that
+expect an error to be logged:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">const</span> quiet <span class="op">=</span> () <span class="kw">=&gt;</span> <span class="fu">spyOn</span>(<span class="bu">console</span><span class="op">,</span> <span class="st">&quot;error&quot;</span>)<span class="op">.</span><span class="fu">mockImplementation</span>(() <span class="kw">=&gt;</span> {})<span class="op">;</span></span></code></pre></div>
+<h3 id="mocks-making-a-rare-timing-happen-on-purpose">Mocks: making a
+rare timing happen on purpose</h3>
+<p><code>spyOn</code> replaces a function for one test.
+<code>tests/auth.test.ts</code> uses it to recreate a race that would be
+almost impossible to hit by hand, a "log out everywhere" landing while a
+password is being checked:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> verify <span class="op">=</span> Bun<span class="op">.</span><span class="at">password</span><span class="op">.</span><span class="at">verify</span><span class="op">;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">// Like a log out everywhere landing while the password is checked.</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">spyOn</span>(Bun<span class="op">.</span><span class="at">password</span><span class="op">,</span> <span class="st">&quot;verify&quot;</span>)<span class="op">.</span><span class="fu">mockImplementation</span>(<span class="kw">async</span> (password<span class="op">,</span> hash) <span class="kw">=&gt;</span> {</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  db<span class="op">.</span><span class="at">$client</span><span class="op">.</span><span class="fu">run</span>(<span class="st">&quot;update users set token_version = token_version + 1 where id = ?&quot;</span><span class="op">,</span> [u<span class="op">.</span><span class="at">id</span>])<span class="op">;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">verify</span>(password<span class="op">,</span> hash)<span class="op">;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<p>The fake <code>verify</code> bumps <code>token_version</code>
+(Chapter 15) and then calls the real one. The test checks that the
+request answers 401 and changes nothing. In a <code>finally</code>
+block, <code>mock.restore()</code> puts the real function back, even if
+the test fails.</p>
+<h3 id="one-test-many-inputs-testeach">One test, many inputs:
+test.each</h3>
+<div class="sourceCode" id="cb8"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>test<span class="op">.</span><span class="fu">each</span>([</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  [<span class="st">&quot;change password&quot;</span><span class="op">,</span> <span class="st">&quot;POST&quot;</span><span class="op">,</span> <span class="st">&quot;/api/auth/password&quot;</span><span class="op">,</span> { current_password<span class="op">:</span> <span class="st">&quot;password123&quot;</span><span class="op">,</span> new_password<span class="op">:</span> <span class="st">&quot;new-password-456&quot;</span> }]<span class="op">,</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  [<span class="st">&quot;delete account&quot;</span><span class="op">,</span> <span class="st">&quot;DELETE&quot;</span><span class="op">,</span> <span class="st">&quot;/api/auth/me&quot;</span><span class="op">,</span> { password<span class="op">:</span> <span class="st">&quot;password123&quot;</span> }]<span class="op">,</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>])(<span class="st">&quot;a version bump during the password check → %s answers 401 and changes nothing&quot;</span><span class="op">,</span> <span class="kw">async</span> (_<span class="op">,</span> method<span class="op">,</span> path<span class="op">,</span> body) <span class="kw">=&gt;</span> {</span></code></pre></div>
+<p><code>test.each</code> runs the same test for every row, and
+<code>%s</code> in the name is replaced by the row's first value. That's
+one reason the test count (202) is higher than the number of
+<code>test(</code> lines.</p>
+<h3 id="try-it">Try it</h3>
+<ol type="1">
+<li>Install the packages once (<code>bun install</code>), then run
+<code>bun test</code>. Then run only one file:
+<code>bun test tests/tags.test.ts</code>. Then only tests whose name
+matches: <code>bun test -t "only your own"</code>.</li>
+<li>Break something on purpose: in <code>src/routes/tags.ts</code>,
+change <code>asc(tags.name)</code> to <code>desc(tags.name)</code> (and
+the import), run <code>bun test tests/tags.test.ts</code>, read the
+failure, then undo the change.</li>
+<li>Write your own test in <code>tests/tags.test.ts</code>: a user with
+no bookmarks gets <code>{ tags: [] }</code>. Use <code>testApp()</code>,
+<code>signIn()</code> and <code>app.request()</code>.</li>
+</ol>
+<h3 id="official-docs">Official docs</h3>
+<ul>
+<li><a href="https://bun.com/docs/test">Bun: Test runner</a></li>
+<li><a href="https://bun.com/docs/test/writing-tests">Bun: Writing
+tests</a> (<code>test.each</code>)</li>
+<li><a href="https://bun.com/docs/test/mocks">Bun: Mocks</a>
+(<code>spyOn</code>, <code>mock.restore</code>)</li>
+<li><a href="https://bun.com/docs/test/lifecycle">Bun: Lifecycle
+hooks</a> (<code>beforeEach</code>, which laci-api doesn't need)</li>
+<li><a href="https://hono.dev/docs/guides/testing">Hono: Testing
+guide</a> (<code>app.request</code>)</li>
+<li><a href="https://hono.dev/docs/helpers/testing">Hono: Testing
+helper</a> (<code>testClient</code>, a typed alternative to
+<code>app.request</code>)</li>
+</ul>
+<h2 id="chapter-22-running-it-for-real">Chapter 22: Running it for
+real</h2>
+<p>The last step is to run laci-api somewhere other people can use it.
+This chapter goes through what the repo already does for you, the
+settings you must choose, and the few things to understand about SQLite
+once real data is in it.</p>
+<h3 id="start-dev-and-migrate">Start, dev and migrate</h3>
+<p><code>package.json</code> has four scripts:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="er">&quot;scripts&quot;:</span> <span class="fu">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;migrate&quot;</span><span class="fu">:</span> <span class="st">&quot;bun src/db/migrate.ts&quot;</span><span class="fu">,</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;start&quot;</span><span class="fu">:</span> <span class="st">&quot;bun run migrate &amp;&amp; bun src/index.ts&quot;</span><span class="fu">,</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;dev&quot;</span><span class="fu">:</span> <span class="st">&quot;bun run migrate &amp;&amp; bun --watch src/index.ts&quot;</span><span class="fu">,</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;test&quot;</span><span class="fu">:</span> <span class="st">&quot;bun test&quot;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p><code>start</code> always runs the migrations first, then the server.
+So deploying a new version is: copy the code, <code>bun install</code>,
+<code>bun run start</code>. The migration script (Chapter 11) creates
+the <code>data/</code> folder if needed, applies any new migrations,
+runs the one-time URL fix, and prints what it did:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (path <span class="op">!==</span> <span class="st">&quot;:memory:&quot;</span>) {</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mkdirSync</span>(<span class="fu">dirname</span>(path)<span class="op">,</span> { recursive<span class="op">:</span> <span class="kw">true</span> })<span class="op">;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> db <span class="op">=</span> <span class="fu">createDb</span>(path)<span class="op">;</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="fu">migrate</span>(db<span class="op">,</span> { migrationsFolder<span class="op">:</span> <span class="st">&quot;./drizzle&quot;</span> })<span class="op">;</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> fixed <span class="op">=</span> <span class="fu">normalizeStoredUrls</span>(db)<span class="op">;</span></span></code></pre></div>
+<p><code>if (import.meta.main)</code> around it means "only when this
+file is run directly". The tests import <code>normalizeStoredUrls</code>
+from the same file without running a migration.</p>
+<p><code>dev</code> adds <code>--watch</code>, which restarts the server
+whenever you save a file. Use <code>dev</code> on your laptop and
+<code>start</code> on a server.</p>
+<h3 id="settings-come-from-the-environment">Settings come from the
+environment</h3>
+<p>The README lists every setting:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Default</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>JWT_SECRET</code></td>
+<td>(required)</td>
+<td>at least 32 characters</td>
+</tr>
+<tr class="even">
+<td><code>DATABASE_URL</code></td>
+<td><code>./data/laci.db</code></td>
+<td>SQLite file path</td>
+</tr>
+<tr class="odd">
+<td><code>PORT</code></td>
+<td><code>3000</code></td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>TRUSTED_PROXY</code></td>
+<td>(off)</td>
+<td>proxy IPs or CIDR ranges, comma-separated</td>
+</tr>
+<tr class="odd">
+<td><code>TRUSTED_PROXY_HEADER</code></td>
+<td><code>X-Forwarded-For</code></td>
+<td>header that carries the client IP; needs the above</td>
+</tr>
+<tr class="even">
+<td><code>API_URL</code></td>
+<td><code>http://localhost:3000</code></td>
+<td>used only by the CLI client</td>
+</tr>
+</tbody>
+</table>
+<p>Bun reads a <code>.env</code> file in the project folder by itself,
+so you can put these there instead of typing them each time.
+<code>.env</code> must never be committed: it holds your secret.
+<code>src/env.ts</code> checks them all with Zod at startup (Chapter 6)
+and stops with a clear list of problems:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="op">!</span>result<span class="op">.</span><span class="at">success</span>) {</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> problems <span class="op">=</span> result<span class="op">.</span><span class="at">error</span><span class="op">.</span><span class="at">issues</span><span class="op">.</span><span class="fu">map</span>(</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    (i) <span class="kw">=&gt;</span> <span class="vs">`- </span><span class="sc">${</span>i<span class="op">.</span><span class="at">path</span><span class="op">.</span><span class="fu">join</span>(<span class="st">&quot;.&quot;</span>)<span class="sc">}</span><span class="vs">: </span><span class="sc">${</span>i<span class="op">.</span><span class="at">message</span><span class="sc">}</span><span class="vs">`</span><span class="op">,</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  )<span class="op">;</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="bu">console</span><span class="op">.</span><span class="fu">error</span>(<span class="vs">`Invalid environment variables: </span><span class="sc">\n${</span>problems<span class="op">.</span><span class="fu">join</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)<span class="sc">}</span><span class="vs">`</span>)<span class="op">;</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="bu">process</span><span class="op">.</span><span class="fu">exit</span>(<span class="dv">1</span>)<span class="op">;</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>Failing at startup is a feature. A server that starts with a missing
+secret and breaks on the first login is much harder to debug.</p>
+<h3 id="choosing-a-jwt-secret">Choosing a JWT secret</h3>
+<p><code>JWT_SECRET</code> signs every token (Chapter 15). Anyone who
+knows it can make a token for any user. Generate a long random one, for
+example with <code>openssl rand -base64 48</code>, keep it only in the
+server's environment or <code>.env</code>, and never reuse the example
+value from a tutorial. Changing it later logs everyone out, because old
+tokens no longer verify.</p>
+<h3 id="behind-a-reverse-proxy">Behind a reverse proxy</h3>
+<p>On a real server you'll usually put Nginx, Caddy or Cloudflare in
+front, to handle HTTPS. Then every request reaches laci-api from the
+proxy's address, and the per-IP login limit (Chapter 16) would treat all
+users as one client. The README's advice:</p>
+<blockquote>
+<p>set <code>TRUSTED_PROXY</code> to the proxy's addresses, for example
+<code>TRUSTED_PROXY=127.0.0.1,::1</code> when Nginx runs on the same
+machine.</p>
+</blockquote>
+<p>For Cloudflare, list its IP ranges and set
+<code>TRUSTED_PROXY_HEADER=CF-Connecting-IP</code>. Leave
+<code>TRUSTED_PROXY</code> unset when clients connect directly;
+otherwise anyone could send a fake header.</p>
+<h3 id="one-process">One process</h3>
+<p>The rate limiters (Chapter 16) keep their counts in memory. That's
+simple and fast, with two results you should know: restarting the server
+resets the counts, and if you started two copies of laci-api, each would
+count separately. Run one process. With SQLite on one machine, that is
+the natural setup anyway.</p>
+<h3 id="sqlite-in-production">SQLite in production</h3>
+<p>SQLite is a file, not a separate server. The SQLite team's own page
+on when to use it says it works well as the database for most low to
+medium traffic websites, and lists when a client/server database is the
+better fit (for example, many machines writing to the same data over a
+network).</p>
+<p>Remember the pragmas from Chapter 8:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>client<span class="op">.</span><span class="fu">run</span>(<span class="st">&quot;PRAGMA foreign_keys = ON&quot;</span>)<span class="op">;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>client<span class="op">.</span><span class="fu">run</span>(<span class="st">&quot;PRAGMA journal_mode = WAL&quot;</span>)<span class="op">;</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>client<span class="op">.</span><span class="fu">run</span>(<span class="st">&quot;PRAGMA busy_timeout = 5000&quot;</span>)<span class="op">;</span></span></code></pre></div>
+<p>With <strong>WAL</strong> (write-ahead logging), new changes first go
+into a second file, <code>laci.db-wal</code>, next to
+<code>laci.db</code>, and SQLite also keeps a small
+<code>laci.db-shm</code> file. Two practical results:</p>
+<ul>
+<li><strong>Keep the three files together.</strong> Don't delete the
+<code>-wal</code> file; it can hold changes not yet moved into
+<code>laci.db</code>.</li>
+<li><strong>Back up with SQLite, not with a plain file copy while the
+server runs.</strong> A copy of <code>laci.db</code> alone can miss
+what's in the <code>-wal</code> file. The <code>sqlite3</code>
+command-line tool can make a consistent copy:
+<code>sqlite3 data/laci.db ".backup backup.db"</code>.</li>
+</ul>
+<p>The <code>data/</code> folder is in <code>.gitignore</code>, so your
+database never ends up on GitHub.</p>
+<h3 id="a-checklist-before-you-share-the-url">A checklist before you
+share the URL</h3>
+<ol type="1">
+<li><code>bun install</code>, then <code>bun test</code> passes.</li>
+<li>A long random <code>JWT_SECRET</code> is set, and <code>.env</code>
+is not committed.</li>
+<li>HTTPS is handled by the proxy, and <code>TRUSTED_PROXY</code>
+matches it.</li>
+<li><code>bun run start</code> prints "Migrations applied to ..." and
+"Listening on ...".</li>
+<li><code>GET /api/health</code> answers
+<code>{ "ok": true }</code>.</li>
+<li>You have a backup plan for <code>data/laci.db</code>.</li>
+</ol>
+<h3 id="try-it-1">Try it</h3>
+<ol type="1">
+<li>Start the server with a short secret:
+<code>JWT_SECRET=short bun run start</code>. Read the error, then start
+it with a 32-character secret.</li>
+<li>Run <code>bun run dev</code>, save a bookmark, then look in
+<code>data/</code> with <code>ls -l data/</code>. Which files are
+there?</li>
+<li>Make a backup with
+<code>sqlite3 data/laci.db ".backup backup.db"</code> (install the
+<code>sqlite3</code> tool first if you don't have it), then open it with
+<code>sqlite3 backup.db "select count(*) from bookmarks"</code>.</li>
+</ol>
+<h3 id="official-docs-1">Official docs</h3>
+<ul>
+<li><a href="https://bun.com/docs/runtime/environment-variables">Bun:
+Environment variables</a> (<code>.env</code> loading)</li>
+<li><a href="https://www.sqlite.org/wal.html">SQLite: Write-Ahead
+Logging</a></li>
+<li><a href="https://www.sqlite.org/whentouse.html">SQLite: Appropriate
+uses for SQLite</a></li>
+</ul>
+<nav class="pager">
+<a class="prev" href="part-5.html">← Part 5: Features on top</a>
+<a class="next" href="appendices.html">Appendices →</a>
+</nav>
+</main>
+</div>
+</body>
+</html>

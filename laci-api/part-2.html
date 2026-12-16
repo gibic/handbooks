@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 2: Hono, the web layer · Laci API handbook: learn Bun, Hono
+and SQLite</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    background-color: #232629;
+    color: #7a7c7d;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #7a7c7d;  padding-left: 4px; }
+div.sourceCode
+  { color: #cfcfc2; background-color: #232629; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span { color: #cfcfc2; } /* Normal */
+code span.al { color: #95da4c; background-color: #4d1f24; font-weight: bold; } /* Alert */
+code span.an { color: #3f8058; } /* Annotation */
+code span.at { color: #2980b9; } /* Attribute */
+code span.bn { color: #f67400; } /* BaseN */
+code span.bu { color: #7f8c8d; } /* BuiltIn */
+code span.cf { color: #fdbc4b; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #3daee9; } /* Char */
+code span.cn { color: #27aeae; font-weight: bold; } /* Constant */
+code span.co { color: #7a7c7d; } /* Comment */
+code span.cv { color: #7f8c8d; } /* CommentVar */
+code span.do { color: #a43340; } /* Documentation */
+code span.dt { color: #2980b9; } /* DataType */
+code span.dv { color: #f67400; } /* DecVal */
+code span.er { color: #da4453; text-decoration: underline; } /* Error */
+code span.ex { color: #0099ff; font-weight: bold; } /* Extension */
+code span.fl { color: #f67400; } /* Float */
+code span.fu { color: #8e44ad; } /* Function */
+code span.im { color: #27ae60; } /* Import */
+code span.in { color: #c45b00; } /* Information */
+code span.kw { color: #cfcfc2; font-weight: bold; } /* Keyword */
+code span.op { color: #cfcfc2; } /* Operator */
+code span.ot { color: #27ae60; } /* Other */
+code span.pp { color: #27ae60; } /* Preprocessor */
+code span.re { color: #2980b9; background-color: #153042; } /* RegionMarker */
+code span.sc { color: #3daee9; } /* SpecialChar */
+code span.ss { color: #da4453; } /* SpecialString */
+code span.st { color: #f44f4f; } /* String */
+code span.va { color: #27aeae; } /* Variable */
+code span.vs { color: #da4453; } /* VerbatimString */
+code span.wa { color: #da4453; } /* Warning */
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="../index.html">← All handbooks</a>
+  <span class="book">Laci API handbook: learn Bun, Hono and
+SQLite</span>
+</header>
+<div class="layout">
+<aside class="sidebar">
+  <nav class="parts" aria-label="Parts">
+    <p class="side-label">Parts</p>
+    <ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="part-1.html">Part 1: Getting started</a></li>
+      <li class="current"><a href="part-2.html">Part 2: Hono, the web
+layer</a></li>
+      <li><a href="part-3.html">Part 3: SQLite, the data layer</a></li>
+      <li><a href="part-4.html">Part 4: Users and security</a></li>
+      <li><a href="part-5.html">Part 5: Features on top</a></li>
+      <li><a href="part-6.html">Part 6: Testing and running it</a></li>
+      <li><a href="appendices.html">Appendices</a></li>
+    </ul>
+  </nav>
+  <nav class="toc" aria-label="On this page">
+    <p class="side-label">On this page</p>
+<ul>
+<li><a href="#part-2-hono-the-web-layer"
+id="toc-part-2-hono-the-web-layer">Part 2: Hono, the web layer</a>
+<ul>
+<li><a href="#chapter-3-your-first-hono-server"
+id="toc-chapter-3-your-first-hono-server">Chapter 3: Your first Hono
+server</a></li>
+<li><a href="#chapter-4-structuring-an-app-sub-apps-and-dependencies"
+id="toc-chapter-4-structuring-an-app-sub-apps-and-dependencies">Chapter
+4: Structuring an app: sub-apps and dependencies</a></li>
+<li><a href="#chapter-5-middleware"
+id="toc-chapter-5-middleware">Chapter 5: Middleware</a></li>
+<li><a href="#chapter-6-checking-input-with-zod"
+id="toc-chapter-6-checking-input-with-zod">Chapter 6: Checking input
+with Zod</a></li>
+<li><a href="#chapter-7-errors-that-are-safe-to-show"
+id="toc-chapter-7-errors-that-are-safe-to-show">Chapter 7: Errors that
+are safe to show</a></li>
+</ul></li>
+</ul>
+  </nav>
+</aside>
+<main class="content">
+<h1 id="part-2-hono-the-web-layer">Part 2: Hono, the web layer</h1>
+<h2 id="chapter-3-your-first-hono-server">Chapter 3: Your first Hono
+server</h2>
+<p>A web server is a function that takes a request and returns a
+response. Bun listens on a port and calls that function for every
+request; Hono helps you write the function by matching paths to small
+handlers.</p>
+<h3 id="the-first-commit">The first commit</h3>
+<p>laci-api started as eight lines. Check them out with
+<code>git show 7cfc8b6:src/index.ts</code>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> { Hono } <span class="im">from</span> <span class="st">&quot;hono&quot;</span><span class="op">;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> app <span class="op">=</span> <span class="kw">new</span> <span class="fu">Hono</span>()</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>app<span class="op">.</span><span class="fu">get</span>(<span class="st">&#39;/health&#39;</span><span class="op">,</span> (c) <span class="kw">=&gt;</span> c<span class="op">.</span><span class="fu">json</span>({ ok<span class="op">:</span> <span class="kw">true</span> }))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>Bun<span class="op">.</span><span class="fu">serve</span>({ port<span class="op">:</span> <span class="dv">3000</span><span class="op">,</span> fetch<span class="op">:</span> app<span class="op">.</span><span class="at">fetch</span> })</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="bu">console</span><span class="op">.</span><span class="fu">log</span>(<span class="st">&#39;Listening on http://localhost:3000&#39;</span>)</span></code></pre></div>
+<ul>
+<li><code>new Hono()</code> makes an app.</li>
+<li><code>app.get('/health', handler)</code> says: when a
+<code>GET</code> request comes for <code>/health</code>, run this
+handler.</li>
+<li>The handler gets <code>c</code>, the <strong>Context</strong>. It
+holds the request and has helpers to build the response.
+<code>c.json({ ok: true })</code> makes a response with a JSON body and
+status 200.</li>
+<li><code>Bun.serve</code> opens port 3000 and hands every request to
+<code>app.fetch</code>. That is the whole link between Bun and Hono:
+Hono's app is just a <code>fetch</code> function that takes a
+<code>Request</code> and returns a <code>Response</code>.</li>
+</ul>
+<h3 id="the-same-route-today">The same route today</h3>
+<p>The health route now lives in <code>src/app.ts</code> and does real
+work:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="fu">get</span>(<span class="st">&quot;/api/health&quot;</span><span class="op">,</span> (c) <span class="kw">=&gt;</span> {</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="co">// select 1 alone never reads the file; this throws if the DB or its tables are broken</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  deps<span class="op">.</span><span class="at">db</span><span class="op">.</span><span class="at">$client</span><span class="op">.</span><span class="fu">query</span>(<span class="st">&quot;select 1 from users limit 1&quot;</span>)<span class="op">.</span><span class="fu">get</span>()<span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> c<span class="op">.</span><span class="fu">json</span>({ ok<span class="op">:</span> <span class="kw">true</span> }<span class="op">,</span> <span class="dv">200</span>)<span class="op">;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div>
+<p>Two things changed. The route asks the database a tiny question, so
+<code>/api/health</code> fails when the database is broken, which is
+what a health check is for. And the status is written out:
+<code>c.json(body, 200)</code>. Writing the status helps the typed
+client in Chapter 20 know exactly what each route can answer.</p>
+<p>The call to <code>Bun.serve</code> changed too:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> server <span class="op">=</span> Bun<span class="op">.</span><span class="fu">serve</span>({</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  port<span class="op">:</span> env<span class="op">.</span><span class="at">PORT</span><span class="op">,</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  fetch<span class="op">:</span> (req<span class="op">,</span> server) <span class="kw">=&gt;</span> app<span class="op">.</span><span class="fu">fetch</span>(req<span class="op">,</span> { server })<span class="op">,</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<p>Bun passes its <code>server</code> object as a second argument.
+laci-api hands it to Hono as the app's environment, so the rate limiter
+can later ask <code>server.requestIP(req)</code> for the caller's
+address (Chapter 16).</p>
+<h3 id="a-route-with-a-database-query">A route with a database
+query</h3>
+<p><code>src/routes/tags.ts</code> is the shortest real route file. It
+answers <code>GET /api/tags</code> with each tag and how many bookmarks
+use it:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">const</span> tagRoutes <span class="op">=</span> (deps<span class="op">:</span> AppDeps) <span class="kw">=&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">new</span> <span class="fu">Hono</span><span class="op">&lt;</span>AppEnv<span class="op">&gt;</span>()<span class="op">.</span><span class="fu">get</span>(<span class="st">&quot;/&quot;</span><span class="op">,</span> <span class="fu">requireAuth</span>(deps)<span class="op">,</span> <span class="kw">async</span> (c) <span class="kw">=&gt;</span> {</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> rows <span class="op">=</span> <span class="cf">await</span> deps<span class="op">.</span><span class="at">db</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>      <span class="op">.</span><span class="fu">select</span>({</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        id<span class="op">:</span> tags<span class="op">.</span><span class="at">id</span><span class="op">,</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        name<span class="op">:</span> tags<span class="op">.</span><span class="at">name</span><span class="op">,</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        count<span class="op">:</span> <span class="fu">count</span>(bookmarkTags<span class="op">.</span><span class="at">bookmarkId</span>)<span class="op">,</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>      })</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>      <span class="op">.</span><span class="fu">from</span>(tags)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>      <span class="op">.</span><span class="fu">leftJoin</span>(bookmarkTags<span class="op">,</span> <span class="fu">eq</span>(bookmarkTags<span class="op">.</span><span class="at">tagId</span><span class="op">,</span> tags<span class="op">.</span><span class="at">id</span>))</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>      <span class="op">.</span><span class="fu">where</span>(<span class="fu">eq</span>(tags<span class="op">.</span><span class="at">userId</span><span class="op">,</span> c<span class="op">.</span><span class="fu">get</span>(<span class="st">&quot;userId&quot;</span>)))</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>      <span class="op">.</span><span class="fu">groupBy</span>(tags<span class="op">.</span><span class="at">id</span>)</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>      <span class="op">.</span><span class="fu">orderBy</span>(<span class="fu">asc</span>(tags<span class="op">.</span><span class="at">name</span>))<span class="op">;</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> c<span class="op">.</span><span class="fu">json</span>({ tags<span class="op">:</span> rows }<span class="op">,</span> <span class="dv">200</span>)<span class="op">;</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span></code></pre></div>
+<p>For now, notice the shape: a path, then
+<code>requireAuth(deps)</code> (a middleware that checks the login,
+Chapter 5 and 15), then the handler. The query in the middle is Chapter
+12's job.</p>
+<h3 id="other-ways-to-answer">Other ways to answer</h3>
+<p>The Context has a helper for each kind of response. laci-api uses
+these:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Helper</th>
+<th>Used for</th>
+<th>Example in the repo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>c.json(body, status)</code></td>
+<td>Almost every route</td>
+<td><code>return c.json({ bookmark }, 201)</code></td>
+</tr>
+<tr class="even">
+<td><code>c.body(null, 204)</code></td>
+<td>Success with nothing to send</td>
+<td><code>POST /api/auth/logout-all</code></td>
+</tr>
+<tr class="odd">
+<td><code>c.header(name, value)</code></td>
+<td>Adding a response header</td>
+<td><code>X-Request-Id</code> in Chapter 5</td>
+</tr>
+</tbody>
+</table>
+<h3 id="try-it">Try it</h3>
+<ol type="1">
+<li>Make an empty folder, run <code>bun init -y</code> and
+<code>bun add hono</code> in it, and paste the eight-line first commit
+into <code>index.ts</code>. Run <code>bun index.ts</code> and open
+<code>http://localhost:3000/health</code>.</li>
+<li>Add a second route,
+<code>app.get('/hello/:name', (c) =&gt; c.json({ hi: c.req.param('name') }))</code>,
+and call <code>/hello/gin</code>.</li>
+<li>Call <code>/nope</code>. Hono answers 404 by itself. Chapter 7 shows
+how laci-api changes that answer.</li>
+</ol>
+<h3 id="official-docs">Official docs</h3>
+<ul>
+<li><a href="https://hono.dev/docs/getting-started/bun">Hono: Getting
+started with Bun</a></li>
+<li><a href="https://hono.dev/docs/api/hono">Hono: App</a></li>
+<li><a href="https://hono.dev/docs/api/routing">Hono: Routing</a></li>
+<li><a href="https://hono.dev/docs/api/context">Hono: Context</a></li>
+<li><a href="https://bun.com/docs/runtime/http/server">Bun: HTTP
+server</a></li>
+</ul>
+<h2 id="chapter-4-structuring-an-app-sub-apps-and-dependencies">Chapter
+4: Structuring an app: sub-apps and dependencies</h2>
+<p>One file with every route gets hard to read fast. laci-api splits the
+app into a few small Hono apps, one per group of routes, and joins them
+in one place. It also builds the app with a function instead of a global
+variable, so tests can build their own copy.</p>
+<h3 id="a-factory-instead-of-a-global">A factory instead of a
+global</h3>
+<p>In commit 1514317 the app moved out of <code>src/index.ts</code> into
+a function in <code>src/app.ts</code>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">function</span> <span class="fu">createApp</span>(deps<span class="op">:</span> AppDeps) {</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> app <span class="op">=</span> <span class="kw">new</span> <span class="fu">Hono</span><span class="op">&lt;</span>AppEnv<span class="op">&gt;</span>()</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">use</span>(requestId)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">get</span>(<span class="st">&quot;/health&quot;</span><span class="op">,</span> (c) <span class="kw">=&gt;</span> c<span class="op">.</span><span class="fu">json</span>({ ok<span class="op">:</span> <span class="kw">true</span><span class="op">,</span> requestId<span class="op">:</span> c<span class="op">.</span><span class="fu">get</span>(<span class="st">&quot;requestId&quot;</span>) }))<span class="op">;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> app<span class="op">;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p><code>deps</code> (short for dependencies) is everything the app
+needs from outside: the database, the secret for signing tokens, and
+later the network. The app never creates these itself. It receives
+them.</p>
+<p>Why bother? Look at who calls <code>createApp</code> today. The real
+server in <code>src/index.ts</code>:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> app <span class="op">=</span> <span class="fu">createApp</span>({</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  db<span class="op">,</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  jwtSecret<span class="op">:</span> env<span class="op">.</span><span class="at">JWT_SECRET</span><span class="op">,</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  net<span class="op">:</span> { fetch<span class="op">,</span> lookup<span class="op">:</span> (hostname) <span class="kw">=&gt;</span> <span class="fu">lookup</span>(hostname<span class="op">,</span> { all<span class="op">:</span> <span class="kw">true</span> }) }<span class="op">,</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  trustedProxy<span class="op">:</span> env<span class="op">.</span><span class="at">TRUSTED_PROXY</span> <span class="op">&amp;&amp;</span> {</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    proxies<span class="op">:</span> env<span class="op">.</span><span class="at">TRUSTED_PROXY</span><span class="op">,</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    header<span class="op">:</span> env<span class="op">.</span><span class="at">TRUSTED_PROXY_HEADER</span><span class="op">,</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  }<span class="op">,</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<p>And the tests in <code>tests/helpers.ts</code>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> db <span class="op">=</span> <span class="fu">createDb</span>(<span class="st">&quot;:memory:&quot;</span>)<span class="op">;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">migrate</span>(db<span class="op">,</span> { migrationsFolder<span class="op">:</span> <span class="st">&quot;./drizzle&quot;</span> })<span class="op">;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> app <span class="op">=</span> <span class="fu">createApp</span>({</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  db<span class="op">,</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  jwtSecret<span class="op">:</span> SECRET<span class="op">,</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  net<span class="op">,</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  scrapeTimeoutMs<span class="op">,</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  trustedProxy<span class="op">,</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<p>Same app, different parts: the tests pass a database that lives only
+in memory and a fake network (Chapter 21). Nothing in the app had to
+change to allow that.</p>
+<h3 id="describing-the-parts-with-types">Describing the parts with
+types</h3>
+<p><code>src/types.ts</code> names the two shapes the app works
+with:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">export type</span> AppEnv <span class="op">=</span> {</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  Bindings<span class="op">:</span> { server<span class="op">?:</span> Bun<span class="op">.</span><span class="at">Server</span><span class="op">&lt;</span><span class="dt">undefined</span><span class="op">&gt;</span> }<span class="op">;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  Variables<span class="op">:</span> {</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    requestId<span class="op">:</span> <span class="dt">string</span><span class="op">;</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    userId<span class="op">:</span> <span class="dt">string</span><span class="op">;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">// The token&#39;s version, checked equal to users.token_version by requireAuth.</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    tokenVersion<span class="op">:</span> <span class="dt">number</span><span class="op">;</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  } <span class="op">&amp;</span> JwtVariables<span class="op">;</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>}<span class="op">;</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="im">export type</span> AppDeps <span class="op">=</span> {</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  db<span class="op">:</span> Db<span class="op">;</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  jwtSecret<span class="op">:</span> <span class="dt">string</span><span class="op">;</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  net<span class="op">:</span> NetDeps<span class="op">;</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>  scrapeTimeoutMs<span class="op">?:</span> <span class="dt">number</span><span class="op">;</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Set from TRUSTED_PROXY; unset means rate limits key on the socket IP.</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>  trustedProxy<span class="op">?:</span> TrustedProxy<span class="op">;</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>}<span class="op">;</span></span></code></pre></div>
+<ul>
+<li><code>AppDeps</code> is what <code>createApp</code> takes.</li>
+<li><code>AppEnv</code> is Hono's own type parameter.
+<code>Bindings</code> is what the server passes in (here Bun's
+<code>server</code>, from Chapter 3). <code>Variables</code> is what
+middleware stores for later handlers, read with
+<code>c.get("userId")</code>. Writing
+<code>new Hono&lt;AppEnv&gt;()</code> lets TypeScript check every
+<code>c.get</code> and <code>c.set</code>.</li>
+</ul>
+<p>In 1514317 these types were much smaller (just <code>db</code>,
+<code>jwtSecret</code>, <code>requestId</code> and <code>userId</code>).
+They grew one field at a time, as features needed them.</p>
+<h3 id="sub-apps-joined-with-route">Sub-apps joined with route()</h3>
+<p>Each file in <code>src/routes</code> exports a function that takes
+its dependencies and returns a Hono app:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">function</span> <span class="fu">authRoutes</span>(deps<span class="op">:</span> {</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  db<span class="op">:</span> Db<span class="op">;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  jwtSecret<span class="op">:</span> <span class="dt">string</span><span class="op">;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  passwordLimit<span class="op">:</span> RateLimiter<span class="op">;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>}) { <span class="op">...</span> }</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">const</span> bookmarkRoutes <span class="op">=</span> (</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  deps<span class="op">:</span> AppDeps <span class="op">&amp;</span> { scrapeLimit<span class="op">:</span> RateLimiter<span class="op">;</span> importLimit<span class="op">:</span> RateLimiter }<span class="op">,</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>) <span class="kw">=&gt;</span> { <span class="op">...</span> }</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">const</span> tagRoutes <span class="op">=</span> (deps<span class="op">:</span> AppDeps) <span class="kw">=&gt;</span> <span class="op">...</span></span></code></pre></div>
+<p><code>createApp</code> mounts each one under a path prefix:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="fu">route</span>(<span class="st">&quot;/api/auth&quot;</span><span class="op">,</span> <span class="fu">authRoutes</span>({ <span class="op">...</span>deps<span class="op">,</span> passwordLimit }))</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="fu">route</span>(<span class="st">&quot;/api/bookmarks&quot;</span><span class="op">,</span> <span class="fu">bookmarkRoutes</span>({ <span class="op">...</span>deps<span class="op">,</span> scrapeLimit<span class="op">,</span> importLimit }))</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="fu">route</span>(<span class="st">&quot;/api/tags&quot;</span><span class="op">,</span> <span class="fu">tagRoutes</span>(deps))<span class="op">;</span></span></code></pre></div>
+<p>So the route written as <code>.get("/", ...)</code> inside
+<code>tagRoutes</code> answers <code>GET /api/tags</code>. Each sub-app
+also gets exactly the extra parts it needs: only the auth routes get
+<code>passwordLimit</code>, only the bookmark routes get the scrape and
+import limiters.</p>
+<h3 id="why-everything-is-chained">Why everything is chained</h3>
+<p>Notice that laci-api writes
+<code>new Hono().use(...).get(...).route(...)</code> as one long chain,
+instead of <code>app.get(...)</code> on separate lines like the first
+commit. Each call returns a new type that remembers the routes so far.
+At the end, <code>src/app.ts</code> exports that type:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">export type</span> AppType <span class="op">=</span> <span class="bu">ReturnType</span><span class="op">&lt;</span><span class="kw">typeof</span> createApp<span class="op">&gt;;</span></span></code></pre></div>
+<p>Chapter 20 uses <code>AppType</code> to build a client that knows
+every route, its input and its output. If the routes were added on
+separate lines, the type would forget them. Hono's best practices guide
+explains this in detail.</p>
+<h3 id="route-order-matters">Route order matters</h3>
+<p>Hono tries routes in the order you add them. In
+<code>src/routes/bookmarks.ts</code>:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Every bookmark, archived ones too. Before /:id, which would match &quot;export&quot;.</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="fu">get</span>(<span class="st">&quot;/export&quot;</span><span class="op">,</span> <span class="fu">validate</span>(<span class="st">&quot;query&quot;</span><span class="op">,</span> ExportQuery)<span class="op">,</span> <span class="kw">async</span> (c) <span class="kw">=&gt;</span> { <span class="op">...</span> })</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="op">...</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="fu">get</span>(<span class="st">&quot;/:id&quot;</span><span class="op">,</span> <span class="fu">validate</span>(<span class="st">&quot;param&quot;</span><span class="op">,</span> IdParam)<span class="op">,</span> <span class="kw">async</span> (c) <span class="kw">=&gt;</span> { <span class="op">...</span> })</span></code></pre></div>
+<p><code>/:id</code> matches any single path part, including the word
+<code>export</code>. If <code>/:id</code> came first,
+<code>GET /api/bookmarks/export</code> would look for a bookmark whose
+id is "export" and answer 404. The comment in the code says exactly
+that.</p>
+<h3 id="try-it-1">Try it</h3>
+<ol type="1">
+<li>Open <code>src/app.ts</code> and find the three
+<code>.route(...)</code> calls. For each one, write down the full path
+of one route inside it (for example
+<code>POST /api/auth/login</code>).</li>
+<li>In your own scratch project from Chapter 3, make a
+<code>users</code> sub-app with <code>GET /</code> and
+<code>GET /:id</code>, and mount it with
+<code>app.route("/users", users)</code>. Then add <code>GET /me</code>
+after <code>/:id</code> and call it. Move it above <code>/:id</code> and
+call it again.</li>
+<li>Run <code>git show 1514317:src/types.ts</code> and compare it with
+today's <code>src/types.ts</code>. Which fields were added, and which
+chapter of this handbook explains each one?</li>
+</ol>
+<h3 id="official-docs-1">Official docs</h3>
+<ul>
+<li><a href="https://hono.dev/docs/guides/best-practices">Hono: Best
+practices</a> (building larger apps with <code>route()</code>)</li>
+<li><a href="https://hono.dev/docs/api/routing">Hono: Routing</a> (path
+parameters, grouping, routing priority)</li>
+<li><a href="https://hono.dev/docs/api/request">Hono: HonoRequest</a>
+(<code>c.req.param</code>, <code>c.req.query</code>,
+<code>c.req.path</code>)</li>
+</ul>
+<h2 id="chapter-5-middleware">Chapter 5: Middleware</h2>
+<p>Some work has to happen on many routes: give every request an id,
+refuse bodies that are too big, check the login. Writing that inside
+every handler would repeat the same lines dozens of times. Middleware is
+a function that runs before (and after) the handler, so you write the
+shared work once.</p>
+<h3 id="the-onion-model">The onion model</h3>
+<p>A middleware gets the Context <code>c</code> and a function
+<code>next</code>. Calling <code>await next()</code> runs everything
+after it: the next middleware, and in the end the handler. Code before
+<code>next()</code> runs on the way in; code after it runs on the way
+out, once the response exists. Hono's docs draw this as an onion: each
+middleware is a layer around the handler.</p>
+<p>If a middleware never calls <code>next()</code> (or throws), the
+layers inside it never run. That is how a login check stops a request
+without a valid token.</p>
+<h3 id="your-first-middleware-a-request-id">Your first middleware: a
+request id</h3>
+<p><code>src/middleware/requestId.ts</code> is the whole file:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> { defineMiddleware } <span class="im">from</span> <span class="st">&quot;hono/handler&quot;</span><span class="op">;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> <span class="im">type</span> { AppEnv } <span class="im">from</span> <span class="st">&quot;../types&quot;</span><span class="op">;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">const</span> requestId <span class="op">=</span> <span class="fu">defineMiddleware</span><span class="op">&lt;</span>AppEnv<span class="op">&gt;</span>(<span class="kw">async</span> (c<span class="op">,</span> next) <span class="kw">=&gt;</span> {</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> id <span class="op">=</span> crypto<span class="op">.</span><span class="fu">randomUUID</span>()<span class="op">;</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  c<span class="op">.</span><span class="fu">set</span>(<span class="st">&quot;requestId&quot;</span><span class="op">,</span> id)<span class="op">;</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  c<span class="op">.</span><span class="fu">header</span>(<span class="st">&quot;X-Request-Id&quot;</span><span class="op">,</span> id)<span class="op">;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">await</span> <span class="fu">next</span>()<span class="op">;</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<ul>
+<li><code>crypto.randomUUID()</code> makes a random id, built into Bun
+like in browsers.</li>
+<li><code>c.set("requestId", id)</code> stores it on the Context. Any
+later code reads it with <code>c.get("requestId")</code>. That is how
+the error handler in Chapter 7 puts the same id in the log line and in
+the error body, so a user can quote it and you can find the log.</li>
+<li><code>c.header("X-Request-Id", id)</code> adds it to the response
+headers.</li>
+<li><code>defineMiddleware&lt;AppEnv&gt;</code> wraps the function so
+TypeScript knows the shape of <code>c</code>, including that
+<code>requestId</code> is a string. Without <code>&lt;AppEnv&gt;</code>,
+<code>c.set("requestId", ...)</code> would be a type error.</li>
+</ul>
+<p>Hono ships its own Request ID middleware. laci-api wrote a nine-line
+one instead, which is also a good first example to read.</p>
+<h3 id="using-middleware-in-the-app">Using middleware in the app</h3>
+<p><code>src/app.ts</code> adds middleware with <code>.use()</code>, in
+order:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> app <span class="op">=</span> <span class="kw">new</span> <span class="fu">Hono</span><span class="op">&lt;</span>AppEnv<span class="op">&gt;</span>()</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">use</span>(requestId) <span class="co">// first, so even a 413 has a request id</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">use</span>((c<span class="op">,</span> next) <span class="kw">=&gt;</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span><span class="at">req</span><span class="op">.</span><span class="at">path</span> <span class="op">===</span> IMPORT_PATH <span class="op">?</span> <span class="fu">importBody</span>(c<span class="op">,</span> next) <span class="op">:</span> <span class="fu">smallBody</span>(c<span class="op">,</span> next)<span class="op">,</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">use</span>(<span class="st">&quot;/api/auth/register&quot;</span><span class="op">,</span> <span class="fu">rateLimitByIp</span>(authLimit<span class="op">,</span> deps<span class="op">.</span><span class="at">trustedProxy</span>))</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">use</span>(<span class="st">&quot;/api/auth/login&quot;</span><span class="op">,</span> <span class="fu">rateLimitByIp</span>(authLimit<span class="op">,</span> deps<span class="op">.</span><span class="at">trustedProxy</span>))</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">get</span>(<span class="st">&quot;/api/health&quot;</span><span class="op">,</span> <span class="op">...</span>)</span></code></pre></div>
+<p>Three things to see:</p>
+<ul>
+<li><strong>Order is the point.</strong> <code>requestId</code> is
+first, as its comment says, so even a request refused for being too
+large (status 413) still gets an id.</li>
+<li><strong>A path limits where it runs.</strong>
+<code>.use("/api/auth/login", ...)</code> runs only for that path. This
+per-IP rate limiter (Chapter 16) guards just login and register; the
+other limiters count per user and are called inside their routes.</li>
+<li><strong>Middleware can choose other middleware.</strong> The body
+limit is two instances of Hono's built-in <code>bodyLimit</code>:</li>
+</ul>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Bookmark files are big; every other body stays small.</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> smallBody <span class="op">=</span> <span class="fu">bodyLimit</span>({ maxSize<span class="op">:</span> <span class="dv">64</span> <span class="op">*</span> <span class="dv">1024</span> })<span class="op">;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> importBody <span class="op">=</span> <span class="fu">bodyLimit</span>({ maxSize<span class="op">:</span> IMPORT_MAX_BYTES })<span class="op">;</span></span></code></pre></div>
+<p>The inline middleware looks at <code>c.req.path</code> and hands the
+request to one or the other: 5 MB for the import route (Chapter 19), 64
+KB for everything else.</p>
+<h3 id="a-guard-for-a-whole-sub-app">A guard for a whole sub-app</h3>
+<p>In <code>src/routes/bookmarks.ts</code>, one line protects every
+bookmark route:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="cf">return</span> <span class="kw">new</span> <span class="fu">Hono</span><span class="op">&lt;</span>AppEnv<span class="op">&gt;</span>()</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">use</span>(<span class="fu">requireAuth</span>(deps)) <span class="co">// every route below needs a token</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">get</span>(<span class="st">&quot;/&quot;</span><span class="op">,</span> <span class="fu">validate</span>(<span class="st">&quot;query&quot;</span><span class="op">,</span> ListQuery)<span class="op">,</span> <span class="kw">async</span> (c) <span class="kw">=&gt;</span> {</span></code></pre></div>
+<p>In <code>src/routes/tags.ts</code> the same middleware is passed to a
+single route instead:
+<code>.get("/", requireAuth(deps), async (c) =&gt; ...)</code>. Both
+work: middleware can be placed before one handler, or with
+<code>.use()</code> before many.</p>
+<p><code>requireAuth(deps)</code> is a function that returns a
+middleware. It needs the database and the secret, so it takes
+<code>deps</code>, the same idea as <code>createApp(deps)</code> in
+Chapter 4. When the token is good it runs
+<code>c.set("userId", sub)</code>, and every handler after it reads
+<code>c.get("userId")</code>. Chapter 15 reads it line by line.</p>
+<h3 id="try-it-2">Try it</h3>
+<ol type="1">
+<li>In your scratch project, write a middleware that records
+<code>Date.now()</code> before <code>await next()</code> and, after it,
+sets a header <code>X-Took-Ms</code> with the difference. Call a route
+and look at the header with <code>curl -i</code>.</li>
+<li>Add a middleware that returns
+<code>c.json({ error: "closed" }, 503)</code> without calling
+<code>next()</code>. Watch the route handler stop running.</li>
+<li>In laci-api, run the server and call
+<code>curl -i http://localhost:3000/api/health</code>. Find
+<code>X-Request-Id</code>. Call it twice and check the id changes.</li>
+</ol>
+<h3 id="official-docs-2">Official docs</h3>
+<ul>
+<li><a href="https://hono.dev/docs/concepts/middleware">Hono: Middleware
+concept</a> (the onion picture)</li>
+<li><a href="https://hono.dev/docs/guides/middleware">Hono: Middleware
+guide</a> (writing your own, order of execution)</li>
+<li><a href="https://hono.dev/docs/helpers/handler">Hono: Handler
+helper</a> (<code>defineMiddleware</code>)</li>
+<li><a href="https://hono.dev/docs/middleware/builtin/body-limit">Hono:
+Body Limit</a></li>
+<li><a href="https://hono.dev/docs/middleware/builtin/request-id">Hono:
+Request ID</a> (Hono's built-in version)</li>
+</ul>
+<h2 id="chapter-6-checking-input-with-zod">Chapter 6: Checking input
+with Zod</h2>
+<p>Anything a client sends can be wrong: a missing field, a number sent
+as text, a URL that starts with <code>javascript:</code>, a title one
+megabyte long. A server must check every input before using it. Zod lets
+you describe what valid input looks like, as a <strong>schema</strong>,
+and then checks data against it. If the data fits, you get it back with
+the right TypeScript type. If not, you get a list of problems.</p>
+<h3 id="a-first-schema">A first schema</h3>
+<p>The register route in <code>src/routes/auth.ts</code> starts
+with:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> RegisterBody <span class="op">=</span> z<span class="op">.</span><span class="fu">object</span>({</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  email<span class="op">:</span> z<span class="op">.</span><span class="fu">email</span>()<span class="op">.</span><span class="fu">max</span>(<span class="dv">254</span>)<span class="op">,</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  password<span class="op">:</span> z<span class="op">.</span><span class="fu">string</span>()<span class="op">.</span><span class="fu">min</span>(<span class="dv">8</span>)<span class="op">.</span><span class="fu">max</span>(<span class="dv">128</span>)<span class="op">,</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<p>Read it out loud: an object with an <code>email</code> that is a
+valid email address of at most 254 characters, and a
+<code>password</code> that is a string of 8 to 128 characters. Every
+rule is a method call chained onto the one before.</p>
+<p>The login schema only checks length:
+<code>email: z.string().max(254)</code>, where register uses
+<code>z.email()</code>. A login with a badly formed email is not refused
+with a validation error; it simply finds no user and gets the same 401
+"Invalid email or password" as any wrong login (Chapter 14).</p>
+<h3 id="turning-schemas-into-middleware">Turning schemas into
+middleware</h3>
+<p><code>src/middleware/validator.ts</code> wraps Hono's Zod
+validator:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">const</span> validate <span class="op">=</span> <span class="op">&lt;</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  Target <span class="kw">extends</span> <span class="kw">keyof</span> ValidationTargets<span class="op">,</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  Schema <span class="kw">extends</span> z<span class="op">.</span><span class="at">ZodType</span><span class="op">,</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;</span>(</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  target<span class="op">:</span> Target<span class="op">,</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  schema<span class="op">:</span> Schema<span class="op">,</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>) <span class="kw">=&gt;</span> {</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">zValidator</span>(target<span class="op">,</span> schema<span class="op">,</span> (result) <span class="kw">=&gt;</span> {</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>result<span class="op">.</span><span class="at">success</span>) {</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>      <span class="cf">throw</span> <span class="kw">new</span> <span class="fu">AppError</span>(</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;validation_failed&quot;</span><span class="op">,</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>        result<span class="op">.</span><span class="at">error</span><span class="op">.</span><span class="at">issues</span>[<span class="dv">0</span>]<span class="op">?.</span><span class="at">message</span> <span class="op">??</span> <span class="st">&quot;Invalid request&quot;</span><span class="op">,</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>      )<span class="op">;</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>}<span class="op">;</span></span></code></pre></div>
+<ul>
+<li><code>target</code> says where to look: <code>"json"</code> for the
+body, <code>"query"</code> for <code>?a=b</code> in the URL,
+<code>"param"</code> for path parts like <code>:id</code>.</li>
+<li><code>zValidator</code> (from <code>@hono/zod-validator</code>,
+added in commit 1812770) runs the schema and calls the function with the
+result.</li>
+<li>On failure, the wrapper throws an <code>AppError</code> with the
+first problem's message. Chapter 7 turns that into a 400 response with
+the same shape as every other error.</li>
+</ul>
+<p>A route uses it as middleware, then reads the checked data with
+<code>c.req.valid(...)</code>:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="fu">post</span>(<span class="st">&quot;/&quot;</span><span class="op">,</span> <span class="fu">validate</span>(<span class="st">&quot;json&quot;</span><span class="op">,</span> CreateBookmark)<span class="op">,</span> <span class="kw">async</span> (c) <span class="kw">=&gt;</span> {</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> body <span class="op">=</span> c<span class="op">.</span><span class="at">req</span><span class="op">.</span><span class="fu">valid</span>(<span class="st">&quot;json&quot;</span>)<span class="op">;</span></span></code></pre></div>
+<p><code>body</code> is typed from the schema. TypeScript knows
+<code>body.url</code> is a string and <code>body.tags</code> is
+<code>string[] | undefined</code>, with no type written by hand. A route
+can stack several: <code>PATCH /:id</code> uses
+<code>validate("param", IdParam)</code> and
+<code>validate("json", PatchBookmark)</code>.</p>
+<h3 id="cleaning-while-checking-transform-and-pipe">Cleaning while
+checking: transform and pipe</h3>
+<p>Zod can also change data. <code>src/routes/bookmarks.ts</code>:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> CreateBookmark <span class="op">=</span> z<span class="op">.</span><span class="fu">object</span>({</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  url<span class="op">:</span> z</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">url</span>({ protocol<span class="op">:</span> <span class="ss">/</span><span class="sc">^</span><span class="ss">https</span><span class="sc">?$</span><span class="ss">/</span> })</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">transform</span>(normalizeUrl)</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">pipe</span>(z<span class="op">.</span><span class="fu">string</span>()<span class="op">.</span><span class="fu">max</span>(<span class="dv">2048</span>))<span class="op">,</span> <span class="co">// after href: percent-encoding can make the URL longer</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>  title<span class="op">:</span> z<span class="op">.</span><span class="fu">string</span>()<span class="op">.</span><span class="fu">trim</span>()<span class="op">.</span><span class="fu">min</span>(<span class="dv">1</span>)<span class="op">.</span><span class="fu">max</span>(<span class="dv">300</span>)<span class="op">.</span><span class="fu">optional</span>()<span class="op">,</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>  tags<span class="op">:</span> TagList<span class="op">.</span><span class="fu">optional</span>()<span class="op">,</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<p>Step by step for <code>url</code>:</p>
+<ol type="1">
+<li><code>z.url({ protocol: /^https?$/ })</code> accepts only
+<code>http</code> and <code>https</code> URLs, so
+<code>javascript:</code> and <code>file:</code> links are refused.</li>
+<li><code>.transform(normalizeUrl)</code> passes the value through a
+plain function from <code>src/services/normalize.ts</code>, which drops
+the <code>#fragment</code>, so the same page is not saved twice:</li>
+</ol>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">function</span> <span class="fu">normalizeUrl</span>(raw<span class="op">:</span> <span class="dt">string</span>)<span class="op">:</span> <span class="dt">string</span> {</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> url <span class="op">=</span> <span class="kw">new</span> <span class="fu">URL</span>(raw)<span class="op">;</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  url<span class="op">.</span><span class="at">hash</span> <span class="op">=</span> <span class="st">&quot;&quot;</span><span class="op">;</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> url<span class="op">.</span><span class="at">href</span><span class="op">;</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<ol start="3" type="1">
+<li><code>.pipe(z.string().max(2048))</code> checks the result again.
+The comment explains why the length is checked after the change, not
+before.</li>
+</ol>
+<p><code>title</code> uses <code>.trim()</code> (Zod removes spaces at
+both ends before checking <code>.min(1)</code>) and
+<code>.optional()</code> (it may be left out).</p>
+<p>Tags get the same treatment, then the list is cleaned:</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> TagList <span class="op">=</span> z</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">array</span>(z<span class="op">.</span><span class="fu">string</span>()<span class="op">.</span><span class="fu">transform</span>(normalizeTag)<span class="op">.</span><span class="fu">pipe</span>(z<span class="op">.</span><span class="fu">string</span>()<span class="op">.</span><span class="fu">min</span>(<span class="dv">1</span>)<span class="op">.</span><span class="fu">max</span>(<span class="dv">32</span>)))</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">max</span>(<span class="dv">10</span>)</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">transform</span>((names) <span class="kw">=&gt;</span> [<span class="op">...</span><span class="kw">new</span> <span class="bu">Set</span>(names)])<span class="op">;</span> <span class="co">// &quot; News &quot; and &quot;news&quot; are one tag</span></span></code></pre></div>
+<h3 id="query-strings-coerce-and-default">Query strings: coerce and
+default</h3>
+<p>Everything in a URL query string is text. The list route's
+schema:</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> ListQuery <span class="op">=</span> z<span class="op">.</span><span class="fu">object</span>({</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  q<span class="op">:</span> z<span class="op">.</span><span class="fu">string</span>()<span class="op">.</span><span class="fu">min</span>(<span class="dv">1</span>)<span class="op">.</span><span class="fu">max</span>(<span class="dv">200</span>)<span class="op">.</span><span class="fu">optional</span>()<span class="op">,</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  tag<span class="op">:</span> z<span class="op">.</span><span class="fu">string</span>()<span class="op">.</span><span class="fu">transform</span>(normalizeTag)<span class="op">.</span><span class="fu">optional</span>()<span class="op">,</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  archived<span class="op">:</span> z<span class="op">.</span><span class="fu">enum</span>([<span class="st">&quot;true&quot;</span><span class="op">,</span> <span class="st">&quot;false&quot;</span>])<span class="op">.</span><span class="fu">default</span>(<span class="st">&quot;false&quot;</span>)<span class="op">,</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  limit<span class="op">:</span> z<span class="op">.</span><span class="at">coerce</span><span class="op">.</span><span class="fu">number</span>()<span class="op">.</span><span class="fu">int</span>()<span class="op">.</span><span class="fu">min</span>(<span class="dv">1</span>)<span class="op">.</span><span class="fu">max</span>(<span class="dv">50</span>)<span class="op">.</span><span class="fu">default</span>(<span class="dv">20</span>)<span class="op">,</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  cursor<span class="op">:</span> z<span class="op">.</span><span class="fu">string</span>()<span class="op">.</span><span class="fu">optional</span>()<span class="op">,</span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<ul>
+<li><code>z.coerce.number()</code> turns <code>"25"</code> into
+<code>25</code> before checking it is a whole number from 1 to 50.</li>
+<li><code>.default(20)</code> fills in 20 when <code>limit</code> is
+missing.</li>
+<li><code>z.enum(["true", "false"])</code> accepts exactly those two
+strings.</li>
+</ul>
+<h3 id="rules-across-fields-refine">Rules across fields: refine</h3>
+<p>A PATCH with no fields at all is a mistake. <code>refine</code>
+checks the whole object:</p>
+<div class="sourceCode" id="cb24"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> PatchBookmark <span class="op">=</span> z</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">object</span>({</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    title<span class="op">:</span> z<span class="op">.</span><span class="fu">string</span>()<span class="op">.</span><span class="fu">trim</span>()<span class="op">.</span><span class="fu">min</span>(<span class="dv">1</span>)<span class="op">.</span><span class="fu">max</span>(<span class="dv">300</span>)<span class="op">.</span><span class="fu">optional</span>()<span class="op">,</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    is_archived<span class="op">:</span> z<span class="op">.</span><span class="fu">boolean</span>()<span class="op">.</span><span class="fu">optional</span>()<span class="op">,</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>    tags<span class="op">:</span> TagList<span class="op">.</span><span class="fu">optional</span>()<span class="op">,</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>  <span class="op">.</span><span class="fu">refine</span>(</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>    (b) <span class="kw">=&gt;</span></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>      b<span class="op">.</span><span class="at">title</span> <span class="op">!==</span> <span class="kw">undefined</span> <span class="op">||</span></span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>      b<span class="op">.</span><span class="at">is_archived</span> <span class="op">!==</span> <span class="kw">undefined</span> <span class="op">||</span></span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>      b<span class="op">.</span><span class="at">tags</span> <span class="op">!==</span> <span class="kw">undefined</span><span class="op">,</span></span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>    { message<span class="op">:</span> <span class="st">&quot;Send at least one field&quot;</span> }<span class="op">,</span></span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>  )<span class="op">;</span></span></code></pre></div>
+<h3 id="settings-checked-the-same-way">Settings checked the same
+way</h3>
+<p>Settings from <code>.env</code> are input too.
+<code>src/env.ts</code> (first added in commit fb9fa92) checks them with
+a schema and <code>safeParse</code>, which returns
+<code>{ success, data, error }</code> instead of throwing:</p>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> EnvSchema <span class="op">=</span> z<span class="op">.</span><span class="fu">object</span>({</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  JWT_SECRET<span class="op">:</span> z</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">string</span>()</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">min</span>(<span class="dv">32</span><span class="op">,</span> <span class="st">&quot;JWT_SECRET must be at least 32 characters long&quot;</span>)<span class="op">,</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>  DATABASE_URL<span class="op">:</span> z<span class="op">.</span><span class="fu">string</span>()<span class="op">.</span><span class="fu">min</span>(<span class="dv">1</span>)<span class="op">.</span><span class="fu">default</span>(DEFAULT_DB_PATH)<span class="op">,</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>  PORT<span class="op">:</span> z<span class="op">.</span><span class="at">coerce</span><span class="op">.</span><span class="fu">number</span>()<span class="op">.</span><span class="fu">int</span>()<span class="op">.</span><span class="fu">min</span>(<span class="dv">1</span>)<span class="op">.</span><span class="fu">max</span>(<span class="dv">65535</span>)<span class="op">.</span><span class="fu">default</span>(<span class="dv">3000</span>)<span class="op">,</span></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>  <span class="op">...</span></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">function</span> <span class="fu">loadEnv</span>(</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>  source<span class="op">:</span> <span class="bu">Record</span><span class="op">&lt;</span><span class="dt">string</span><span class="op">,</span> <span class="dt">string</span> <span class="op">|</span> <span class="dt">undefined</span><span class="op">&gt;</span> <span class="op">=</span> <span class="bu">process</span><span class="op">.</span><span class="at">env</span><span class="op">,</span></span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>)<span class="op">:</span> AppConfig {</span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> result <span class="op">=</span> EnvSchema<span class="op">.</span><span class="fu">safeParse</span>(source)<span class="op">;</span></span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>result<span class="op">.</span><span class="at">success</span>) {</span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> problems <span class="op">=</span> result<span class="op">.</span><span class="at">error</span><span class="op">.</span><span class="at">issues</span><span class="op">.</span><span class="fu">map</span>(</span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a>      (i) <span class="kw">=&gt;</span> <span class="vs">`- </span><span class="sc">${</span>i<span class="op">.</span><span class="at">path</span><span class="op">.</span><span class="fu">join</span>(<span class="st">&quot;.&quot;</span>)<span class="sc">}</span><span class="vs">: </span><span class="sc">${</span>i<span class="op">.</span><span class="at">message</span><span class="sc">}</span><span class="vs">`</span><span class="op">,</span></span>
+<span id="cb25-18"><a href="#cb25-18" aria-hidden="true" tabindex="-1"></a>    )<span class="op">;</span></span>
+<span id="cb25-19"><a href="#cb25-19" aria-hidden="true" tabindex="-1"></a>    <span class="bu">console</span><span class="op">.</span><span class="fu">error</span>(<span class="vs">`Invalid environment variables: </span><span class="sc">\n${</span>problems<span class="op">.</span><span class="fu">join</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)<span class="sc">}</span><span class="vs">`</span>)<span class="op">;</span></span>
+<span id="cb25-20"><a href="#cb25-20" aria-hidden="true" tabindex="-1"></a>    <span class="bu">process</span><span class="op">.</span><span class="fu">exit</span>(<span class="dv">1</span>)<span class="op">;</span></span>
+<span id="cb25-21"><a href="#cb25-21" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb25-22"><a href="#cb25-22" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> result<span class="op">.</span><span class="at">data</span><span class="op">;</span></span>
+<span id="cb25-23"><a href="#cb25-23" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>The second argument of <code>.min(32, "...")</code> is a custom error
+message. The server refuses to start with a short secret, which is much
+better than starting with a weak one.
+<code>export type AppConfig = z.infer&lt;typeof EnvSchema&gt;</code>
+gets the settings' type from the schema, so the two never disagree.</p>
+<h3 id="try-it-3">Try it</h3>
+<ol type="1">
+<li>With the server running and a token from Chapter 15's login (or the
+client in Chapter 20), send <code>POST /api/bookmarks</code> with
+<code>{"url": "ftp://example.com"}</code>. Read the 400 body: which
+<code>code</code> comes back?</li>
+<li>In a scratch file, run <code>bun -e</code> with
+<code>import { z } from "zod"</code> and try
+<code>z.coerce.number().int().safeParse("2.5")</code>. Print the
+result.</li>
+<li>Add a rule to your own copy of <code>RegisterBody</code> that
+refuses a password equal to the email, using <code>.refine</code>. Write
+the message you would want a user to see.</li>
+</ol>
+<h3 id="official-docs-3">Official docs</h3>
+<ul>
+<li><a href="https://hono.dev/docs/guides/validation">Hono:
+Validation</a> (validators, <code>c.req.valid</code>, the Zod
+validator)</li>
+<li><a href="https://zod.dev/basics">Zod: Basic usage</a>
+(<code>parse</code>, <code>safeParse</code>, inferring types)</li>
+<li><a href="https://zod.dev/api">Zod: Defining schemas</a> (strings,
+URLs, emails, coerce, enums, objects, arrays, transforms, pipes,
+refinements)</li>
+<li><a href="https://zod.dev/error-customization">Zod: Customizing
+errors</a></li>
+</ul>
+<h2 id="chapter-7-errors-that-are-safe-to-show">Chapter 7: Errors that
+are safe to show</h2>
+<p>Things go wrong: bad input, a missing bookmark, a broken database. A
+good API answers every failure in the same shape, with a status code a
+program can act on, and never sends its internal details (SQL, file
+paths, stack traces) to the client. laci-api does this in two places:
+<code>src/errors.ts</code> (added in commit 22c47ff) and the two
+handlers at the end of <code>createApp</code>.</p>
+<h3 id="one-shape-for-every-error">One shape for every error</h3>
+<p>Every error body in laci-api looks like this:</p>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="im">export type</span> ErrorBody <span class="op">=</span> { error<span class="op">:</span> <span class="dt">string</span><span class="op">;</span> code<span class="op">:</span> ErrorCode<span class="op">;</span> requestId<span class="op">:</span> <span class="dt">string</span> }<span class="op">;</span></span></code></pre></div>
+<p>For example
+<code>{"error": "Bookmark not found", "code": "not_found", "requestId": "…"}</code>.
+<code>error</code> is for people, <code>code</code> is for programs (it
+never changes wording), and <code>requestId</code> matches the
+<code>X-Request-Id</code> from Chapter 5 and the server's log line.</p>
+<h3 id="the-status-table">The status table</h3>
+<p>Each code maps to exactly one HTTP status:</p>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">const</span> ErrorStatus <span class="op">=</span> {</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  validation_failed<span class="op">:</span> <span class="dv">400</span><span class="op">,</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  url_not_allowed<span class="op">:</span> <span class="dv">400</span><span class="op">,</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  unauthorized<span class="op">:</span> <span class="dv">401</span><span class="op">,</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  not_found<span class="op">:</span> <span class="dv">404</span><span class="op">,</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  email_taken<span class="op">:</span> <span class="dv">409</span><span class="op">,</span></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>  bookmark_exists<span class="op">:</span> <span class="dv">409</span><span class="op">,</span></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>  payload_too_large<span class="op">:</span> <span class="dv">413</span><span class="op">,</span></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>  metadata_unavailable<span class="op">:</span> <span class="dv">422</span><span class="op">,</span></span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>  rate_limited<span class="op">:</span> <span class="dv">429</span><span class="op">,</span></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>  internal_error<span class="op">:</span> <span class="dv">500</span><span class="op">,</span></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>} <span class="im">as</span> <span class="kw">const</span><span class="op">;</span></span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a><span class="im">export type</span> ErrorCode <span class="op">=</span> <span class="kw">keyof</span> <span class="kw">typeof</span> ErrorStatus<span class="op">;</span></span></code></pre></div>
+<p><code>as const</code> keeps the exact values, so TypeScript knows
+<code>not_found</code> is 404 and not just "a number".
+<code>keyof typeof ErrorStatus</code> turns the keys into a type:
+<code>"validation_failed" | "url_not_allowed" | …</code>. A typo like
+<code>"not_fonud"</code> is then a type error, not a bug in
+production.</p>
+<h3 id="apperror-throwing-with-a-code">AppError: throwing with a
+code</h3>
+<div class="sourceCode" id="cb28"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">class</span> AppError <span class="kw">extends</span> <span class="bu">Error</span> {</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">readonly</span> code<span class="op">:</span> ErrorCode<span class="op">;</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">readonly</span> status<span class="op">:</span> (<span class="kw">typeof</span> ErrorStatus)[ErrorCode]<span class="op">;</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">readonly</span> headers<span class="op">:</span> <span class="bu">Record</span><span class="op">&lt;</span><span class="dt">string</span><span class="op">,</span> <span class="dt">string</span><span class="op">&gt;</span> <span class="op">|</span> <span class="dt">undefined</span><span class="op">;</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">constructor</span>(code<span class="op">:</span> ErrorCode<span class="op">,</span> message<span class="op">?:</span> <span class="dt">string</span><span class="op">,</span> options<span class="op">?:</span> AppErrorOptions) {</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">super</span>(message<span class="op">,</span> options)<span class="op">;</span></span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">this</span><span class="op">.</span><span class="at">code</span> <span class="op">=</span> code<span class="op">;</span></span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">this</span><span class="op">.</span><span class="at">status</span> <span class="op">=</span> ErrorStatus[code]<span class="op">;</span></span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">this</span><span class="op">.</span><span class="at">headers</span> <span class="op">=</span> options<span class="op">?.</span><span class="at">headers</span><span class="op">;</span></span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>A handler anywhere can now stop with one line, for example in
+<code>getOwned</code>:</p>
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="op">!</span>row) <span class="cf">throw</span> <span class="kw">new</span> <span class="fu">AppError</span>(<span class="st">&quot;not_found&quot;</span><span class="op">,</span> <span class="st">&quot;Bookmark not found&quot;</span>)<span class="op">;</span></span></code></pre></div>
+<p>The status comes from the table, so it cannot be wrong.
+<code>headers</code> lets an error carry extra headers: the rate limiter
+in Chapter 16 sends <code>Retry-After</code> this way.
+<code>options</code> can also carry <code>cause</code>, the original
+error, kept for the log.</p>
+<h3 id="catching-everything-onerror">Catching everything: onError</h3>
+<p>At the end of <code>createApp</code> in <code>src/app.ts</code>:</p>
+<div class="sourceCode" id="cb30"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>app<span class="op">.</span><span class="fu">onError</span>((err<span class="op">,</span> c) <span class="kw">=&gt;</span> {</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> appError <span class="op">=</span> <span class="fu">toAppError</span>(err)<span class="op">;</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> requestId <span class="op">=</span> c<span class="op">.</span><span class="fu">get</span>(<span class="st">&quot;requestId&quot;</span>) <span class="op">??</span> <span class="st">&quot;unknown&quot;</span><span class="op">;</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>  <span class="bu">console</span><span class="op">.</span><span class="fu">error</span>(</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">JSON</span><span class="op">.</span><span class="fu">stringify</span>({</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>      requestId<span class="op">,</span></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>      method<span class="op">:</span> c<span class="op">.</span><span class="at">req</span><span class="op">.</span><span class="at">method</span><span class="op">,</span></span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>      path<span class="op">:</span> c<span class="op">.</span><span class="at">req</span><span class="op">.</span><span class="at">path</span><span class="op">,</span></span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>      status<span class="op">:</span> appError<span class="op">.</span><span class="at">status</span><span class="op">,</span></span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>      code<span class="op">:</span> appError<span class="op">.</span><span class="at">code</span><span class="op">,</span></span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>      message<span class="op">:</span> <span class="fu">safeMessage</span>(appError<span class="op">.</span><span class="at">cause</span> <span class="op">??</span> err)<span class="op">,</span></span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>    })<span class="op">,</span></span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>  )<span class="op">;</span></span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> body<span class="op">:</span> ErrorBody <span class="op">=</span> {</span>
+<span id="cb30-15"><a href="#cb30-15" aria-hidden="true" tabindex="-1"></a>    error<span class="op">:</span> appError<span class="op">.</span><span class="at">message</span><span class="op">,</span></span>
+<span id="cb30-16"><a href="#cb30-16" aria-hidden="true" tabindex="-1"></a>    code<span class="op">:</span> appError<span class="op">.</span><span class="at">code</span><span class="op">,</span></span>
+<span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a>    requestId<span class="op">,</span></span>
+<span id="cb30-18"><a href="#cb30-18" aria-hidden="true" tabindex="-1"></a>  }<span class="op">;</span></span>
+<span id="cb30-19"><a href="#cb30-19" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> c<span class="op">.</span><span class="fu">json</span>(body<span class="op">,</span> appError<span class="op">.</span><span class="at">status</span><span class="op">,</span> appError<span class="op">.</span><span class="at">headers</span>)<span class="op">;</span></span>
+<span id="cb30-20"><a href="#cb30-20" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<p>Any error thrown in any middleware or handler ends up here. Two
+outputs, kept apart on purpose:</p>
+<ul>
+<li><strong>The log</strong> (<code>console.error</code>) gets one line
+of JSON with the method, path, status and a short message about the real
+cause. That is for you.</li>
+<li><strong>The client</strong> gets only <code>ErrorBody</code>: the
+safe message, the code and the request id.</li>
+</ul>
+<h3 id="turning-other-errors-into-codes">Turning other errors into
+codes</h3>
+<p>Not every error is an <code>AppError</code>. Hono throws its own
+<code>HTTPException</code> (for example when the body limit is hit), and
+SQLite throws when a unique index is broken. <code>toAppError</code>
+maps the ones it knows:</p>
+<div class="sourceCode" id="cb31"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">function</span> <span class="fu">toAppError</span>(err<span class="op">:</span> <span class="dt">unknown</span>)<span class="op">:</span> AppError {</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (err <span class="kw">instanceof</span> AppError) <span class="cf">return</span> err<span class="op">;</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (err <span class="kw">instanceof</span> HTTPException) {</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (err<span class="op">.</span><span class="at">status</span> <span class="op">===</span> <span class="dv">401</span>)</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> <span class="kw">new</span> <span class="fu">AppError</span>(<span class="st">&quot;unauthorized&quot;</span><span class="op">,</span> <span class="st">&quot;Unauthorized&quot;</span><span class="op">,</span> { cause<span class="op">:</span> err })<span class="op">;</span></span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (err<span class="op">.</span><span class="at">status</span> <span class="op">===</span> <span class="dv">413</span>)</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> <span class="kw">new</span> <span class="fu">AppError</span>(<span class="st">&quot;payload_too_large&quot;</span><span class="op">,</span> <span class="st">&quot;Payload too large&quot;</span><span class="op">,</span> {</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>        cause<span class="op">:</span> err<span class="op">,</span></span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>      })<span class="op">;</span></span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> sqlite <span class="op">=</span> <span class="fu">findSqliteError</span>(err)<span class="op">;</span></span>
+<span id="cb31-15"><a href="#cb31-15" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (sqlite<span class="op">?.</span><span class="at">code</span> <span class="op">===</span> <span class="st">&quot;SQLITE_CONSTRAINT_UNIQUE&quot;</span>) {</span>
+<span id="cb31-16"><a href="#cb31-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (sqlite<span class="op">.</span><span class="at">message</span><span class="op">.</span><span class="fu">includes</span>(<span class="st">&quot;bookmarks.url&quot;</span>)) {</span>
+<span id="cb31-17"><a href="#cb31-17" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> <span class="kw">new</span> <span class="fu">AppError</span>(<span class="st">&quot;bookmark_exists&quot;</span><span class="op">,</span> <span class="st">&quot;Bookmark already saved&quot;</span><span class="op">,</span> {</span>
+<span id="cb31-18"><a href="#cb31-18" aria-hidden="true" tabindex="-1"></a>        cause<span class="op">:</span> err<span class="op">,</span></span>
+<span id="cb31-19"><a href="#cb31-19" aria-hidden="true" tabindex="-1"></a>      })<span class="op">;</span></span>
+<span id="cb31-20"><a href="#cb31-20" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb31-21"><a href="#cb31-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb31-22"><a href="#cb31-22" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb31-23"><a href="#cb31-23" aria-hidden="true" tabindex="-1"></a>  <span class="op">...</span></span>
+<span id="cb31-24"><a href="#cb31-24" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="kw">new</span> <span class="fu">AppError</span>(<span class="st">&quot;internal_error&quot;</span><span class="op">,</span> <span class="st">&quot;Internal server error&quot;</span><span class="op">,</span> {</span>
+<span id="cb31-25"><a href="#cb31-25" aria-hidden="true" tabindex="-1"></a>    cause<span class="op">:</span> err<span class="op">,</span></span>
+<span id="cb31-26"><a href="#cb31-26" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb31-27"><a href="#cb31-27" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>The last line matters most: anything unknown becomes a plain 500 with
+"Internal server error". The real error is kept only as
+<code>cause</code>, for the log. Chapter 13 comes back to the
+unique-index case, which is how two requests saving the same URL at the
+same moment still get a clean 409.</p>
+<p><code>safeMessage</code> decides what goes in the log line. For an
+SQLite error it logs the code and message; for anything else, the
+error's name and message:</p>
+<div class="sourceCode" id="cb32"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">function</span> <span class="fu">safeMessage</span>(err<span class="op">:</span> <span class="dt">unknown</span>)<span class="op">:</span> <span class="dt">string</span> {</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> sqlite <span class="op">=</span> <span class="fu">findSqliteError</span>(err)<span class="op">;</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (sqlite) <span class="cf">return</span> <span class="vs">`</span><span class="sc">${</span>sqlite<span class="op">.</span><span class="at">code</span><span class="sc">}</span><span class="vs">: </span><span class="sc">${</span>sqlite<span class="op">.</span><span class="at">message</span><span class="sc">}</span><span class="vs">`</span><span class="op">;</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (err <span class="kw">instanceof</span> DrizzleQueryError) <span class="cf">return</span> <span class="st">&quot;DrizzleQueryError&quot;</span><span class="op">;</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (err <span class="kw">instanceof</span> <span class="bu">Error</span>) <span class="cf">return</span> <span class="vs">`</span><span class="sc">${</span>err<span class="op">.</span><span class="at">name</span><span class="sc">}</span><span class="vs">: </span><span class="sc">${</span>err<span class="op">.</span><span class="at">message</span><span class="sc">}</span><span class="vs">`</span><span class="op">;</span></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="st">&quot;Non-Error value thrown&quot;</span><span class="op">;</span></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>Notice the <code>DrizzleQueryError</code> line: Drizzle's own error
+message contains the full SQL and its parameters, which could include a
+user's data, so only the name is logged.</p>
+<h3 id="routes-that-dont-exist-notfound">Routes that don't exist:
+notFound</h3>
+<div class="sourceCode" id="cb33"><pre
+class="sourceCode ts"><code class="sourceCode typescript"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>app<span class="op">.</span><span class="fu">notFound</span>((c) <span class="kw">=&gt;</span> {</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> body<span class="op">:</span> ErrorBody <span class="op">=</span> {</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>    error<span class="op">:</span> <span class="st">&quot;Not found&quot;</span><span class="op">,</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>    code<span class="op">:</span> <span class="st">&quot;not_found&quot;</span><span class="op">,</span></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>    requestId<span class="op">:</span> c<span class="op">.</span><span class="fu">get</span>(<span class="st">&quot;requestId&quot;</span>) <span class="op">??</span> <span class="st">&quot;unknown&quot;</span><span class="op">,</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>  }<span class="op">;</span></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> c<span class="op">.</span><span class="fu">json</span>(body<span class="op">,</span> <span class="dv">404</span>)<span class="op">;</span></span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<p>Without this, Hono answers an unknown path with its own plain-text
+404. With it, a typo in a URL gets the same JSON shape as every other
+error.</p>
+<h3 id="try-it-4">Try it</h3>
+<ol type="1">
+<li>With the server running, call
+<code>curl -i http://localhost:3000/api/nope</code>. Compare the
+<code>requestId</code> in the body with the <code>X-Request-Id</code>
+header.</li>
+<li>Send a body larger than 64 KB to <code>POST /api/auth/login</code>
+(for example <code>head -c 70000 /dev/zero | tr '\0' 'a'</code> piped
+into
+<code>curl --data-binary @- -H 'content-type: application/json'</code>).
+Which code and status come back? Look at the server's terminal for the
+log line.</li>
+<li>Add a new code <code>forbidden: 403</code> to
+<code>ErrorStatus</code> in your copy. Look in your editor for type
+errors in other files: there are none, because every place reads the
+status from the table.</li>
+</ol>
+<h3 id="official-docs-4">Official docs</h3>
+<ul>
+<li><a href="https://hono.dev/docs/api/exception">Hono: Exception</a>
+(<code>HTTPException</code>)</li>
+<li><a href="https://hono.dev/docs/api/hono">Hono: App</a>
+(<code>app.onError</code>, <code>app.notFound</code>)</li>
+<li><a href="https://bun.com/docs/runtime/http/error-handling">Bun:
+Error handling</a> (Bun's own <code>error</code> handler on
+<code>Bun.serve</code>, for errors Hono never sees)</li>
+<li><a
+href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status">MDN:
+HTTP status codes</a></li>
+</ul>
+<nav class="pager">
+<a class="prev" href="part-1.html">← Part 1: Getting started</a>
+<a class="next" href="part-3.html">Part 3: SQLite, the data layer →</a>
+</nav>
+</main>
+</div>
+</body>
+</html>
