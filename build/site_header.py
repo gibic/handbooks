@@ -8,6 +8,7 @@ Edit HANDBOOKS below to add, rename or remove a handbook, then run:
 It replaces whatever sits between the site-header markers in each page, so it
 is safe to run again. build/build.py runs it too.
 """
+import hashlib
 import html
 import re
 from pathlib import Path
@@ -27,7 +28,20 @@ START = "<!-- site-header:start -->"
 END = "<!-- site-header:end -->"
 BLOCK = re.compile(re.escape(START) + r".*?" + re.escape(END), re.S)
 CURRENT = ' aria-current="page"'
-CSS_LINK = re.compile(r'\s*<link rel="stylesheet" href="[^"]*assets/site-header\.css">')
+CSS_LINK = re.compile(r'\s*<link rel="stylesheet" href="[^"]*assets/site-header\.css(\?v=\w+)?">')
+STYLE_HREF = re.compile(r'(href="[^"]*assets/style\.css)(\?v=\w+)?"')
+
+
+def css_version():
+    """Short hash of the shared stylesheets. It changes whenever they change,
+    so browsers fetch the new CSS instead of a cached copy."""
+    h = hashlib.sha256()
+    for name in ("style.css", "site-header.css"):
+        h.update((ROOT / "assets" / name).read_bytes())
+    return h.hexdigest()[:8]
+
+
+VERSION = css_version()
 
 
 def header_html(prefix, current):
@@ -60,7 +74,8 @@ def apply(page):
     current = rel.parts[0] if depth else None
     text = page.read_text(encoding="utf-8")
 
-    css = f'<link rel="stylesheet" href="{prefix}assets/site-header.css">'
+    css = f'<link rel="stylesheet" href="{prefix}assets/site-header.css?v={VERSION}">'
+    text = STYLE_HREF.sub(lambda m: f'{m.group(1)}?v={VERSION}"', text)
     text = CSS_LINK.sub("", text)
     text = text.replace("</head>", f"{css}\n</head>", 1)
 
