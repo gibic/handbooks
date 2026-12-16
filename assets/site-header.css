@@ -21,8 +21,10 @@
   content: ""; width: 10px; height: 10px; border-radius: 3px;
   background: #e9875a;
 }
+/* The nav is the flex item; without min-width: 0 it grows to fit every
+   link and makes the whole page scroll sideways on narrow screens. */
+.sh > nav { flex: 1 1 auto; min-width: 0; }
 .sh-links {
-  flex: 1 1 auto; min-width: 0;
   display: flex; gap: 2px; margin: 0; padding: 0; list-style: none;
   overflow-x: auto; scrollbar-width: none; padding-right: 24px;
   -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
