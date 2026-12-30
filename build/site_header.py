@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 HANDBOOKS = [
     ("react-typescript", "React + TypeScript", "Learn React and TypeScript by building Beat Grid"),
     ("vue", "Vue", "Learn Vue by building Chordbook"),
+    ("angular", "Angular", "Learn Angular by building Gig Ledger"),
     ("node-hono", "Hono", "Learn Hono by building Show of Hands"),
     ("go", "Go", "Learn Go by building Pulse"),
     ("laci-api", "Laci API", "Laci API handbook: learn Bun, Hono and SQLite"),
