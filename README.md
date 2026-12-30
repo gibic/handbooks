@@ -4,7 +4,7 @@ Step-by-step guides for learning web development, published as a static site wit
 
 | Handbook | Folder |
 | --- | --- |
-| React and TypeScript for beginners | `react-typescript/` |
+| Learn React and TypeScript by building Beat Grid | `react-typescript/` |
 | Learn Hono by building Show of Hands | `node-hono/` |
 | Learn Go by building Pulse | `go/` |
 | Laci API handbook: learn Bun, Hono and SQLite | `laci-api/` |
