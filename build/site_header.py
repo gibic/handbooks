@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # (folder, short label shown in the header, full title)
 HANDBOOKS = [
     ("react-typescript", "React + TypeScript", "React and TypeScript for beginners"),
-    ("node-hono", "Node.js + Hono", "Node.js and Hono for beginners"),
+    ("node-hono", "Hono", "Learn Hono by building Show of Hands"),
     ("go", "Go", "Learn Go by building Pulse"),
     ("laci-api", "Laci API", "Laci API handbook: learn Bun, Hono and SQLite"),
     ("payload-beginners", "Payload CMS", "Payload CMS for beginners"),
