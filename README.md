@@ -9,11 +9,12 @@ Step-by-step guides for learning web development, published as a static site wit
 | Go for beginners | `go/` |
 | Laci API handbook: learn Bun, Hono and SQLite | `laci-api/` |
 | Payload CMS for beginners | `payload-beginners/` |
+| Build a blog with SvelteKit and mdsvex | `sveltekit-mdsvex/` |
 
 ## How it's built
 
 - The site is plain HTML. There is no build step on GitHub: Pages serves the files on `main` as they are.
-- The four beginner handbooks are single HTML pages, kept exactly as written.
+- The beginner handbooks (React, Node.js, Go, Payload and SvelteKit) are single HTML pages, kept exactly as written.
 - The Laci API handbook is written in Markdown (`build/src/`). After changing them, rebuild its HTML with [pandoc](https://pandoc.org) installed:
 
   ```sh

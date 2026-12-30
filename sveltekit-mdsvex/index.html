@@ -1,0 +1,3058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Build a blog with SvelteKit and mdsvex</title>
+<meta name="claude:search" content="A beginner-friendly, hands-on handbook for building a Markdown blog with SvelteKit 3.7, Svelte 5.63 and mdsvex 1.2. Across 18 chapters it goes from installing Node.js to Svelte components, runes, routing, layouts, load functions, dynamic routes, Markdown posts with frontmatter, mdsvex templates, Svelte components inside Markdown, syntax highlighting, tags, styling and dark mode, page titles, an RSS feed, and a static build deployed to GitHub Pages. You build Liner Notes, a small music blog. Each chapter has plain-words summaries, new words, checkpoints, stuck tips, exercises and links to the official docs.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #16110f);
+  --ink: light-dark(#1f1510, #f3ebe6);
+  --muted: light-dark(#6a5a52, #bcaaa0);
+  --line: light-dark(#ebe0da, #3a2c25);
+  --panel: light-dark(#f8f3f0, #221a16);
+  --verm: light-dark(#c83200, #ff7a45);
+  --mass: light-dark(#ff3e00, #8a2a0b);
+  --on-mass: #ffffff;
+  --code-bg: light-dark(#f8f3f0, #1c1512);
+  --check-bg: light-dark(#eef6ee, #13221a);
+  --check-line: light-dark(#bcd9bf, #2c4a33);
+  --heads-bg: light-dark(#fff4e0, #2a2112);
+  --js-bg: light-dark(#fff9db, #262212);
+  --js-line: light-dark(#eadc8f, #4a4320);
+  --display: "Space Grotesk", "Arial Narrow", sans-serif;
+  --text: "Work Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 var(--text);-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--verm);text-decoration-thickness:2px;text-underline-offset:3px}
+a:hover{color:var(--verm)}
+code,kbd{font-family:var(--mono);font-size:.86em}
+:not(pre)>code{background:var(--code-bg);padding:.1em .35em;border-radius:4px;overflow-wrap:anywhere}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .35em;background:var(--panel)}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px}
+.hero{background:var(--mass);color:var(--on-mass)}
+.hero .wrap{max-width:1080px;display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;padding-top:48px;padding-bottom:44px;min-height:min(560px,62vh)}
+.hero h1{font-family:var(--display);font-weight:700;font-size:clamp(46px,7.4vw,90px);line-height:.95;margin:0 0 18px;letter-spacing:-.02em}
+.hero .sub{font-size:19px;line-height:1.5;margin:0 0 14px;max-width:38ch}
+.hero .ver{font-size:14px;opacity:.92;margin:0}
+.hero .ver p{margin:0}
+.hero .ver code{background:rgba(0,0,0,.18)}
+.hero a{text-decoration-color:currentColor}
+.hero svg{width:100%;height:auto;display:block}
+.hero svg text{font-family:var(--text);fill:currentColor}
+.hero .cta{display:inline-block;margin-top:20px;background:#fff;color:#7a1f00;padding:10px 18px;border-radius:999px;font-weight:600;text-decoration:none;font-size:16px}
+.hero .cta:hover{color:#7a1f00;opacity:.92}
+nav.chapters{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.chapters .inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:8px 20px}
+nav.chapters .scroll{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;flex:1;padding:2px 0;margin:0}
+nav.chapters a{flex:0 0 auto;min-width:34px;height:34px;display:grid;place-items:center;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;color:var(--muted)}
+nav.chapters a:hover{background:var(--panel);color:var(--ink)}
+nav.chapters a.is-done{color:var(--ink);background:var(--panel);box-shadow:inset 0 -3px 0 var(--verm)}
+nav.chapters a.is-here{outline:2px solid var(--verm);outline-offset:-2px;color:var(--ink)}
+nav.chapters a.wide{padding:0 10px}
+.progress{flex:0 0 auto;font-size:13px;color:var(--muted);white-space:nowrap}
+.progress b{color:var(--ink)}
+main{padding-bottom:80px}
+.intro{padding-top:40px}
+h2,h3{line-height:1.2}
+.intro h2,.part h2,.chead h2,.end h2{font-family:var(--display);font-weight:700;letter-spacing:-.01em}
+.intro h2{font-size:40px;margin:0 0 12px}
+.toc{list-style:none;padding:0;margin:24px 0 0;border-top:1px solid var(--line)}
+.toc li a{display:grid;grid-template-columns:44px 1fr 24px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);text-decoration:none}
+.toc li a:hover{background:var(--panel)}
+.toc .tn{font-weight:700;color:var(--muted)}
+.toc .tpart{font-weight:700;padding:22px 4px 8px;border-bottom:1px solid var(--line);font-size:15px}
+.toc .tick{width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
+.toc .tick.on{background:var(--verm);border-color:var(--verm)}
+.part{margin:64px 0 0;padding:28px 0 0;border-top:6px solid var(--mass)}
+.part h2{font-size:clamp(34px,6vw,48px);margin:0}
+.part p{color:var(--muted);margin:6px 0 0}
+.chapter{padding-top:52px}
+.chead .num{margin:0;font-weight:600;color:var(--verm);font-size:15px}
+.chead h2{font-size:clamp(32px,5.4vw,44px);margin:2px 0 18px;line-height:1.05}
+.body h3,.chapter h3{font-size:20px;margin:30px 0 8px}
+.body p,.body li{max-width:70ch}
+.body table,.chapter table{border-collapse:collapse;font-size:15px;width:100%;min-width:480px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;background:var(--panel)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0}
+pre{margin:0;overflow-x:auto;padding:14px 16px;background:var(--code-bg);font-size:14px;line-height:1.55;border-radius:0 0 10px 10px;tab-size:2;-moz-tab-size:2}
+pre code{font-size:inherit;background:none;padding:0}
+.codebox{margin:14px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.codebox.is-out pre{background:var(--bg)}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 6px 4px 14px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--panel)}
+.codebar span{font-family:var(--mono);overflow-wrap:anywhere}
+.codebar button{flex:none;font:600 12px var(--text);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer;min-height:32px}
+.codebar button:hover,.codebar button:focus-visible{border-color:var(--verm)}
+aside{border-radius:12px;padding:14px 18px;margin:16px 0}
+aside p{margin:0}
+aside p+p{margin-top:8px}
+aside ul{margin:6px 0 0;padding-left:20px}
+aside .tag{font-weight:700;font-size:14px;margin-bottom:4px}
+aside.plain{background:var(--panel);font-size:18px}
+aside.plain .tag{color:var(--verm)}
+aside.heads{background:var(--heads-bg)}
+aside.js{background:var(--js-bg);border:1px solid var(--js-line)}
+aside.check{background:var(--check-bg);border:1px solid var(--check-line)}
+aside.check p:last-child::before{content:"You should now see: ";font-weight:600}
+details{border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:0 18px}
+details>summary{cursor:pointer;font-weight:600;padding:12px 0;list-style-position:outside}
+details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+dl{margin:0 0 12px}
+dl div{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:12px;padding:5px 0}
+dt{font-weight:600}
+dd{margin:0;color:var(--ink)}
+details ul{margin:0 0 14px;padding-left:20px}
+details li{margin:6px 0}
+.docs{background:var(--panel);border-radius:10px;padding:12px 16px;font-size:15px}
+.docs .lbl{font-weight:700;margin-right:6px}
+label.done{display:flex;gap:10px;align-items:center;margin:26px 0 0;padding:14px 18px;border:2px dashed var(--line);border-radius:12px;font-weight:600;cursor:pointer}
+label.done:has(input:checked){border-style:solid;border-color:var(--verm)}
+label.done input{width:20px;height:20px;accent-color:var(--verm)}
+.tree{font-family:var(--mono);font-size:14px;white-space:pre;background:var(--code-bg);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.5}
+.end{padding-top:64px}
+.end h2{font-size:40px;margin:0 0 12px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:24px 0 40px}
+@media (max-width:760px){
+  .hero .wrap{grid-template-columns:1fr;padding-top:32px;min-height:0}
+  .hero svg{max-width:460px}
+  body{font-size:16px}
+  dl div{grid-template-columns:1fr;gap:0}
+  .progress .long{display:none}
+  pre{font-size:13px}
+}
+</style>
+<link rel="stylesheet" href="../assets/site-header.css?v=aee47aec">
+</head>
+<body>
+<!-- site-header:start -->
+<div class="sh" role="banner">
+  <a class="sh-brand" href="../index.html" aria-label="Handbooks home"><span class="sh-brand-text">Handbooks</span></a>
+  <nav aria-label="Handbooks"><ul class="sh-links">
+    <li><a href="../index.html" title="All handbooks">All handbooks</a></li>
+    <li><a href="../react-typescript/index.html" title="React and TypeScript for beginners">React + TypeScript</a></li>
+    <li><a href="../node-hono/index.html" title="Node.js and Hono for beginners">Node.js + Hono</a></li>
+    <li><a href="../go/index.html" title="Go for beginners">Go</a></li>
+    <li><a href="../laci-api/index.html" title="Laci API handbook: learn Bun, Hono and SQLite">Laci API</a></li>
+    <li><a href="../payload-beginners/index.html" title="Payload CMS for beginners">Payload CMS</a></li>
+    <li><a href="../sveltekit-mdsvex/index.html" title="Build a blog with SvelteKit and mdsvex" aria-current="page">SvelteKit blog</a></li>
+  </ul></nav>
+</div>
+<script>(function(){var l=document.querySelector('.sh-links'),a=l&&l.querySelector('[aria-current]');if(!a)return;var x=a.getBoundingClientRect().left-l.getBoundingClientRect().left;if(x+a.offsetWidth>l.clientWidth-24)l.scrollLeft=x-(l.clientWidth-a.offsetWidth)/2;})();</script>
+<!-- site-header:end -->
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Build a blog with SvelteKit and mdsvex</h1>
+      <p class="sub">A step-by-step handbook for beginners. Learn Svelte and SvelteKit from zero, then build a fast blog where every post is a Markdown file.</p>
+      <div class="ver"><p>Written for SvelteKit 3.7.0, Svelte 5.63.1, mdsvex 1.2.0, Vite 8.4.6 and Node.js 26.15.1 LTS, the current releases on 30 December 2026. Every project file on this page was type-checked, built and served with those versions while writing; <a href="#checked">the notes at the end</a> list what was not.</p></div>
+      <a class="cta" href="#ch-0">Start with Chapter 0</a>
+    </div>
+    <svg viewBox="0 0 520 430" role="img" aria-label="Diagram of how a post becomes a page: the Markdown file src/posts/first-gig.md goes through mdsvex, which turns it into a Svelte component. The SvelteKit route blog/[slug] loads that component, and the build writes it out as the plain HTML file blog/first-gig.html.">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+      <g fill="none" stroke="currentColor" stroke-width="2.5">
+        <rect x="20" y="14" width="300" height="74" rx="10"/>
+        <rect x="200" y="122" width="300" height="74" rx="10" fill="currentColor" fill-opacity=".14"/>
+        <rect x="20" y="230" width="300" height="74" rx="10"/>
+        <rect x="200" y="338" width="300" height="74" rx="10" stroke-dasharray="7 6"/>
+        <path d="M250 88 V116" marker-end="url(#ah)"/>
+        <path d="M270 196 V224" marker-end="url(#ah)"/>
+        <path d="M250 304 V332" marker-end="url(#ah)"/>
+      </g>
+      <text x="40" y="46" font-size="16" font-weight="700">first-gig.md</text>
+      <text x="40" y="70" font-size="13">--- title, date, tags --- and Markdown</text>
+      <text x="220" y="154" font-size="16" font-weight="700">mdsvex</text>
+      <text x="220" y="178" font-size="13">turns it into a Svelte component</text>
+      <text x="40" y="262" font-size="16" font-weight="700">SvelteKit route blog/[slug]</text>
+      <text x="40" y="286" font-size="13">loads the post, wraps it in your layout</text>
+      <text x="220" y="370" font-size="16" font-weight="700">blog/first-gig.html</text>
+      <text x="220" y="394" font-size="13">a plain HTML file you can host anywhere</text>
+    </svg>
+  </div>
+</header>
+
+<nav class="chapters" aria-label="Chapters">
+  <div class="inner">
+    <div class="scroll">
+      <a href="#start" class="wide">Start</a>
+      <a href="#ch-0" title="Before you start" data-nav="0">0</a><a href="#ch-1" title="Your first SvelteKit project" data-nav="1">1</a><a href="#ch-2" title="Svelte in one chapter" data-nav="2">2</a><a href="#ch-3" title="Pages, layouts and links" data-nav="3">3</a><a href="#ch-4" title="Adding mdsvex: Markdown pages" data-nav="4">4</a><a href="#ch-5" title="Your first posts and frontmatter" data-nav="5">5</a><a href="#ch-6" title="Reading every post at once" data-nav="6">6</a><a href="#ch-7" title="Load functions and the blog list" data-nav="7">7</a><a href="#ch-8" title="One page per post" data-nav="8">8</a><a href="#ch-9" title="Templates: a frame for every post" data-nav="9">9</a><a href="#ch-10" title="Svelte components inside posts" data-nav="10">10</a><a href="#ch-11" title="Code blocks and syntax highlighting" data-nav="11">11</a><a href="#ch-12" title="Tags" data-nav="12">12</a><a href="#ch-13" title="Styling and dark mode" data-nav="13">13</a><a href="#ch-14" title="Page titles and link previews" data-nav="14">14</a><a href="#ch-15" title="An RSS feed" data-nav="15">15</a><a href="#ch-16" title="Build a static site and put it online" data-nav="16">16</a><a href="#ch-17" title="Where to go next" data-nav="17">17</a>
+      <a href="#glossary" class="wide">Glossary</a>
+      <a href="#checked" class="wide">Notes</a>
+    </div>
+    <div class="progress"><b id="doneCount">0</b> of 18<span class="long"> finished</span></div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section class="intro" id="start">
+    <h2>How this handbook works</h2>
+<p>This is a hands-on course for people who have never used Svelte. You install everything from scratch, learn the parts of Svelte and SvelteKit a blog needs, and build one real site step by step: <strong>Liner Notes</strong>, a small blog about making music. Every post is a Markdown file, and the finished site is a folder of plain HTML files you can put on GitHub Pages for free.</p>
+<p><strong>What you should know first.</strong> Some HTML and CSS, and a little JavaScript: variables, functions, arrays and objects. You don't need to know Svelte, SvelteKit or Markdown. The code uses TypeScript, but only lightly, and every type is explained where it first appears. If you already know React, the yellow <em>If you know React</em> boxes point out where Svelte works differently.</p>
+<p><strong>How to read a chapter.</strong> Each one opens with an <em>In plain words</em> box and a list of new words. Then come the steps, links to the official docs, a <em>Checkpoint</em> that tells you what you should see before moving on, tips for when you get stuck, and exercises. Tick <em>I finished this chapter</em> at the end; this browser remembers your progress.</p>
+<p><strong>Go in order.</strong> Each chapter changes the code from the one before. Every code box shows the <em>whole</em> file, so if something breaks you can copy the full file again.</p>
+<p><strong>A warning about older tutorials.</strong> SvelteKit 3 (2026) and mdsvex 1.0 (November 2026) changed how a project is set up. Most blog posts and videos you find online were written for SvelteKit 2 and mdsvex 0.x. If you see a <code>svelte.config.js</code> file, <code>$lib</code> imports or mdsvex in a <code>preprocess</code> list, you're reading the old way. This handbook uses the new way throughout, and Chapter 1 shows what changed.</p>
+<p><strong>The project: Liner Notes.</strong> By the end, your site has:</p>
+<div class="scroll"><table>
+<thead><tr><th>Feature</th><th>What it teaches</th><th>Chapter</th></tr></thead>
+<tbody>
+<tr><td>A home page, About page and blog page with a shared header</td><td>Components, routing, layouts</td><td>1 to 3</td></tr>
+<tr><td>An About page written in Markdown</td><td>mdsvex, Markdown in Svelte</td><td>4</td></tr>
+<tr><td>Posts as Markdown files with a title, date and tags at the top</td><td>Frontmatter, <code>import.meta.glob</code></td><td>5 and 6</td></tr>
+<tr><td>A list of posts, newest first, and drafts only you can see</td><td>Load functions, TypeScript types</td><td>6 and 7</td></tr>
+<tr><td>A page for every post at <code>/blog/its-name</code></td><td>Dynamic routes, 404 pages</td><td>8</td></tr>
+<tr><td>A shared header on every post with the date and reading time</td><td>mdsvex templates and plugins</td><td>9</td></tr>
+<tr><td>A working tempo tapper inside a post</td><td>Svelte components in Markdown</td><td>10</td></tr>
+<tr><td>Coloured code with a Copy button</td><td>Syntax highlighting</td><td>11</td></tr>
+<tr><td>Tag pages such as <code>/tags/beginners</code></td><td>More dynamic routes</td><td>12</td></tr>
+<tr><td>A clean design with dark mode</td><td>Global and scoped CSS</td><td>13</td></tr>
+<tr><td>Proper page titles, link previews and an RSS feed</td><td><code>&lt;svelte:head&gt;</code>, server routes</td><td>14 and 15</td></tr>
+<tr><td>A static site on GitHub Pages</td><td>Prerendering, adapters, deploying</td><td>16</td></tr>
+</tbody></table></div>
+<p><strong>Contents</strong></p>
+<ul class="toc">
+<li class="tpart">Part 1: SvelteKit basics</li>
+<li><a href="#ch-0"><span class="tn">0</span><span>Before you start</span><span class="tick" data-tick="0"></span></a></li>
+<li><a href="#ch-1"><span class="tn">1</span><span>Your first SvelteKit project</span><span class="tick" data-tick="1"></span></a></li>
+<li><a href="#ch-2"><span class="tn">2</span><span>Svelte in one chapter</span><span class="tick" data-tick="2"></span></a></li>
+<li><a href="#ch-3"><span class="tn">3</span><span>Pages, layouts and links</span><span class="tick" data-tick="3"></span></a></li>
+<li class="tpart">Part 2: Posts from Markdown</li>
+<li><a href="#ch-4"><span class="tn">4</span><span>Adding mdsvex: Markdown pages</span><span class="tick" data-tick="4"></span></a></li>
+<li><a href="#ch-5"><span class="tn">5</span><span>Your first posts and frontmatter</span><span class="tick" data-tick="5"></span></a></li>
+<li><a href="#ch-6"><span class="tn">6</span><span>Reading every post at once</span><span class="tick" data-tick="6"></span></a></li>
+<li><a href="#ch-7"><span class="tn">7</span><span>Load functions and the blog list</span><span class="tick" data-tick="7"></span></a></li>
+<li><a href="#ch-8"><span class="tn">8</span><span>One page per post</span><span class="tick" data-tick="8"></span></a></li>
+<li class="tpart">Part 3: Better posts</li>
+<li><a href="#ch-9"><span class="tn">9</span><span>Templates: a frame for every post</span><span class="tick" data-tick="9"></span></a></li>
+<li><a href="#ch-10"><span class="tn">10</span><span>Svelte components inside posts</span><span class="tick" data-tick="10"></span></a></li>
+<li><a href="#ch-11"><span class="tn">11</span><span>Code blocks and syntax highlighting</span><span class="tick" data-tick="11"></span></a></li>
+<li><a href="#ch-12"><span class="tn">12</span><span>Tags</span><span class="tick" data-tick="12"></span></a></li>
+<li class="tpart">Part 4: Finish and publish</li>
+<li><a href="#ch-13"><span class="tn">13</span><span>Styling and dark mode</span><span class="tick" data-tick="13"></span></a></li>
+<li><a href="#ch-14"><span class="tn">14</span><span>Page titles and link previews</span><span class="tick" data-tick="14"></span></a></li>
+<li><a href="#ch-15"><span class="tn">15</span><span>An RSS feed</span><span class="tick" data-tick="15"></span></a></li>
+<li><a href="#ch-16"><span class="tn">16</span><span>Build a static site and put it online</span><span class="tick" data-tick="16"></span></a></li>
+<li><a href="#ch-17"><span class="tn">17</span><span>Where to go next</span><span class="tick" data-tick="17"></span></a></li>
+</ul>
+  </section>
+
+  <div class="part" id="part-1"><h2>Part 1</h2><p>Set up your computer, meet Svelte, and give the site pages and a shared header.</p></div>
+
+  <!-- ============ CHAPTER 0 ============ -->
+  <section class="chapter" id="ch-0">
+    <header class="chead"><p class="num">Chapter 0</p><h2>Before you start</h2></header>
+    <aside class="plain"><p class="tag">In plain words</p><p>You need three things: Node.js (a program that runs JavaScript on your computer and installs code libraries), a code editor, and a terminal (the text window where you type commands). This chapter installs them and checks they work.</p></aside>
+    <details class="words" open><summary>New words in this chapter</summary><dl>
+      <div><dt>Svelte</dt><dd>A tool for building user interfaces out of small pieces called components. You write <code>.svelte</code> files; Svelte turns them into fast, plain JavaScript.</dd></div>
+      <div><dt>SvelteKit</dt><dd>A framework built on Svelte. It adds what a whole website needs: pages and their addresses (routing), loading data, and building the finished site.</dd></div>
+      <div><dt>mdsvex</dt><dd>A plugin that lets you write pages in Markdown and use Svelte inside them. Say "em-dee-svex".</dd></div>
+      <div><dt>Node.js</dt><dd>A program that runs JavaScript outside the browser. You need it for the tools, not for the finished website.</dd></div>
+      <div><dt>npm</dt><dd>The package manager that comes with Node.js. It downloads <em>packages</em> (code other people published) and runs your project's scripts.</dd></div>
+      <div><dt>Terminal</dt><dd>A window where you type commands. On macOS it's the Terminal app; on Windows use PowerShell or Windows Terminal; on Linux any terminal.</dd></div>
+      <div><dt>LTS</dt><dd>"Long-term support": the Node.js version line that gets fixes for a long time. Beginners should use it.</dd></div>
+    </dl></details>
+    <div class="body">
+      <h3>Step 1: install Node.js</h3>
+      <p>Go to <a href="https://nodejs.org/en/download" target="_blank" rel="noopener">nodejs.org/en/download</a> and install the version marked <strong>LTS</strong>. On 30 December 2026 that is <strong>Node.js 26.15.1</strong>. The installer also installs npm. SvelteKit 3 needs at least Node.js 22.17, so a slightly older Node may work, but this handbook was tested on 26.15.1.</p>
+      <p>Open a <strong>new</strong> terminal window (an old one may not know Node exists yet) and type these two commands, pressing Enter after each:</p>
+<pre data-label="Terminal"><code class="language-bash">node -v
+npm -v</code></pre>
+<pre data-label="Output (the numbers may be higher)"><code class="language-text">v26.15.1
+11.21.3</code></pre>
+      <h3>Step 2: install a code editor</h3>
+      <p>Any editor works. <a href="https://code.visualstudio.com/" target="_blank" rel="noopener">Visual Studio Code</a> (free) is the most common choice. Install the <strong>Svelte for VS Code</strong> extension from the Extensions panel: it colours <code>.svelte</code> files, underlines mistakes and shows types when you hover. In Chapter 4 the project will also suggest an mdsvex extension for Markdown files.</p>
+      <h3>Step 3: learn four terminal moves</h3>
+      <p>You only need a few commands. "Folder" and "directory" mean the same thing.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>cd projects</code></td><td>Go into the folder <code>projects</code></td></tr>
+          <tr><td><code>cd ..</code></td><td>Go up one folder</td></tr>
+          <tr><td><code>ls</code> (macOS, Linux, PowerShell) or <code>dir</code> (Windows)</td><td>List what's in the current folder</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>C</kbd></td><td>Stop the program running in this terminal (for example the dev server)</td></tr>
+        </tbody></table></div>
+      <p>Make a folder for your code and go into it:</p>
+<pre data-label="Terminal"><code class="language-bash">mkdir projects
+cd projects</code></pre>
+      <h3>Step 4: know where answers live</h3>
+      <p>The official docs are the source of truth, and every chapter links to the right page. Svelte and SvelteKit share one site, <a href="https://svelte.dev/docs" target="_blank" rel="noopener">svelte.dev/docs</a>. mdsvex has its own at <a href="https://mdsvex.pngwn.at/docs" target="_blank" rel="noopener">mdsvex.pngwn.at/docs</a>. For plain HTML, CSS and JavaScript, <a href="https://developer.mozilla.org/en-US/docs/Web" target="_blank" rel="noopener">MDN</a> is the best reference.</p>
+      <p class="docs"><span class="lbl">Official docs</span><a href="https://nodejs.org/en/download" target="_blank" rel="noopener">Download Node.js</a> · <a href="https://svelte.dev/docs/kit/creating-a-project" target="_blank" rel="noopener">SvelteKit: Creating a project</a></p>
+    </div>
+    <aside class="check"><p class="tag">Checkpoint</p><p><code>node -v</code> prints v26 (or at least v22.17), <code>npm -v</code> prints a number, your editor opens, and your terminal is inside your <code>projects</code> folder.</p></aside>
+    <details class="stuck"><summary>If you get stuck</summary><ul>
+      <li><strong>"node is not recognized" or "command not found":</strong> close every terminal window and open a new one. If it still fails, restart the computer; the installer changes a setting called PATH that only new windows see.</li>
+      <li><strong>An old Node version shows:</strong> another copy is installed somewhere. Uninstall the old one, or use a version manager such as nvm (macOS/Linux) or nvm-windows.</li>
+      <li><strong>Windows PowerShell refuses to run npm with a message about scripts being disabled:</strong> use the Command Prompt instead, or search the exact error text; it's a Windows setting, not a problem with your code.</li>
+    </ul></details>
+    <h3 class="ex">Exercises</h3>
+    <ol>
+      <li>In VS Code, open your <code>projects</code> folder with File, Open Folder, then open its built-in terminal with View, Terminal. You can do the rest of the handbook from there.</li>
+      <li>Have a quick look at <a href="https://svelte.dev/tutorial" target="_blank" rel="noopener">svelte.dev/tutorial</a>. It's an interactive tutorial in the browser; it pairs well with Chapter 2.</li>
+    </ol>
+    <label class="done"><input type="checkbox" data-ch="0"> I finished this chapter</label>
+  </section>
+
+  <!-- ============ CHAPTER 1 ============ -->
+  <section class="chapter" id="ch-1">
+    <header class="chead"><p class="num">Chapter 1</p><h2>Your first SvelteKit project</h2></header>
+    <aside class="plain"><p class="tag">In plain words</p><p>One command, <code>sv create</code>, makes a ready-made SvelteKit project. Another starts a small web server on your computer that shows the site and updates the page every time you save a file. Then you put "Liner Notes" on the screen.</p></aside>
+    <details class="words" open><summary>New words in this chapter</summary><dl>
+      <div><dt>sv</dt><dd>The official Svelte command-line tool. <code>sv create</code> makes projects; <code>sv add</code> adds features such as mdsvex.</dd></div>
+      <div><dt>Vite</dt><dd>The build tool under SvelteKit (say "veet"). While you work it runs a dev server; at the end it builds the files you put online.</dd></div>
+      <div><dt>Dev server</dt><dd>A small web server on your own computer, only for development. Its address is <code>http://localhost:5173</code>; <em>localhost</em> means "this computer".</dd></div>
+      <div><dt>Route</dt><dd>A page of your site and its address. In SvelteKit, folders inside <code>src/routes</code> are routes.</dd></div>
+      <div><dt>package.json</dt><dd>The project's ID card: its name, the packages it needs and the commands (scripts) it can run.</dd></div>
+      <div><dt>node_modules</dt><dd>The folder where npm puts downloaded packages. Never edit it, never commit it to Git; <code>npm install</code> recreates it.</dd></div>
+    </dl></details>
+    <div class="body">
+      <h3>Step 1: create the project</h3>
+      <p>In your terminal, inside <code>projects</code>, run this. The options answer the questions <code>sv</code> would otherwise ask: start from the <code>minimal</code> template, use TypeScript, add no extra features yet, and install packages with npm.</p>
+<pre data-label="Terminal"><code class="language-bash">npx sv create liner-notes --template minimal --types ts --no-add-ons --install npm</code></pre>
+      <p><code>npx</code> downloads and runs a tool without installing it for good. The first time, npm may ask <code>Ok to proceed? (y)</code>; press Enter. After a few seconds the end of the output looks like this:</p>
+<pre data-label="Output"><code class="language-text">o  What&#x27;s next? -------------------------------+
+|                                              |
+|  📁 Project steps                            |
+|                                              |
+|    1: cd liner-notes                         |
+|    2: npm run dev -- --open                  |
+|                                              |
+|  To close the dev server, hit Ctrl-C         |
+|                                              |
+|  Stuck? Visit us at https://svelte.dev/chat  |
+|                                              |
++----------------------------------------------+
+|
+—  You&#x27;re all set!</code></pre>
+      <h3>Step 2: start the dev server</h3>
+<pre data-label="Terminal"><code class="language-bash">cd liner-notes
+npm run dev -- --open</code></pre>
+<pre data-label="Output"><code class="language-text">  VITE v8.4.6  ready in 1071 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose</code></pre>
+      <p><code>--open</code> opens the page in your browser. You see <em>Welcome to SvelteKit</em>. Leave this terminal running; open a second terminal for other commands. Stop the server any time with <kbd>Ctrl</kbd> + <kbd>C</kbd>.</p>
+      <h3>Step 3: a tour of the files</h3>
+      <p>Open the <code>liner-notes</code> folder in your editor. These are the files that matter:</p>
+<div class="tree">liner-notes/
+├── src/
+│   ├── routes/            ← your pages live here
+│   │   ├── +layout.svelte ← wraps every page
+│   │   └── +page.svelte   ← the home page, "/"
+│   ├── lib/               ← shared code, imported as #lib/...
+│   │   ├── assets/favicon.svg
+│   │   └── index.ts
+│   ├── app.d.ts           ← types for the whole app (leave it for now)
+│   └── app.html           ← the HTML shell every page goes into
+├── static/                ← files copied as they are (robots.txt)
+├── package.json
+├── tsconfig.json
+└── vite.config.ts         ← all settings for Vite and SvelteKit</div>
+      <p>Two things here are new in SvelteKit 3, and they're the main reason older tutorials won't match your project:</p>
+      <ul>
+        <li><strong>Settings live in <code>vite.config.ts</code>.</strong> There is no <code>svelte.config.js</code> any more; SvelteKit's options go inside <code>sveltekit({ ... })</code>.</li>
+        <li><strong>Shared code is imported from <code>#lib/...</code></strong>, not <code>$lib/...</code>. The <code>imports</code> field in <code>package.json</code> sets this up, and the import must include a file ending, for example <code>'#lib/posts.js'</code> for the file <code>posts.ts</code>. TypeScript and Vite find the <code>.ts</code> file from the <code>.js</code> name.</li>
+      </ul>
+<pre data-label="vite.config.ts"><code class="language-ts">import adapter from &#x27;@sveltejs/adapter-auto&#x27;;
+import { sveltekit } from &#x27;@sveltejs/kit/vite&#x27;;
+import { defineConfig } from &#x27;vite&#x27;;
+
+export default defineConfig({
+	plugins: [
+		sveltekit({
+			compilerOptions: {
+				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
+				runes: ({ filename }) =&gt;
+					filename.split(/[/\\]/).includes(&#x27;node_modules&#x27;) ? undefined : true
+			},
+
+			// adapter-auto only supports some environments, see https://svelte.dev/docs/kit/adapter-auto for a list.
+			// If your environment is not supported, or you settled on a specific environment, switch out the adapter.
+			// See https://svelte.dev/docs/kit/adapters for more information about adapters.
+			adapter: adapter()
+		})
+	]
+});</code></pre>
+      <p>You can leave this file alone until Chapter 4. <code>runes: true</code> switches on Svelte 5's modern syntax (Chapter 2), and the <em>adapter</em> decides what the build produces; Chapter 16 swaps it for one that makes a static site.</p>
+      <h3>Step 4: make it yours</h3>
+      <p>Replace everything in <code>src/routes/+page.svelte</code> with:</p>
+<pre data-label="src/routes/+page.svelte"><code class="language-svelte">&lt;h1&gt;Liner Notes&lt;/h1&gt;
+&lt;p&gt;Notes on writing, recording and playing music.&lt;/p&gt;</code></pre>
+      <p>Save. The browser updates by itself. That's the whole loop of this handbook: change a file, save, look.</p>
+      <h3>Step 5: the project's scripts</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>npm run dev</code></td><td>Start the dev server</td></tr>
+          <tr><td><code>npm run check</code></td><td>Look for type mistakes in every file, including <code>.svelte</code> files</td></tr>
+          <tr><td><code>npm run build</code></td><td>Build the finished site</td></tr>
+          <tr><td><code>npm run preview</code></td><td>Serve the built site, to check it before you put it online</td></tr>
+        </tbody></table></div>
+      <p>Try the checker now in your second terminal:</p>
+<pre data-label="Terminal"><code class="language-bash">npm run check</code></pre>
+<pre data-label="Output (last line)"><code class="language-text">svelte-check found 0 errors and 0 warnings</code></pre>
+      <p class="docs"><span class="lbl">Official docs</span><a href="https://svelte.dev/docs/cli/sv-create" target="_blank" rel="noopener">sv create</a> · <a href="https://svelte.dev/docs/kit/project-structure" target="_blank" rel="noopener">Project structure</a> · <a href="https://svelte.dev/docs/kit/migrating-to-sveltekit-3" target="_blank" rel="noopener">Migrating to SvelteKit 3</a> (useful when you read older tutorials)</p>
+    </div>
+    <aside class="check"><p class="tag">Checkpoint</p><p>The browser at <code>http://localhost:5173</code> shows the heading <em>Liner Notes</em>, and <code>npm run check</code> reports 0 errors.</p></aside>
+    <details class="stuck"><summary>If you get stuck</summary><ul>
+      <li><strong>"No terminal is attached" and the command stops:</strong> you left out one of the options, so <code>sv</code> tried to ask a question it couldn't show. Copy the full command above.</li>
+      <li><strong>Port 5173 is in use:</strong> another dev server is still running. Stop it with <kbd>Ctrl</kbd> + <kbd>C</kbd> in its terminal, or let Vite pick the next port and use the address it prints.</li>
+      <li><strong>The browser doesn't update when you save:</strong> check that the dev server is still running and that you saved the file inside <code>liner-notes/src</code>, not a copy somewhere else.</li>
+      <li><strong>"Could not detect a supported production environment" after <code>npm run build</code>:</strong> that's a warning from the starter adapter, not an error. Chapter 16 replaces the adapter and the message goes away.</li>
+      <li><strong>"Unsupported engine" or a Node version error during install:</strong> the project's <code>.npmrc</code> turns on <code>engine-strict</code>, so npm refuses Node versions that are too old. Install the LTS from Chapter 0.</li>
+    </ul></details>
+    <h3 class="ex">Exercises</h3>
+    <ol>
+      <li>Add a second paragraph to the home page and watch it appear without a reload.</li>
+      <li>Open <code>src/app.html</code>. Find <code>%sveltekit.head%</code> and <code>%sveltekit.body%</code>: SvelteKit fills those two places with each page's content.</li>
+    </ol>
+    <label class="done"><input type="checkbox" data-ch="1"> I finished this chapter</label>
+  </section>
+
+  <!-- ============ CHAPTER 2 ============ -->
+  <section class="chapter" id="ch-2">
+    <header class="chead"><p class="num">Chapter 2</p><h2>Svelte in one chapter</h2></header>
+    <aside class="plain"><p class="tag">In plain words</p><p>A <code>.svelte</code> file is HTML with a <code>&lt;script&gt;</code> on top and a <code>&lt;style&gt;</code> at the bottom. Curly braces put JavaScript values into the HTML. A handful of special words called <em>runes</em>, such as <code>$state</code> and <code>$props</code>, make the page update when values change. That's most of Svelte.</p></aside>
+    <details class="words" open><summary>New words in this chapter</summary><dl>
+      <div><dt>Component</dt><dd>One <code>.svelte</code> file: a reusable piece of the page, like a card or a menu.</dd></div>
+      <div><dt>Markup</dt><dd>The HTML part of a component.</dd></div>
+      <div><dt>Props</dt><dd>Values passed into a component from outside, like attributes on an HTML tag.</dd></div>
+      <div><dt>Rune</dt><dd>A word starting with <code>$</code> that tells Svelte something special, for example <code>$state(0)</code>.</dd></div>
+      <div><dt>State</dt><dd>A value that can change while the page is open. When it changes, Svelte updates the page.</dd></div>
+      <div><dt>Derived value</dt><dd>A value worked out from other values, kept up to date by itself.</dd></div>
+      <div><dt>Scoped style</dt><dd>CSS that only affects the component it's written in.</dd></div>
+    </dl></details>
+    <div class="body">
+      <p>A blog is mostly text, so you won't need much of Svelte. But you need to read components comfortably, so this chapter builds a throwaway demo on the home page. Chapter 3 replaces it.</p>
+      <h3>Step 1: a component with props and state</h3>
+      <p>Create the folder <code>src/lib/components</code> and in it the file <code>SongCard.svelte</code>:</p>
+<pre data-label="src/lib/components/SongCard.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	// The props this component accepts, and their types.
+	let { title, bpm }: { title: string; bpm: number } = $props();
+
+	// State: a value that can change. When it changes, Svelte updates the page.
+	let likes = $state(0);
+&lt;/script&gt;
+
+&lt;div class=&quot;card&quot;&gt;
+	&lt;h3&gt;{title}&lt;/h3&gt;
+	&lt;p&gt;{bpm} BPM&lt;/p&gt;
+	&lt;button onclick={() =&gt; likes++}&gt;Like ({likes})&lt;/button&gt;
+	{#if likes &gt;= 3}
+		&lt;p&gt;You really like this one.&lt;/p&gt;
+	{/if}
+&lt;/div&gt;
+
+&lt;style&gt;
+	/* These styles only touch this component. */
+	.card {
+		border: 1px solid #ccc;
+		border-radius: 8px;
+		padding: 0.5rem 1rem;
+		margin-bottom: 1rem;
+	}
+	h3 {
+		margin: 0;
+	}
+&lt;/style&gt;</code></pre>
+      <p>Read it from top to bottom:</p>
+      <ul>
+        <li><code>$props()</code> collects the props. The part after the colon, <code>{ title: string; bpm: number }</code>, is a TypeScript <em>type</em>: it says <code>title</code> must be text and <code>bpm</code> a number. If you pass the wrong kind, <code>npm run check</code> and your editor tell you.</li>
+        <li><code>let likes = $state(0)</code> makes a value that can change. Writing <code>likes++</code> is enough; Svelte notices and updates the button.</li>
+        <li><code>{title}</code> in the markup prints a value. Anything inside <code>{ }</code> is JavaScript.</li>
+        <li><code>onclick={...}</code> runs a function when the button is clicked. It's the normal HTML event name, written in lower case.</li>
+        <li><code>{#if ...} ... {/if}</code> shows markup only when the condition is true.</li>
+        <li>The <code>&lt;style&gt;</code> block only touches this component. The <code>h3</code> rule here won't change any other heading on the site.</li>
+      </ul>
+      <h3>Step 2: use it in a list</h3>
+      <p>Replace <code>src/routes/+page.svelte</code>:</p>
+<pre data-label="src/routes/+page.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import SongCard from &#x27;#lib/components/SongCard.svelte&#x27;;
+
+	let songs = $state([
+		{ title: &#x27;Slow Morning&#x27;, bpm: 72 },
+		{ title: &#x27;City Lights&#x27;, bpm: 118 }
+	]);
+
+	// $derived: a value worked out from other values. It updates by itself.
+	let fastest = $derived(Math.max(...songs.map((song) =&gt; song.bpm)));
+
+	function addSong() {
+		songs.push({ title: `New song ${songs.length + 1}`, bpm: 100 });
+	}
+&lt;/script&gt;
+
+&lt;h1&gt;Liner Notes&lt;/h1&gt;
+&lt;p&gt;Notes on writing, recording and playing music.&lt;/p&gt;
+
+&lt;h2&gt;Songs ({songs.length})&lt;/h2&gt;
+&lt;p&gt;The fastest one is {fastest} BPM.&lt;/p&gt;
+
+{#each songs as song (song.title)}
+	&lt;SongCard title={song.title} bpm={song.bpm} /&gt;
+{/each}
+
+&lt;button onclick={addSong}&gt;Add a song&lt;/button&gt;</code></pre>
+      <ul>
+        <li><code>import SongCard from '#lib/components/SongCard.svelte'</code> brings the component in. Components are used like HTML tags with a capital letter: <code>&lt;SongCard ... /&gt;</code>.</li>
+        <li><code>{#each songs as song (song.title)}</code> repeats markup for every item. The part in brackets is a <em>key</em>: something unique per item, so Svelte can tell them apart when the list changes.</li>
+        <li><code>songs.push(...)</code> changes the array, and the page updates. With <code>$state</code>, arrays and objects can be changed in place.</li>
+        <li><code>$derived(...)</code> recalculates <code>fastest</code> whenever <code>songs</code> changes.</li>
+      </ul>
+      <p>Click <em>Like</em> a few times, then <em>Add a song</em>. The count in the heading goes up by itself.</p>
+      <aside class="js"><p class="tag">If you know React</p><p>There's no virtual DOM and no hooks. <code>$state</code> is a plain variable you assign to, not a <code>[value, setValue]</code> pair, and mutating arrays is fine. A component's script runs <em>once</em>, not on every render, so there's no dependency array: <code>$derived</code> tracks what it reads by itself. Use <code>class</code>, not <code>className</code>, and <code>{#each}</code> instead of <code>.map()</code>.</p></aside>
+      <h3>Step 3: the rest of the syntax you'll meet</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>You write</th><th>It means</th></tr></thead>
+        <tbody>
+          <tr><td><code>{#if a}...{:else}...{/if}</code></td><td>Show one thing or the other</td></tr>
+          <tr><td><code>{#each items as item (item.id)}</code></td><td>Repeat for every item; the brackets hold a unique key</td></tr>
+          <tr><td><code>let { children } = $props()</code> and <code>{@render children()}</code></td><td>Accept content written between a component's tags, and show it. You'll see this in layouts.</td></tr>
+          <tr><td><code>&lt;svelte:head&gt;...&lt;/svelte:head&gt;</code></td><td>Put tags such as <code>&lt;title&gt;</code> into the page's <code>&lt;head&gt;</code> (Chapter 14)</td></tr>
+          <tr><td><code>$derived.by(() =&gt; { ... })</code></td><td>Like <code>$derived</code>, for calculations that need several lines (Chapter 10)</td></tr>
+        </tbody></table></div>
+      <p class="docs"><span class="lbl">Official docs</span><a href="https://svelte.dev/docs/svelte/overview" target="_blank" rel="noopener">Svelte overview</a> · <a href="https://svelte.dev/docs/svelte/$state" target="_blank" rel="noopener">$state</a> · <a href="https://svelte.dev/docs/svelte/$derived" target="_blank" rel="noopener">$derived</a> · <a href="https://svelte.dev/docs/svelte/$props" target="_blank" rel="noopener">$props</a> · <a href="https://svelte.dev/docs/svelte/each" target="_blank" rel="noopener">{#each}</a></p>
+    </div>
+    <aside class="check"><p class="tag">Checkpoint</p><p>The home page shows two song cards. Each <em>Like</em> button counts on its own, and after three likes the card says "You really like this one." <em>Add a song</em> adds a card and the heading shows the new count.</p></aside>
+    <details class="stuck"><summary>If you get stuck</summary><ul>
+      <li><strong>"Cannot find module '#lib/components/SongCard.svelte'":</strong> check the folder and file names, including capitals. The file must be at <code>src/lib/components/SongCard.svelte</code>.</li>
+      <li><strong>The count doesn't change:</strong> you probably wrote <code>let likes = 0</code> without <code>$state</code>. Plain variables don't update the page.</li>
+      <li><strong>An error about a duplicate key in <code>{#each}</code>:</strong> two songs have the same title, and the title is the key. Give them different titles.</li>
+    </ul></details>
+    <h3 class="ex">Exercises</h3>
+    <ol>
+      <li>Add a third song to the starting list with a BPM above 118 and check that "The fastest one" changes.</li>
+      <li>Give <code>SongCard</code> a new prop <code>artist: string</code> and show it under the title. Run <code>npm run check</code> before you pass the new prop from the home page and read the error.</li>
+    </ol>
+    <label class="done"><input type="checkbox" data-ch="2"> I finished this chapter</label>
+  </section>
+
+  <!-- ============ CHAPTER 3 ============ -->
+  <section class="chapter" id="ch-3">
+    <header class="chead"><p class="num">Chapter 3</p><h2>Pages, layouts and links</h2></header>
+    <aside class="plain"><p class="tag">In plain words</p><p>In SvelteKit, every folder inside <code>src/routes</code> with a <code>+page.svelte</code> file is a page, and the folder name is its address. A <code>+layout.svelte</code> file wraps pages, so the header and footer are written once. You add an About page and a Blog page, a shared header with links, and the site's first CSS.</p></aside>
+    <details class="words" open><summary>New words in this chapter</summary><dl>
+      <div><dt>Routing</dt><dd>Deciding which page to show for which address. SvelteKit does it from your folders ("file-based routing").</dd></div>
+      <div><dt>Layout</dt><dd>A component that wraps pages. <code>src/routes/+layout.svelte</code> wraps every page.</dd></div>
+      <div><dt>Route ID</dt><dd>A route's folder path written with slashes, such as <code>/blog</code>. SvelteKit uses it to build links and to tell you which page is open.</dd></div>
+      <div><dt>Base path</dt><dd>A folder in front of every address when a site doesn't live at the top of its domain, such as <code>/liner-notes</code> on GitHub Pages. You'll set it in Chapter 16.</dd></div>
+      <div><dt>Global CSS</dt><dd>CSS that applies to the whole site, in contrast to a component's scoped styles.</dd></div>
+    </dl></details>
+    <div class="body">
+      <h3>Step 1: one place for the site's details</h3>
+      <p>Create <code>src/lib/site.ts</code>. Later chapters read the title and description from here, so you only change them once.</p>
+<pre data-label="src/lib/site.ts"><code class="language-ts">// Facts about the whole site, in one place.
+export const site = {
+	title: &#x27;Liner Notes&#x27;,
+	description: &#x27;Notes on writing, recording and playing music.&#x27;,
+	author: &#x27;Your Name&#x27;
+};</code></pre>
+      <h3>Step 2: three pages</h3>
+      <p>Create two folders inside <code>src/routes</code>, each with a <code>+page.svelte</code>:</p>
+<div class="tree">src/routes/
+├── +page.svelte          → /
+├── about/+page.svelte    → /about
+└── blog/+page.svelte     → /blog</div>
+<pre data-label="src/routes/about/+page.svelte"><code class="language-svelte">&lt;h1&gt;About&lt;/h1&gt;
+&lt;p&gt;Hi! I write songs, record them at home and play them live when I can.&lt;/p&gt;</code></pre>
+<pre data-label="src/routes/blog/+page.svelte"><code class="language-svelte">&lt;h1&gt;Blog&lt;/h1&gt;
+&lt;p&gt;Posts will go here.&lt;/p&gt;</code></pre>
+      <p>The demo has done its job. Replace the home page and delete <code>src/lib/components/SongCard.svelte</code> (keep the empty <code>components</code> folder):</p>
+<pre data-label="src/routes/+page.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import { site } from &#x27;#lib/site.js&#x27;;
+&lt;/script&gt;
+
+&lt;h1&gt;{site.title}&lt;/h1&gt;
+&lt;p&gt;{site.description}&lt;/p&gt;</code></pre>
+      <p>Visit <code>http://localhost:5173/about</code> and <code>/blog</code>. Each folder is now an address.</p>
+      <h3>Step 3: a layout with a header and links</h3>
+      <p>Replace <code>src/routes/+layout.svelte</code>. It wraps every page: whatever page is open appears where <code>{@render children()}</code> is.</p>
+<pre data-label="src/routes/+layout.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import &#x27;../app.css&#x27;;
+	import favicon from &#x27;#lib/assets/favicon.svg&#x27;;
+	import { page } from &#x27;$app/state&#x27;;
+	import { resolve } from &#x27;$app/paths&#x27;;
+	import { site } from &#x27;#lib/site.js&#x27;;
+	import type { LayoutProps } from &#x27;./$types&#x27;;
+
+	let { children }: LayoutProps = $props();
+
+	const links = [
+		{ route: &#x27;/&#x27;, label: &#x27;Home&#x27; },
+		{ route: &#x27;/blog&#x27;, label: &#x27;Blog&#x27; },
+		{ route: &#x27;/about&#x27;, label: &#x27;About&#x27; }
+	] as const;
+&lt;/script&gt;
+
+&lt;svelte:head&gt;
+	&lt;link rel=&quot;icon&quot; href={favicon} /&gt;
+&lt;/svelte:head&gt;
+
+&lt;header class=&quot;site-header&quot;&gt;
+	&lt;a class=&quot;brand&quot; href={resolve(&#x27;/&#x27;)}&gt;{site.title}&lt;/a&gt;
+	&lt;nav&gt;
+		{#each links as link (link.route)}
+			&lt;a href={resolve(link.route)} aria-current={page.route.id === link.route ? &#x27;page&#x27; : undefined}&gt;
+				{link.label}
+			&lt;/a&gt;
+		{/each}
+	&lt;/nav&gt;
+&lt;/header&gt;
+
+&lt;main&gt;
+	{@render children()}
+&lt;/main&gt;
+
+&lt;footer class=&quot;site-footer&quot;&gt;
+	&lt;p&gt;© {new Date().getFullYear()} {site.author}&lt;/p&gt;
+&lt;/footer&gt;</code></pre>
+      <ul>
+        <li><strong>Links are plain <code>&lt;a href&gt;</code> tags.</strong> SvelteKit catches the click and swaps the page without a full reload.</li>
+        <li><strong><code>resolve('/blog')</code></strong> from <code>$app/paths</code> turns a route ID into a working address. Today it gives <code>/blog</code>. On GitHub Pages it will add the base path for you, so links keep working. It's also type-checked: <code>resolve('/blgo')</code> is an error, because no such route exists.</li>
+        <li><strong><code>page</code></strong> from <code>$app/state</code> describes the page that's open. <code>page.route.id</code> is the open page's route ID, so the current link gets <code>aria-current="page"</code>, which screen readers announce and the CSS below underlines.</li>
+        <li><strong><code>as const</code></strong> tells TypeScript the routes are exactly <code>'/'</code>, <code>'/blog'</code> and <code>'/about'</code>, not any text, so <code>resolve()</code> can check them.</li>
+        <li><strong><code>import '../app.css'</code></strong> loads the site's global CSS once, for every page.</li>
+      </ul>
+      <aside class="js"><p class="tag">If you know React</p><p>This is like Next.js's App Router: folders are routes and <code>+layout.svelte</code> is <code>layout.tsx</code>. <code>{@render children()}</code> plays the role of <code>{children}</code>. Older SvelteKit code uses <code>$page</code> from <code>$app/stores</code>; SvelteKit 3 removed it in favour of <code>page</code> from <code>$app/state</code>.</p></aside>
+      <h3>Step 4: global CSS</h3>
+      <p>Create <code>src/app.css</code>. The colours live in <em>CSS variables</em> such as <code>--accent</code>, so Chapter 13 can add dark mode by changing them in one place.</p>
+<pre data-label="src/app.css"><code class="language-css">/* Colours for the whole site, in one place. */
+:root {
+	--bg: #fffdf8;
+	--text: #1d1b16;
+	--muted: #6b665c;
+	--line: #e6e0d4;
+	--panel: #f4efe4;
+	--accent: #c2410c;
+}
+
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+	font: 18px/1.65 Georgia, &#x27;Times New Roman&#x27;, serif;
+}
+
+a {
+	color: inherit;
+	text-decoration-color: var(--accent);
+	text-underline-offset: 3px;
+}
+
+h1,
+h2,
+h3 {
+	font-family: system-ui, sans-serif;
+	line-height: 1.2;
+}
+
+.site-header,
+main,
+.site-footer {
+	max-width: 42rem;
+	margin: 0 auto;
+	padding: 0 1.25rem;
+}
+
+.site-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	padding-top: 1.25rem;
+	padding-bottom: 1.25rem;
+	font-family: system-ui, sans-serif;
+}
+
+.brand {
+	font-weight: 700;
+	font-size: 1.2rem;
+	text-decoration: none;
+}
+
+.site-header nav {
+	display: flex;
+	gap: 1rem;
+}
+
+.site-header nav a {
+	text-decoration: none;
+	color: var(--muted);
+}
+
+.site-header nav a[aria-current=&#x27;page&#x27;] {
+	color: var(--text);
+	text-decoration: underline;
+	text-decoration-color: var(--accent);
+}
+
+main {
+	padding-bottom: 3rem;
+}
+
+.site-footer {
+	padding-top: 1rem;
+	padding-bottom: 2rem;
+	border-top: 1px solid var(--line);
+	color: var(--muted);
+	font-size: 0.9rem;
+}</code></pre>
+      <p class="docs"><span class="lbl">Official docs</span><a href="https://svelte.dev/docs/kit/routing" target="_blank" rel="noopener">Routing</a> · <a href="https://svelte.dev/docs/kit/$app-paths" target="_blank" rel="noopener">$app/paths</a> · <a href="https://svelte.dev/docs/kit/$app-state" target="_blank" rel="noopener">$app/state</a></p>
+    </div>
+    <aside class="check"><p class="tag">Checkpoint</p><p>Every page shows the header with <em>Liner Notes</em> and three links, and the footer with the year. Clicking a link changes the page without a white flash, and the link for the open page is underlined in orange.</p></aside>
+    <details class="stuck"><summary>If you get stuck</summary><ul>
+      <li><strong>404 Not Found at /about:</strong> the file must be named exactly <code>+page.svelte</code>, with the plus sign, inside a folder named <code>about</code>.</li>
+      <li><strong>An error under <code>resolve(link.route)</code>:</strong> check the <code>as const</code> after the list, and that every route in it has a folder.</li>
+      <li><strong>"Cannot find module './$types'":</strong> SvelteKit writes those types while the dev server runs. Start <code>npm run dev</code> or run <code>npm run check</code> once.</li>
+      <li><strong>No styles at all:</strong> check the line <code>import '../app.css';</code> at the top of the layout and that <code>app.css</code> sits directly in <code>src</code>.</li>
+    </ul></details>
+    <h3 class="ex">Exercises</h3>
+    <ol>
+      <li>Add a <em>Contact</em> page at <code>/contact</code> and a link to it in the layout. Notice that TypeScript only accepts the link once the folder exists.</li>
+      <li>Change <code>--accent</code> in <code>app.css</code> to another colour and see every underline change.</li>
+    </ol>
+    <label class="done"><input type="checkbox" data-ch="3"> I finished this chapter</label>
+  </section>
+
+  <div class="part" id="part-2"><h2>Part 2</h2><p>Write posts as Markdown files and turn them into pages.</p></div>
+
+  <!-- ============ CHAPTER 4 ============ -->
+  <section class="chapter" id="ch-4">
+    <header class="chead"><p class="num">Chapter 4</p><h2>Adding mdsvex: Markdown pages</h2></header>
+    <aside class="plain"><p class="tag">In plain words</p><p>Markdown is a simple way to write formatted text: <code># Heading</code>, <code>*bold*</code>, <code>[a link](url)</code>. mdsvex turns a Markdown file into a Svelte component, so a Markdown file can be a page. You add mdsvex with one command and rewrite the About page in Markdown.</p></aside>
+    <details class="words" open><summary>New words in this chapter</summary><dl>
+      <div><dt>Markdown</dt><dd>Plain text with a few symbols for formatting. It's easy to write and read, and tools turn it into HTML.</dd></div>
+      <div><dt>Vite plugin</dt><dd>An add-on for Vite that changes how some files are handled. mdsvex is one: it handles Markdown files.</dd></div>
+      <div><dt>Frontmatter</dt><dd>A block of facts at the very top of a Markdown file, between two <code>---</code> lines, such as the title.</dd></div>
+      <div><dt>File extension</dt><dd>The ending of a file name, like <code>.md</code> or <code>.svx</code>. mdsvex only handles the endings you list.</dd></div>
+      <div><dt>Add-on</dt><dd>A feature <code>sv add</code> can install and set up for you.</dd></div>
+    </dl></details>
+    <div class="body">
+      <h3>Step 1: add mdsvex</h3>
+      <p>Stop the dev server (<kbd>Ctrl</kbd> + <kbd>C</kbd>) and run:</p>
+<pre data-label="Terminal"><code class="language-bash">npx sv add mdsvex=&quot;plugins:page-data,code-blocks&quot; --install npm</code></pre>
+<pre data-label="Output (shortened)"><code class="language-text">*  Successfully setup add-ons: mdsvex
+o  Installing dependencies with npm...
+*  Successfully installed dependencies with npm
+—  You&#x27;re all set!</code></pre>
+      <p>The part after <code>mdsvex=</code> picks two of mdsvex's own plugins. <strong>page-data</strong> works out each post's reading time (Chapter 9). <strong>code-blocks</strong> gives code a title and a Copy button (Chapter 11). <code>sv add</code> installed them, wrote the settings into <code>vite.config.ts</code> and suggested the mdsvex extension for VS Code in <code>.vscode/extensions.json</code>; your editor may offer to install it.</p>
+      <h3>Step 2: let mdsvex handle .md files</h3>
+      <p>By default mdsvex only handles files ending in <code>.svx</code>. Most editors already understand <code>.md</code>, so add an <code>extensions</code> line. Your <code>vite.config.ts</code> should now look like this:</p>
+<pre data-label="vite.config.ts"><code class="language-ts">import { page_data } from &#x27;@mdsvex/plugin-page-data&#x27;;
+import { code_blocks } from &#x27;@mdsvex/plugin-code-blocks&#x27;;
+import { mdsvex } from &#x27;mdsvex&#x27;;
+import adapter from &#x27;@sveltejs/adapter-auto&#x27;;
+import { sveltekit } from &#x27;@sveltejs/kit/vite&#x27;;
+import { defineConfig } from &#x27;vite&#x27;;
+
+export default defineConfig({
+	plugins: [
+		mdsvex({
+			extensions: [&#x27;.svx&#x27;, &#x27;.md&#x27;],
+			plugins: [code_blocks(), page_data()]
+		}),
+		sveltekit({
+			compilerOptions: {
+				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
+				runes: ({ filename }) =&gt;
+					filename.split(/[/\\]/).includes(&#x27;node_modules&#x27;) ? undefined : true
+			},
+
+			// adapter-auto only supports some environments, see https://svelte.dev/docs/kit/adapter-auto for a list.
+			// If your environment is not supported, or you settled on a specific environment, switch out the adapter.
+			// See https://svelte.dev/docs/kit/adapters for more information about adapters.
+			adapter: adapter()
+		})
+	]
+});</code></pre>
+      <p>mdsvex is listed <em>before</em> <code>sveltekit()</code> in <code>plugins</code>, and it tells SvelteKit about the extensions itself, so you don't list them twice. Start the dev server again with <code>npm run dev</code>.</p>
+      <h3>Step 3: the About page in Markdown</h3>
+      <p>A page can be <code>+page.md</code> instead of <code>+page.svelte</code>. Delete <code>src/routes/about/+page.svelte</code> and create <code>src/routes/about/+page.md</code>:</p>
+<pre data-label="src/routes/about/+page.md"><code class="language-markdown">---
+title: About
+---
+
+# {metadata.title}
+
+Hi! I write songs, record them at home and play them live when I can.
+*Liner Notes* is where I write down what I learn along the way.
+
+This site is built with [SvelteKit](https://svelte.dev/docs/kit) and
+[mdsvex](https://mdsvex.pngwn.at/docs). Every post is a Markdown file.</code></pre>
+      <p>Visit <code>/about</code>. The heading reads <em>About</em>: mdsvex put the frontmatter into a variable called <code>metadata</code>, and <code>{metadata.title}</code> prints it. Curly braces work in Markdown exactly as in Svelte.</p>
+      <h3>Step 4: mdsvex's Markdown, in one table</h3>
+      <p>mdsvex 1.0 has its own Markdown reader, and a few rules differ from what GitHub or other tools do. The first row catches nearly everyone:</p>
+      <div class="scroll"><table>
+        <thead><tr><th>You write</th><th>You get</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td><code>*bold*</code></td><td><strong>bold</strong></td><td>One star means bold in mdsvex</td></tr>
+          <tr><td><code>_italic_</code></td><td><em>italic</em></td><td>Underscores mean italic</td></tr>
+          <tr><td><code>**text**</code></td><td>bold inside bold</td><td>Don't use double stars</td></tr>
+          <tr><td><code># Title</code>, <code>## Section</code></td><td>Headings</td><td>Underlining a line with <code>===</code> doesn't make a heading</td></tr>
+          <tr><td><code>[text](https://...)</code></td><td>A link</td><td>A bare address is not turned into a link; write <code>&lt;https://...&gt;</code></td></tr>
+          <tr><td><code>- item</code></td><td>A list</td><td><code>- [x] done</code> makes a checkbox list</td></tr>
+          <tr><td><code>&gt; quote</code></td><td>A quote</td><td>Every line of the quote needs its own <code>&gt;</code></td></tr>
+          <tr><td>A line ending in <code>\</code></td><td>A line break</td><td>Two spaces at the end of a line do nothing</td></tr>
+          <tr><td>Three backticks <code>```</code></td><td>A code block</td><td>Indenting by four spaces does <em>not</em> make code</td></tr>
+          <tr><td><code>{ }</code></td><td>Svelte code</td><td>To show a real brace, write <code>\{</code> or put it in backticks</td></tr>
+        </tbody></table></div>
+      <p class="docs"><span class="lbl">Official docs</span><a href="https://svelte.dev/docs/cli/mdsvex" target="_blank" rel="noopener">sv add mdsvex</a> · <a href="https://mdsvex.pngwn.at/docs/learn/quick-start" target="_blank" rel="noopener">mdsvex quick start</a> · <a href="https://mdsvex.pngwn.at/docs/learn/markdown" target="_blank" rel="noopener">mdsvex: Markdown</a></p>
+    </div>
+    <aside class="check"><p class="tag">Checkpoint</p><p><code>/about</code> shows the heading <em>About</em>, the words <em>Liner Notes</em> in bold, and two links. The header and footer from your layout are still there.</p></aside>
+    <details class="stuck"><summary>If you get stuck</summary><ul>
+      <li><strong>"No terminal is attached":</strong> you left out <code>="plugins:page-data,code-blocks"</code>, so <code>sv</code> wanted to ask which plugins you want. Copy the full command.</li>
+      <li><strong>The page shows <code>---</code> and the Markdown symbols as text, or /about is a 404:</strong> mdsvex isn't handling <code>.md</code>. Check the <code>extensions</code> line, then restart the dev server, which only reads <code>vite.config.ts</code> when it starts.</li>
+      <li><strong>An "Expected token }" error pointing into your Markdown:</strong> a <code>{</code> in your text started a Svelte expression. Escape it as <code>\{</code>.</li>
+      <li><strong>Some text is bold inside bold:</strong> you used <code>**double stars**</code>. Use one.</li>
+      <li><strong>You followed an older tutorial and added mdsvex to <code>svelte.config.js</code>:</strong> that was mdsvex 0.x. mdsvex 1 is a Vite plugin and SvelteKit 3 has no <code>svelte.config.js</code>.</li>
+    </ul></details>
+    <h3 class="ex">Exercises</h3>
+    <ol>
+      <li>Add a checklist of three gear items to the About page with <code>- [x]</code> and <code>- [ ]</code>.</li>
+      <li>Add <code>location: Jakarta</code> (or your own city) to the frontmatter and print it with <code>{metadata.location}</code>.</li>
+    </ol>
+    <label class="done"><input type="checkbox" data-ch="4"> I finished this chapter</label>
+  </section>
+
+  <!-- ============ CHAPTER 5 ============ -->
+  <section class="chapter" id="ch-5">
+    <header class="chead"><p class="num">Chapter 5</p><h2>Your first posts and frontmatter</h2></header>
+    <aside class="plain"><p class="tag">In plain words</p><p>Every post is one Markdown file in a folder called <code>src/posts</code>. The frontmatter at the top holds its facts: title, date, a one-line description and tags. You import a post into the Blog page like any component, and read its frontmatter from the <code>metadata</code> it exports.</p></aside>
+    <details class="words" open><summary>New words in this chapter</summary><dl>
+      <div><dt>YAML</dt><dd>The format frontmatter is written in: <code>key: value</code> on each line, and lists in square brackets like <code>[live, beginners]</code>.</dd></div>
+      <div><dt>Slug</dt><dd>The short, address-friendly name of a post, like <code>first-gig</code>. Here it's the file name without <code>.md</code>.</dd></div>
+      <div><dt>Named export</dt><dd>A value a file shares by name. mdsvex makes every Markdown file share <code>metadata</code>.</dd></div>
+      <div><dt>Type declaration</dt><dd>A <code>.d.ts</code> file that tells TypeScript what something is when it can't work it out itself.</dd></div>
+    </dl></details>
+    <div class="body">
+      <h3>Why a separate folder?</h3>
+      <p>You could put each post in <code>src/routes/blog/its-name/+page.md</code>, and mdsvex's own docs show that too. Keeping posts in <code>src/posts</code> instead separates writing from code: one folder, one file per post, nothing else in it. It also lets you learn SvelteKit's dynamic routes in Chapter 8.</p>
+      <h3>Step 1: two posts</h3>
+      <p>Create <code>src/posts</code> next to <code>src/routes</code>, with these two files:</p>
+<pre data-label="src/posts/first-gig.md"><code class="language-markdown">---
+title: What I learned from my first gig
+date: 2026-11-02
+description: Three small things that made a big difference on stage.
+tags: [live, beginners]
+---
+
+My first gig was in a café with twelve people in it. I was more nervous than I have ever been.
+Here is what I would tell myself before that night.
+
+## Soundcheck early
+
+Arrive an hour before. Play your loudest song *and* your quietest one, so the sound
+person can set the levels for both.
+
+## Write the setlist down
+
+Tape a printed setlist to the floor. When your mind goes blank (_and it will_), the list
+tells you what comes next.
+
+## Talk less than you think
+
+One sentence between songs is enough. People came for the music.</code></pre>
+<pre data-label="src/posts/home-recording.md"><code class="language-markdown">---
+title: Recording vocals at home without a studio
+date: 2026-11-20
+description: A closet, a blanket and a cheap microphone go a long way.
+tags: [recording, home-studio]
+---
+
+You don&#x27;t need a treated room to record a clean vocal. You need fewer hard walls near the
+microphone.
+
+## Use the closet
+
+Clothes soak up sound. Stand facing a full closet and most of the echo disappears.
+
+## Check the levels
+
+Aim for loud parts around *-12 dB* on your meter. That leaves room before the sound
+clips, and you can always turn it up later.
+
+&gt; Record one test take, then listen to it on headphones before you record the real one.</code></pre>
+      <p>The frontmatter has four keys. <code>date</code> is written year-month-day, which sorts correctly as text. <code>tags</code> is a list; use single words or words joined by hyphens, because each tag becomes part of an address in Chapter 12.</p>
+      <h3>Step 2: teach TypeScript about .md files</h3>
+      <p>TypeScript doesn't know what you get when you import a <code>.md</code> file, so <code>npm run check</code> would complain. Create <code>src/markdown.d.ts</code>:</p>
+<pre data-label="src/markdown.d.ts"><code class="language-ts">// Tells TypeScript what you get when you import a Markdown file.
+declare module &#x27;*.md&#x27; {
+	import type { Component } from &#x27;svelte&#x27;;
+
+	export const metadata: Record&lt;string, unknown&gt; | undefined;
+	const component: Component;
+	export default component;
+}</code></pre>
+      <p>It says: a <code>.md</code> file gives you a component as its default export, and a <code>metadata</code> object whose contents aren't known in advance (<code>unknown</code>), or <code>undefined</code> if the file has no frontmatter.</p>
+      <h3>Step 3: show a post on the Blog page</h3>
+      <p>This is a stepping stone; Chapter 7 replaces it. Replace <code>src/routes/blog/+page.svelte</code>:</p>
+<pre data-label="src/routes/blog/+page.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import FirstGig, { metadata } from &#x27;../../posts/first-gig.md&#x27;;
+&lt;/script&gt;
+
+&lt;h1&gt;Blog&lt;/h1&gt;
+&lt;p&gt;Title from the frontmatter: {metadata?.title}&lt;/p&gt;
+&lt;p&gt;Date from the frontmatter: {metadata?.date}&lt;/p&gt;
+
+&lt;FirstGig /&gt;</code></pre>
+      <p>The post is now a component called <code>FirstGig</code>, and <code>metadata</code> holds its frontmatter. <code>metadata?.title</code> uses <code>?.</code> ("optional chaining") because <code>metadata</code> might be <code>undefined</code>.</p>
+      <p>Look at the date line: it shows <code>2026-11-02</code> as written. The frontmatter reader keeps a date as plain text, which is what you want; Chapter 6 formats it.</p>
+      <p class="docs"><span class="lbl">Official docs</span><a href="https://mdsvex.pngwn.at/docs/guides/frontmatter" target="_blank" rel="noopener">mdsvex: Frontmatter</a> · <a href="https://www.typescriptlang.org/docs/handbook/modules/reference.html#ambient-modules" target="_blank" rel="noopener">TypeScript: ambient modules</a></p>
+    </div>
+    <aside class="check"><p class="tag">Checkpoint</p><p><code>/blog</code> shows "Title from the frontmatter: What I learned from my first gig", the date line, and then the whole first-gig post with its three headings. <code>npm run check</code> reports 0 errors.</p></aside>
+    <details class="stuck"><summary>If you get stuck</summary><ul>
+      <li><strong>"Cannot find module '../../posts/first-gig.md'" in the checker:</strong> <code>src/markdown.d.ts</code> is missing or misnamed. It must end in <code>.d.ts</code> and sit in <code>src</code>.</li>
+      <li><strong>The frontmatter shows up as text on the page:</strong> the first line of the file must be exactly <code>---</code>, with nothing before it, not even an empty line.</li>
+      <li><strong>"Unsupported frontmatter at line 2: a plain value can't contain ': ', quote the value":</strong> a value contains a colon followed by a space. Put the value in quotes: <code>title: "Gigs: what I learned"</code>.</li>
+    </ul></details>
+    <h3 class="ex">Exercises</h3>
+    <ol>
+      <li>Import <code>home-recording.md</code> too and show its description under the first post.</li>
+      <li>Write a third post of your own in <code>src/posts</code> with all four frontmatter keys. You'll see it appear automatically in Chapter 6.</li>
+    </ol>
+    <label class="done"><input type="checkbox" data-ch="5"> I finished this chapter</label>
+  </section>
+
+  <!-- ============ CHAPTER 6 ============ -->
+  <section class="chapter" id="ch-6">
+    <header class="chead"><p class="num">Chapter 6</p><h2>Reading every post at once</h2></header>
+    <aside class="plain"><p class="tag">In plain words</p><p>Importing posts one by one doesn't scale. Vite can import every file that matches a pattern, like <code>/src/posts/*.md</code>, in one line. You write a small module, <code>posts.ts</code>, that reads every post's frontmatter, checks it, sorts the posts newest first and hides drafts from the finished site.</p></aside>
+    <details class="words" open><summary>New words in this chapter</summary><dl>
+      <div><dt>Glob</dt><dd>A file pattern with wildcards. <code>*.md</code> means "every file ending in .md".</dd></div>
+      <div><dt><code>import.meta.glob</code></dt><dd>A Vite feature that imports every file matching a glob and gives you an object: file path → what the file exports.</dd></div>
+      <div><dt>Query</dt><dd>Text after <code>?</code> on an import. <code>?data</code> asks mdsvex for just a post's facts, not its whole content.</dd></div>
+      <div><dt>Type</dt><dd>A description of a value's shape. <code>Post</code> below says what every post object contains.</dd></div>
+      <div><dt>Draft</dt><dd>A post you're still writing. It should show while you work and stay off the published site.</dd></div>
+    </dl></details>
+    <div class="body">
+      <h3>Step 1: a draft post</h3>
+      <p>Add a third post with <code>draft: true</code>:</p>
+<pre data-label="src/posts/new-song-notes.md"><code class="language-markdown">---
+title: Notes on a song I haven&#x27;t finished
+date: 2026-12-28
+description: Half a chorus and a bass line. Not ready for anyone to read yet.
+tags: [songwriting]
+draft: true
+---
+
+The chorus still needs a second half. Try a higher note on the last line.</code></pre>
+      <h3>Step 2: a date formatter</h3>
+      <p>Create <code>src/lib/format.ts</code>. The <code>T00:00:00Z</code> and <code>timeZone: 'UTC'</code> make sure the date shows the same day wherever the reader lives.</p>
+<pre data-label="src/lib/format.ts"><code class="language-ts">// Turns &#x27;2026-12-01&#x27; into &#x27;1 December 2026&#x27;.
+export function formatDate(date: string): string {
+	return new Date(date + &#x27;T00:00:00Z&#x27;).toLocaleDateString(&#x27;en-GB&#x27;, {
+		day: &#x27;numeric&#x27;,
+		month: &#x27;long&#x27;,
+		year: &#x27;numeric&#x27;,
+		timeZone: &#x27;UTC&#x27;
+	});
+}</code></pre>
+      <h3>Step 3: the posts module</h3>
+      <p>Create <code>src/lib/posts.ts</code>. It's the longest file so far; the notes under it go through it piece by piece.</p>
+<pre data-label="src/lib/posts.ts"><code class="language-ts">import { dev } from &#x27;$app/env&#x27;;
+
+// What every post looks like once we have checked its frontmatter.
+export type Post = {
+	slug: string;
+	title: string;
+	date: string;
+	description: string;
+	tags: string[];
+	draft: boolean;
+	minutes: number;
+};
+
+// What a &quot;?data&quot; import of a Markdown file gives us.
+type PostData = {
+	metadata?: Record&lt;string, unknown&gt;;
+	plugin_data?: { page?: { minutes?: number } };
+};
+
+// The frontmatter of every file in src/posts, read when the site is built.
+const data = import.meta.glob&lt;PostData&gt;(&#x27;/src/posts/*.md&#x27;, {
+	query: &#x27;?data&#x27;,
+	import: &#x27;default&#x27;,
+	eager: true
+});
+
+// Checks one post&#x27;s frontmatter and turns it into a Post.
+function toPost(path: string, { metadata = {}, plugin_data }: PostData): Post {
+	const slug = path.split(&#x27;/&#x27;).pop()!.replace(/\.md$/, &#x27;&#x27;);
+	const { title, date, description, tags = [], draft = false } = metadata;
+
+	if (typeof title !== &#x27;string&#x27;) throw new Error(`${path}: &quot;title&quot; is missing`);
+	if (typeof date !== &#x27;string&#x27; || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+		throw new Error(`${path}: &quot;date&quot; must look like 2026-12-30`);
+	}
+	if (typeof description !== &#x27;string&#x27;) throw new Error(`${path}: &quot;description&quot; is missing`);
+	if (!Array.isArray(tags) || !tags.every((t) =&gt; typeof t === &#x27;string&#x27;)) {
+		throw new Error(`${path}: &quot;tags&quot; must be a list of words`);
+	}
+	if (typeof draft !== &#x27;boolean&#x27;) throw new Error(`${path}: &quot;draft&quot; must be true or false`);
+
+	const minutes = plugin_data?.page?.minutes ?? 1;
+	return { slug, title, date, description, tags, draft, minutes };
+}
+
+const all = Object.entries(data).map(([path, d]) =&gt; toPost(path, d));
+
+// All posts you can see, newest first. Drafts show only while you run `npm run dev`.
+export function getPosts(): Post[] {
+	return all
+		.filter((post) =&gt; dev || !post.draft)
+		.sort((a, b) =&gt; b.date.localeCompare(a.date));
+}</code></pre>
+      <ul>
+        <li><strong><code>import.meta.glob(...)</code></strong> finds every <code>.md</code> file in <code>src/posts</code>. The path starts with <code>/</code>, meaning the project folder. The options say: add the <code>?data</code> query (just the facts), take each file's <code>default</code> export, and load them all right away (<code>eager: true</code>). The result is an object like <code>{ '/src/posts/first-gig.md': { metadata: {...}, plugin_data: {...} } }</code>.</li>
+        <li><strong><code>?data</code></strong> gives you two things for each post: <code>metadata</code> (the frontmatter) and <code>plugin_data</code> (facts the plugins worked out). The page-data plugin you added in Chapter 4 puts the reading time at <code>plugin_data.page.minutes</code>.</li>
+        <li><strong><code>toPost</code></strong> checks each post. The frontmatter could hold anything, so TypeScript types it as <code>unknown</code>. Each <code>if</code> checks one key and stops the build with a clear message if it's wrong. After the checks, TypeScript knows <code>title</code> is a string, so the function can return a proper <code>Post</code>.</li>
+        <li><strong>Default values:</strong> <code>tags = []</code> and <code>draft = false</code> mean those two keys are optional.</li>
+        <li><strong><code>dev</code></strong> from <code>$app/env</code> is <code>true</code> while you run <code>npm run dev</code> and <code>false</code> in the built site. <code>dev || !post.draft</code> keeps drafts only during development.</li>
+        <li><strong><code>localeCompare</code></strong> compares the dates as text. Because they're written year-month-day, text order is date order, and <code>b</code> before <code>a</code> puts the newest first.</li>
+      </ul>
+      <aside class="js"><p class="tag">If you've used SvelteKit before</p><p>Older SvelteKit code imports <code>dev</code> from <code>$app/environment</code>. In SvelteKit 3 it's <code>$app/env</code>.</p></aside>
+      <h3>Step 4: use it on the Blog page</h3>
+      <p>Replace <code>src/routes/blog/+page.svelte</code>:</p>
+<pre data-label="src/routes/blog/+page.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import { formatDate } from &#x27;#lib/format.js&#x27;;
+	import { getPosts } from &#x27;#lib/posts.js&#x27;;
+
+	const posts = getPosts();
+&lt;/script&gt;
+
+&lt;h1&gt;Blog&lt;/h1&gt;
+&lt;ul&gt;
+	{#each posts as post (post.slug)}
+		&lt;li&gt;
+			&lt;strong&gt;{post.title}&lt;/strong&gt; · {formatDate(post.date)}
+			{#if post.draft}(draft){/if}
+		&lt;/li&gt;
+	{/each}
+&lt;/ul&gt;</code></pre>
+      <p class="docs"><span class="lbl">Official docs</span><a href="https://vite.dev/guide/features#glob-import" target="_blank" rel="noopener">Vite: Glob import</a> · <a href="https://mdsvex.pngwn.at/docs/guides/frontmatter" target="_blank" rel="noopener">mdsvex: Frontmatter</a> · <a href="https://svelte.dev/docs/kit/$app-env" target="_blank" rel="noopener">$app/env</a></p>
+    </div>
+    <aside class="check"><p class="tag">Checkpoint</p><p><code>/blog</code> lists three posts, newest first: <em>Notes on a song I haven't finished</em> (draft), <em>Recording vocals at home without a studio</em> (20 November 2026) and <em>What I learned from my first gig</em> (2 November 2026).</p></aside>
+    <details class="stuck"><summary>If you get stuck</summary><ul>
+      <li><strong>The list is empty:</strong> check the glob path is exactly <code>'/src/posts/*.md'</code>, with the leading slash, and that the files end in <code>.md</code>.</li>
+      <li><strong>An error like <code>/src/posts/first-gig.md: "date" must look like 2026-12-30</code>:</strong> that's your own check working. Fix the date in that post's frontmatter.</li>
+      <li><strong>"Cannot find module '$app/environment'":</strong> you copied from an older tutorial. Use <code>$app/env</code>.</li>
+    </ul></details>
+    <h3 class="ex">Exercises</h3>
+    <ol>
+      <li>Change the draft's date to <code>2025-01-01</code> and watch it move to the bottom.</li>
+      <li>Remove the <code>description</code> line from one post and read the error. Put it back.</li>
+    </ol>
+    <label class="done"><input type="checkbox" data-ch="6"> I finished this chapter</label>
+  </section>
+
+  <!-- ============ CHAPTER 7 ============ -->
+  <section class="chapter" id="ch-7">
+    <header class="chead"><p class="num">Chapter 7</p><h2>Load functions and the blog list</h2></header>
+    <aside class="plain"><p class="tag">In plain words</p><p>SvelteKit has a standard place to get a page's data: a <code>load</code> function in a <code>+page.ts</code> file next to the page. It runs before the page shows, and whatever it returns arrives in the page as <code>data</code>. You move the posts there, build a reusable post list, and show the latest three posts on the home page.</p></aside>
+    <details class="words" open><summary>New words in this chapter</summary><dl>
+      <div><dt>Load function</dt><dd>A function named <code>load</code> in <code>+page.ts</code> (or <code>+layout.ts</code>) that returns the data its page needs.</dd></div>
+      <div><dt><code>data</code> prop</dt><dd>The prop a page receives, holding what its <code>load</code> function returned.</dd></div>
+      <div><dt><code>./$types</code></dt><dd>Types SvelteKit writes for each route, such as <code>PageLoad</code> and <code>PageProps</code>, so the data is checked from end to end.</dd></div>
+      <div><dt>Universal load</dt><dd>A load in <code>+page.ts</code>. It runs on the server for the first visit and in the browser when you click a link. (A <code>+page.server.ts</code> load only runs on the server; a blog of files doesn't need one.)</dd></div>
+    </dl></details>
+    <div class="body">
+      <h3>Why move the data?</h3>
+      <p>Calling <code>getPosts()</code> inside the page worked. Load functions are still the better habit: the page waits for the data before it renders, a load can stop with a 404 page (Chapter 8), it can wait for slow work with <code>await</code>, and the page component only has to show what it's given.</p>
+      <h3>Step 1: the Blog page's load</h3>
+      <p>Create <code>src/routes/blog/+page.ts</code> next to <code>+page.svelte</code>:</p>
+<pre data-label="src/routes/blog/+page.ts"><code class="language-ts">import { getPosts } from &#x27;#lib/posts.js&#x27;;
+import type { PageLoad } from &#x27;./$types&#x27;;
+
+export const load: PageLoad = () =&gt; {
+	return { posts: getPosts() };
+};</code></pre>
+      <p><code>PageLoad</code> comes from <code>./$types</code>, a file SvelteKit writes for this folder. It checks that <code>load</code> has the right shape and tells the page exactly what <code>data</code> contains.</p>
+      <h3>Step 2: a reusable post list</h3>
+      <p>The Blog page and the home page will both list posts, so make a component. Create <code>src/lib/components/PostList.svelte</code>:</p>
+<pre data-label="src/lib/components/PostList.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import { formatDate } from &#x27;#lib/format.js&#x27;;
+	import type { Post } from &#x27;#lib/posts.js&#x27;;
+
+	let { posts }: { posts: Post[] } = $props();
+&lt;/script&gt;
+
+{#if posts.length === 0}
+	&lt;p&gt;No posts yet.&lt;/p&gt;
+{:else}
+	&lt;ul class=&quot;posts&quot;&gt;
+		{#each posts as post (post.slug)}
+			&lt;li&gt;
+				&lt;h3&gt;{post.title}&lt;/h3&gt;
+				&lt;p class=&quot;meta&quot;&gt;
+					{formatDate(post.date)} · {post.minutes} min read
+					{#if post.draft}&lt;span class=&quot;draft&quot;&gt;Draft&lt;/span&gt;{/if}
+				&lt;/p&gt;
+				&lt;p&gt;{post.description}&lt;/p&gt;
+			&lt;/li&gt;
+		{/each}
+	&lt;/ul&gt;
+{/if}
+
+&lt;style&gt;
+	.posts {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+	li {
+		padding: 1.25rem 0;
+		border-bottom: 1px solid var(--line);
+	}
+	h3 {
+		margin: 0;
+		font-size: 1.3rem;
+	}
+	p {
+		margin: 0.3rem 0 0;
+	}
+	.meta {
+		color: var(--muted);
+		font-size: 0.9rem;
+	}
+	.draft {
+		margin-left: 0.5rem;
+		padding: 0 0.4rem;
+		border-radius: 4px;
+		background: var(--accent);
+		color: var(--bg);
+		font-size: 0.8rem;
+	}
+&lt;/style&gt;</code></pre>
+      <p><code>import type { Post }</code> imports only the type; nothing ends up in the browser's JavaScript. Chapter 8 turns each title into a link, once post pages exist.</p>
+      <h3>Step 3: the Blog page</h3>
+<pre data-label="src/routes/blog/+page.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import PostList from &#x27;#lib/components/PostList.svelte&#x27;;
+	import type { PageProps } from &#x27;./$types&#x27;;
+
+	let { data }: PageProps = $props();
+&lt;/script&gt;
+
+&lt;h1&gt;Blog&lt;/h1&gt;
+&lt;PostList posts={data.posts} /&gt;</code></pre>
+      <p><code>let { data }: PageProps = $props()</code> receives what <code>load</code> returned. Hover <code>data.posts</code> in your editor: it's typed as <code>Post[]</code>.</p>
+      <h3>Step 4: the latest posts on the home page</h3>
+      <p>The same pattern works for the home page. Create <code>src/routes/+page.ts</code>:</p>
+<pre data-label="src/routes/+page.ts"><code class="language-ts">import { getPosts } from &#x27;#lib/posts.js&#x27;;
+import type { PageLoad } from &#x27;./$types&#x27;;
+
+export const load: PageLoad = () =&gt; {
+	return { posts: getPosts().slice(0, 3) };
+};</code></pre>
+      <p>and replace <code>src/routes/+page.svelte</code>:</p>
+<pre data-label="src/routes/+page.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import { resolve } from &#x27;$app/paths&#x27;;
+	import PostList from &#x27;#lib/components/PostList.svelte&#x27;;
+	import { site } from &#x27;#lib/site.js&#x27;;
+	import type { PageProps } from &#x27;./$types&#x27;;
+
+	let { data }: PageProps = $props();
+&lt;/script&gt;
+
+&lt;section class=&quot;intro&quot;&gt;
+	&lt;h1&gt;{site.title}&lt;/h1&gt;
+	&lt;p&gt;{site.description}&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;h2&gt;Latest posts&lt;/h2&gt;
+&lt;PostList posts={data.posts} /&gt;
+&lt;p&gt;&lt;a href={resolve(&#x27;/blog&#x27;)}&gt;All posts →&lt;/a&gt;&lt;/p&gt;</code></pre>
+      <aside class="js"><p class="tag">If you know React</p><p>A load function is close to a Next.js server component that fetches data, or React Router's <code>loader</code>. The page gets the result as a prop; there's no <code>useEffect</code> fetching after the first render.</p></aside>
+      <p class="docs"><span class="lbl">Official docs</span><a href="https://svelte.dev/docs/kit/load" target="_blank" rel="noopener">Loading data</a> · <a href="https://svelte.dev/docs/kit/types" target="_blank" rel="noopener">Generated types</a></p>
+    </div>
+    <aside class="check"><p class="tag">Checkpoint</p><p><code>/blog</code> shows each post with its title, date, reading time ("1 min read") and description; the draft has an orange <em>Draft</em> badge. The home page shows the same list under <em>Latest posts</em> and an <em>All posts →</em> link.</p></aside>
+    <details class="stuck"><summary>If you get stuck</summary><ul>
+      <li><strong>"Property 'posts' does not exist on type":</strong> the load file must be named <code>+page.ts</code> and sit in the same folder as the page. Then restart the dev server so SvelteKit rewrites <code>$types</code>.</li>
+      <li><strong><code>data</code> is undefined:</strong> the load function must <code>return</code> an object. A missing <code>return</code> gives the page nothing.</li>
+    </ul></details>
+    <h3 class="ex">Exercises</h3>
+    <ol>
+      <li>Show the latest <em>two</em> posts on the home page instead of three.</li>
+      <li>In <code>PostList</code>, show the number of tags after the reading time, such as "2 tags".</li>
+    </ol>
+    <label class="done"><input type="checkbox" data-ch="7"> I finished this chapter</label>
+  </section>
+
+  <!-- ============ CHAPTER 8 ============ -->
+  <section class="chapter" id="ch-8">
+    <header class="chead"><p class="num">Chapter 8</p><h2>One page per post</h2></header>
+    <aside class="plain"><p class="tag">In plain words</p><p>A folder named in square brackets, like <code>[slug]</code>, matches any address in its place: <code>/blog/first-gig</code>, <code>/blog/home-recording</code> and so on. Its load function reads the slug from the address, finds that post, and returns its content. An unknown slug gets a 404 page.</p></aside>
+    <details class="words" open><summary>New words in this chapter</summary><dl>
+      <div><dt>Dynamic route</dt><dd>A route with a part that changes, written in square brackets: <code>src/routes/blog/[slug]</code>.</dd></div>
+      <div><dt>Params</dt><dd>The changing parts of the address. On <code>/blog/first-gig</code>, <code>params.slug</code> is <code>'first-gig'</code>.</dd></div>
+      <div><dt>Lazy import</dt><dd>Loading a file only when it's needed, instead of all at once.</dd></div>
+      <div><dt><code>error(404, ...)</code></dt><dd>A SvelteKit helper that stops the load and shows the error page with that status.</dd></div>
+      <div><dt><code>+error.svelte</code></dt><dd>The page SvelteKit shows when something goes wrong, such as a 404.</dd></div>
+    </dl></details>
+    <div class="body">
+      <h3>Step 1: load a post's content</h3>
+      <p>Replace <code>src/lib/posts.ts</code>. Two things are new: a second glob, <code>components</code>, and a function <code>getPost</code>.</p>
+<pre data-label="src/lib/posts.ts"><code class="language-ts">import { dev } from &#x27;$app/env&#x27;;
+import type { Component } from &#x27;svelte&#x27;;
+
+// What every post looks like once we have checked its frontmatter.
+export type Post = {
+	slug: string;
+	title: string;
+	date: string;
+	description: string;
+	tags: string[];
+	draft: boolean;
+	minutes: number;
+};
+
+// What a &quot;?data&quot; import of a Markdown file gives us.
+type PostData = {
+	metadata?: Record&lt;string, unknown&gt;;
+	plugin_data?: { page?: { minutes?: number } };
+};
+
+// The frontmatter of every file in src/posts, read when the site is built.
+const data = import.meta.glob&lt;PostData&gt;(&#x27;/src/posts/*.md&#x27;, {
+	query: &#x27;?data&#x27;,
+	import: &#x27;default&#x27;,
+	eager: true
+});
+
+// The content of every post, loaded only when a page asks for it.
+const components = import.meta.glob&lt;Component&gt;(&#x27;/src/posts/*.md&#x27;, { import: &#x27;default&#x27; });
+
+// Checks one post&#x27;s frontmatter and turns it into a Post.
+function toPost(path: string, { metadata = {}, plugin_data }: PostData): Post {
+	const slug = path.split(&#x27;/&#x27;).pop()!.replace(/\.md$/, &#x27;&#x27;);
+	const { title, date, description, tags = [], draft = false } = metadata;
+
+	if (typeof title !== &#x27;string&#x27;) throw new Error(`${path}: &quot;title&quot; is missing`);
+	if (typeof date !== &#x27;string&#x27; || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+		throw new Error(`${path}: &quot;date&quot; must look like 2026-12-30`);
+	}
+	if (typeof description !== &#x27;string&#x27;) throw new Error(`${path}: &quot;description&quot; is missing`);
+	if (!Array.isArray(tags) || !tags.every((t) =&gt; typeof t === &#x27;string&#x27;)) {
+		throw new Error(`${path}: &quot;tags&quot; must be a list of words`);
+	}
+	if (typeof draft !== &#x27;boolean&#x27;) throw new Error(`${path}: &quot;draft&quot; must be true or false`);
+
+	const minutes = plugin_data?.page?.minutes ?? 1;
+	return { slug, title, date, description, tags, draft, minutes };
+}
+
+const all = Object.entries(data).map(([path, d]) =&gt; toPost(path, d));
+
+// All posts you can see, newest first. Drafts show only while you run `npm run dev`.
+export function getPosts(): Post[] {
+	return all
+		.filter((post) =&gt; dev || !post.draft)
+		.sort((a, b) =&gt; b.date.localeCompare(a.date));
+}
+
+// One post and its content, or undefined if there is no such post.
+export async function getPost(slug: string) {
+	const post = getPosts().find((p) =&gt; p.slug === slug);
+	const load = components[`/src/posts/${slug}.md`];
+	if (!post || !load) return undefined;
+	return { post, content: await load() };
+}</code></pre>
+      <ul>
+        <li><strong>The second glob has no <code>eager</code>,</strong> so each value is a function that loads that post's content when called. A reader of one post downloads that post only, not all of them. That's why the list uses <code>?data</code> (small) and a post page uses the full component.</li>
+        <li><strong><code>getPost</code> is <code>async</code></strong> because loading takes a moment; <code>await load()</code> waits for it. It looks the slug up in <code>getPosts()</code>, so a draft can't be opened on the built site.</li>
+        <li><strong>It returns <code>undefined</code></strong> when there's no such post, and leaves the decision about what to do to the page.</li>
+      </ul>
+      <h3>Step 2: the [slug] route</h3>
+      <p>Create the folder <code>src/routes/blog/[slug]</code>, square brackets included, with two files:</p>
+<pre data-label="src/routes/blog/[slug]/+page.ts"><code class="language-ts">import { error } from &#x27;@sveltejs/kit&#x27;;
+import { getPost } from &#x27;#lib/posts.js&#x27;;
+import type { PageLoad } from &#x27;./$types&#x27;;
+
+export const load: PageLoad = async ({ params }) =&gt; {
+	const result = await getPost(params.slug);
+	if (!result) error(404, &#x27;Post not found&#x27;);
+	return result;
+};</code></pre>
+<pre data-label="src/routes/blog/[slug]/+page.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import { formatDate } from &#x27;#lib/format.js&#x27;;
+	import type { PageProps } from &#x27;./$types&#x27;;
+
+	let { data }: PageProps = $props();
+&lt;/script&gt;
+
+&lt;article&gt;
+	&lt;h1&gt;{data.post.title}&lt;/h1&gt;
+	&lt;p&gt;{formatDate(data.post.date)} · {data.post.minutes} min read&lt;/p&gt;
+
+	&lt;data.content /&gt;
+&lt;/article&gt;</code></pre>
+      <p><code>data.content</code> is a component, so it's used as a tag: <code>&lt;data.content /&gt;</code>. Svelte 5 allows a dotted name like that for a component held in a variable.</p>
+      <h3>Step 3: link the list to the posts</h3>
+      <p>Replace <code>src/lib/components/PostList.svelte</code>. The title is now a link built with <code>resolve('/blog/[slug]', { slug: post.slug })</code>, which fills the <code>[slug]</code> in the route ID:</p>
+<pre data-label="src/lib/components/PostList.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import { resolve } from &#x27;$app/paths&#x27;;
+	import { formatDate } from &#x27;#lib/format.js&#x27;;
+	import type { Post } from &#x27;#lib/posts.js&#x27;;
+
+	let { posts }: { posts: Post[] } = $props();
+&lt;/script&gt;
+
+{#if posts.length === 0}
+	&lt;p&gt;No posts yet.&lt;/p&gt;
+{:else}
+	&lt;ul class=&quot;posts&quot;&gt;
+		{#each posts as post (post.slug)}
+			&lt;li&gt;
+				&lt;a href={resolve(&#x27;/blog/[slug]&#x27;, { slug: post.slug })}&gt;
+					&lt;h3&gt;{post.title}&lt;/h3&gt;
+				&lt;/a&gt;
+				&lt;p class=&quot;meta&quot;&gt;
+					{formatDate(post.date)} · {post.minutes} min read
+					{#if post.draft}&lt;span class=&quot;draft&quot;&gt;Draft&lt;/span&gt;{/if}
+				&lt;/p&gt;
+				&lt;p&gt;{post.description}&lt;/p&gt;
+			&lt;/li&gt;
+		{/each}
+	&lt;/ul&gt;
+{/if}
+
+&lt;style&gt;
+	.posts {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+	li {
+		padding: 1.25rem 0;
+		border-bottom: 1px solid var(--line);
+	}
+	h3 {
+		margin: 0;
+		font-size: 1.3rem;
+	}
+	a {
+		text-decoration: none;
+	}
+	a:hover h3 {
+		color: var(--accent);
+	}
+	p {
+		margin: 0.3rem 0 0;
+	}
+	.meta {
+		color: var(--muted);
+		font-size: 0.9rem;
+	}
+	.draft {
+		margin-left: 0.5rem;
+		padding: 0 0.4rem;
+		border-radius: 4px;
+		background: var(--accent);
+		color: var(--bg);
+		font-size: 0.8rem;
+	}
+&lt;/style&gt;</code></pre>
+      <h3>Step 4: a friendlier error page</h3>
+      <p>Create <code>src/routes/+error.svelte</code>. It shows inside your layout, so the header stays and the reader can find their way back.</p>
+<pre data-label="src/routes/+error.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import { page } from &#x27;$app/state&#x27;;
+	import { resolve } from &#x27;$app/paths&#x27;;
+&lt;/script&gt;
+
+&lt;h1&gt;{page.status}&lt;/h1&gt;
+&lt;p&gt;{page.error?.message}&lt;/p&gt;
+&lt;p&gt;&lt;a href={resolve(&#x27;/&#x27;)}&gt;Go to the home page&lt;/a&gt;&lt;/p&gt;</code></pre>
+      <p class="docs"><span class="lbl">Official docs</span><a href="https://svelte.dev/docs/kit/routing" target="_blank" rel="noopener">Routing</a> · <a href="https://svelte.dev/docs/kit/errors" target="_blank" rel="noopener">Errors</a> · <a href="https://svelte.dev/docs/kit/$app-paths" target="_blank" rel="noopener">$app/paths (resolve)</a></p>
+    </div>
+    <aside class="check"><p class="tag">Checkpoint</p><p>Clicking a title on <code>/blog</code> opens that post at <code>/blog/its-slug</code>, with its title, date, reading time and text. <code>/blog/nope</code> shows <em>404</em> and "Post not found" inside your layout.</p></aside>
+    <details class="stuck"><summary>If you get stuck</summary><ul>
+      <li><strong>Every post address is a 404:</strong> check the folder is named <code>[slug]</code> with square brackets, and that <code>getPost</code> builds the path as <code>/src/posts/${slug}.md</code>, matching the glob exactly.</li>
+      <li><strong>An error under <code>resolve('/blog/[slug]', ...)</code> in PostList:</strong> the route doesn't exist yet. Create the <code>[slug]</code> folder first; the checker only knows routes that exist.</li>
+      <li><strong>The post shows twice or not at all:</strong> the page should contain <code>&lt;data.content /&gt;</code> once.</li>
+    </ul></details>
+    <h3 class="ex">Exercises</h3>
+    <ol>
+      <li>Add a "← All posts" link at the bottom of the post page.</li>
+      <li>Open the draft at <code>/blog/new-song-notes</code> while <code>npm run dev</code> is running. It works, because drafts are visible in development. Chapter 16 shows it's left out of the built site.</li>
+    </ol>
+    <label class="done"><input type="checkbox" data-ch="8"> I finished this chapter</label>
+  </section>
+
+  <div class="part" id="part-3"><h2>Part 3</h2><p>Give every post the same frame, put live Svelte inside posts, colour the code and group posts by tag.</p></div>
+
+  <!-- ============ CHAPTER 9 ============ -->
+  <section class="chapter" id="ch-9">
+    <header class="chead"><p class="num">Chapter 9</p><h2>Templates: a frame for every post</h2></header>
+    <aside class="plain"><p class="tag">In plain words</p><p>A <em>template</em> is a Svelte component that mdsvex wraps around a Markdown file. It receives the frontmatter as props and the post itself as <code>children</code>. You make one Post template with the title, date, reading time and tags, and tell mdsvex to use it for every file in <code>src/posts</code>.</p></aside>
+    <details class="words" open><summary>New words in this chapter</summary><dl>
+      <div><dt>Template</dt><dd>In mdsvex, a component that wraps a Markdown document. (Older mdsvex called these <em>layouts</em>.)</dd></div>
+      <div><dt>Snippet</dt><dd>A piece of markup passed to a component, shown with <code>{@render ...}</code>. <code>children</code> is a snippet.</dd></div>
+      <div><dt><code>select_template</code></dt><dd>An mdsvex setting: a function that picks which template a file gets, from its path.</dd></div>
+      <div><dt><code>plugin_data</code></dt><dd>Facts mdsvex plugins worked out about a document, passed to its template as a prop.</dd></div>
+    </dl></details>
+    <div class="body">
+      <h3>Why a template, when the post page already shows the title?</h3>
+      <p>Because the frame then belongs to the post, not to one page. Wherever a post is shown, it comes with its header: on its own page today, and anywhere else you import it later. It also keeps <code>[slug]/+page.svelte</code> down to one line.</p>
+      <h3>Step 1: the template</h3>
+      <p>Create <code>src/lib/templates/Post.svelte</code>:</p>
+<pre data-label="src/lib/templates/Post.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import type { Snippet } from &#x27;svelte&#x27;;
+	import { formatDate } from &#x27;#lib/format.js&#x27;;
+
+	// mdsvex passes every frontmatter key as a prop, plus the post itself as `children`.
+	type Props = {
+		title: string;
+		date: string;
+		tags?: string[];
+		plugin_data?: { page?: { minutes?: number } };
+		children: Snippet;
+	};
+
+	let { title, date, tags = [], plugin_data, children }: Props = $props();
+	let minutes = $derived(plugin_data?.page?.minutes ?? 1);
+&lt;/script&gt;
+
+&lt;article&gt;
+	&lt;header&gt;
+		&lt;h1&gt;{title}&lt;/h1&gt;
+		&lt;p class=&quot;meta&quot;&gt;{formatDate(date)} · {minutes} min read&lt;/p&gt;
+		{#if tags.length &gt; 0}
+			&lt;ul class=&quot;tags&quot;&gt;
+				{#each tags as tag (tag)}
+					&lt;li&gt;#{tag}&lt;/li&gt;
+				{/each}
+			&lt;/ul&gt;
+		{/if}
+	&lt;/header&gt;
+
+	&lt;div class=&quot;prose&quot;&gt;
+		{@render children()}
+	&lt;/div&gt;
+&lt;/article&gt;
+
+&lt;style&gt;
+	header {
+		margin-bottom: 2rem;
+		padding-bottom: 1rem;
+		border-bottom: 1px solid var(--line);
+	}
+	h1 {
+		margin: 0 0 0.4rem;
+		font-size: clamp(2rem, 6vw, 2.8rem);
+		line-height: 1.1;
+	}
+	.meta {
+		margin: 0;
+		color: var(--muted);
+	}
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		list-style: none;
+		padding: 0;
+		margin: 0.75rem 0 0;
+	}
+	.tags li {
+		font-size: 0.9rem;
+		color: var(--accent);
+	}
+&lt;/style&gt;</code></pre>
+      <ul>
+        <li><strong>Every frontmatter key arrives as its own prop:</strong> <code>title</code>, <code>date</code>, <code>tags</code>. Keys you don't list, such as <code>description</code>, are passed too and simply not used.</li>
+        <li><strong><code>children</code></strong> is the post's body, of type <code>Snippet</code>. <code>{@render children()}</code> puts it inside <code>&lt;div class="prose"&gt;</code>, which Chapter 13 styles.</li>
+        <li><strong><code>plugin_data</code></strong> holds what the page-data plugin worked out. The reading time is <code>plugin_data.page.minutes</code>.</li>
+        <li><strong>The <code>?</code> after a prop name</strong> (<code>tags?</code>) means it's optional, and <code>tags = []</code> gives it a default.</li>
+      </ul>
+      <h3>Step 2: tell mdsvex to use it</h3>
+      <p>Update <code>vite.config.ts</code>. <code>templates</code> gives the template a name, <code>post</code>, and <code>select_template</code> picks it for every file whose path contains <code>/src/posts/</code>. Other Markdown files, such as the About page, get no template.</p>
+<pre data-label="vite.config.ts"><code class="language-ts">import { page_data } from &#x27;@mdsvex/plugin-page-data&#x27;;
+import { code_blocks } from &#x27;@mdsvex/plugin-code-blocks&#x27;;
+import { mdsvex } from &#x27;mdsvex&#x27;;
+import adapter from &#x27;@sveltejs/adapter-auto&#x27;;
+import { sveltekit } from &#x27;@sveltejs/kit/vite&#x27;;
+import { defineConfig } from &#x27;vite&#x27;;
+
+export default defineConfig({
+	plugins: [
+		mdsvex({
+			extensions: [&#x27;.svx&#x27;, &#x27;.md&#x27;],
+			templates: { post: &#x27;#lib/templates/Post.svelte&#x27; },
+			select_template: (id) =&gt; (id.includes(&#x27;/src/posts/&#x27;) ? &#x27;post&#x27; : undefined),
+			plugins: [code_blocks(), page_data()]
+		}),
+		sveltekit({
+			compilerOptions: {
+				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
+				runes: ({ filename }) =&gt;
+					filename.split(/[/\\]/).includes(&#x27;node_modules&#x27;) ? undefined : true
+			},
+
+			// adapter-auto only supports some environments, see https://svelte.dev/docs/kit/adapter-auto for a list.
+			// If your environment is not supported, or you settled on a specific environment, switch out the adapter.
+			// See https://svelte.dev/docs/kit/adapters for more information about adapters.
+			adapter: adapter()
+		})
+	]
+});</code></pre>
+      <p>A post can still opt out by adding <code>template: false</code> to its frontmatter.</p>
+      <h3>Step 3: a simpler post page</h3>
+      <p>The template shows the header now, so replace <code>src/routes/blog/[slug]/+page.svelte</code> with:</p>
+<pre data-label="src/routes/blog/[slug]/+page.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import type { PageProps } from &#x27;./$types&#x27;;
+
+	let { data }: PageProps = $props();
+&lt;/script&gt;
+
+&lt;data.content /&gt;</code></pre>
+      <p>Restart the dev server: it only reads <code>vite.config.ts</code> when it starts.</p>
+      <aside class="js"><p class="tag">If you know React</p><p>A template works like a layout component in MDX: the document is passed in as children, and the frontmatter as props.</p></aside>
+      <p class="docs"><span class="lbl">Official docs</span><a href="https://mdsvex.pngwn.at/docs/guides/templates" target="_blank" rel="noopener">mdsvex: Templates</a> · <a href="https://mdsvex.pngwn.at/docs/reference/options" target="_blank" rel="noopener">mdsvex: Options</a> · <a href="https://svelte.dev/docs/svelte/snippet" target="_blank" rel="noopener">Svelte: Snippets</a></p>
+    </div>
+    <aside class="check"><p class="tag">Checkpoint</p><p>A post page shows the title large, then "2 November 2026 · 1 min read", then the tags as <em>#live #beginners</em> in orange, a line, and the post. The About page has no such header.</p></aside>
+    <details class="stuck"><summary>If you get stuck</summary><ul>
+      <li><strong>Nothing changed:</strong> restart the dev server after editing <code>vite.config.ts</code>.</li>
+      <li><strong>The title appears twice:</strong> the old <code>[slug]/+page.svelte</code> still prints it. Replace it with the one-line version.</li>
+      <li><strong>An error about a frontmatter key named <code>children</code>:</strong> <code>children</code> is reserved for the post's body when a template is used. Rename that key.</li>
+      <li><strong>The template isn't found:</strong> the path <code>'#lib/templates/Post.svelte'</code> is resolved like an import, so check the folder name and the capital P.</li>
+    </ul></details>
+    <h3 class="ex">Exercises</h3>
+    <ol>
+      <li>Show the description under the title in the template. You'll need to add it to <code>Props</code> and to <code>$props()</code>.</li>
+      <li>Add <code>template: false</code> to one post and see the header disappear. Then remove it again.</li>
+    </ol>
+    <label class="done"><input type="checkbox" data-ch="9"> I finished this chapter</label>
+  </section>
+
+  <!-- ============ CHAPTER 10 ============ -->
+  <section class="chapter" id="ch-10">
+    <header class="chead"><p class="num">Chapter 10</p><h2>Svelte components inside posts</h2></header>
+    <aside class="plain"><p class="tag">In plain words</p><p>This is what mdsvex is for. A post can import a Svelte component and use it between paragraphs, like an HTML tag. You build two: a <em>Callout</em> box for tips and a working <em>tempo tapper</em> that counts beats per minute as you tap.</p></aside>
+    <details class="words" open><summary>New words in this chapter</summary><dl>
+      <div><dt>BPM</dt><dd>Beats per minute: how fast a song is.</dd></div>
+      <div><dt><code>$derived.by</code></dt><dd>Like <code>$derived</code>, but takes a function, for calculations that need several lines.</dd></div>
+      <div><dt><code>performance.now()</code></dt><dd>The browser's precise clock, in milliseconds.</dd></div>
+      <div><dt><code>aria-live</code></dt><dd>An HTML attribute that makes screen readers announce text when it changes.</dd></div>
+      <div><dt><code>:global(...)</code></dt><dd>In a component's <code>&lt;style&gt;</code>, a way to style elements that come from outside it, such as Markdown passed in.</dd></div>
+    </dl></details>
+    <div class="body">
+      <h3>Step 1: a Callout component</h3>
+      <p>Create <code>src/lib/components/Callout.svelte</code>:</p>
+<pre data-label="src/lib/components/Callout.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import type { Snippet } from &#x27;svelte&#x27;;
+
+	let { type = &#x27;tip&#x27;, children }: { type?: &#x27;tip&#x27; | &#x27;warning&#x27;; children: Snippet } = $props();
+&lt;/script&gt;
+
+&lt;aside class=&quot;callout {type}&quot;&gt;
+	&lt;strong&gt;{type === &#x27;tip&#x27; ? &#x27;Tip&#x27; : &#x27;Careful&#x27;}&lt;/strong&gt;
+	{@render children()}
+&lt;/aside&gt;
+
+&lt;style&gt;
+	.callout {
+		margin: 1.5rem 0;
+		padding: 0.75rem 1rem;
+		border-left: 4px solid var(--accent);
+		border-radius: 6px;
+		background: var(--panel);
+	}
+	.warning {
+		border-left-color: #d97706;
+	}
+	strong {
+		display: block;
+	}
+	.callout :global(p) {
+		margin: 0.25rem 0 0;
+	}
+&lt;/style&gt;</code></pre>
+      <p><code>type?: 'tip' | 'warning'</code> means the prop may only be one of those two words. The paragraph inside comes from the post, not from this component, so scoped styles wouldn't reach it; <code>.callout :global(p)</code> styles any paragraph inside the callout.</p>
+      <h3>Step 2: a tempo tapper</h3>
+      <p>Create <code>src/lib/components/TapTempo.svelte</code>:</p>
+<pre data-label="src/lib/components/TapTempo.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	// Tap the button along with a song. It works out the tempo in beats per minute.
+	let taps: number[] = $state([]);
+
+	let bpm = $derived.by(() =&gt; {
+		if (taps.length &lt; 2) return null;
+		const gaps = taps.slice(1).map((time, i) =&gt; time - taps[i]);
+		const average = gaps.reduce((sum, gap) =&gt; sum + gap, 0) / gaps.length;
+		return Math.round(60000 / average);
+	});
+
+	function tap() {
+		const now = performance.now();
+		// A pause of more than two seconds starts a new count.
+		if (taps.length &gt; 0 &amp;&amp; now - taps[taps.length - 1] &gt; 2000) taps = [];
+		taps = [...taps.slice(-7), now];
+	}
+&lt;/script&gt;
+
+&lt;div class=&quot;tapper&quot;&gt;
+	&lt;button type=&quot;button&quot; onclick={tap}&gt;Tap&lt;/button&gt;
+	&lt;p aria-live=&quot;polite&quot;&gt;
+		{#if bpm === null}
+			Tap at least twice.
+		{:else}
+			About &lt;strong&gt;{bpm}&lt;/strong&gt; BPM
+		{/if}
+	&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;style&gt;
+	.tapper {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		margin: 1.5rem 0;
+		padding: 1rem;
+		border: 1px solid var(--line);
+		border-radius: 8px;
+	}
+	button {
+		font: inherit;
+		font-weight: 600;
+		padding: 0.6rem 1.4rem;
+		border: none;
+		border-radius: 999px;
+		background: var(--accent);
+		color: var(--bg);
+		cursor: pointer;
+	}
+	p {
+		margin: 0;
+	}
+&lt;/style&gt;</code></pre>
+      <ul>
+        <li><strong><code>taps</code></strong> holds the times of the last taps. <code>taps.slice(-7)</code> keeps the last seven, plus the new one makes eight.</li>
+        <li><strong><code>bpm</code></strong> is worked out from <code>taps</code>: the gaps between taps, their average, and 60,000 ms (one minute) divided by it. Until there are two taps there's no gap, so it's <code>null</code>.</li>
+        <li><strong>A pause of more than two seconds</strong> starts over, so a new song doesn't mix with the last one.</li>
+      </ul>
+      <h3>Step 3: use them in a post</h3>
+      <p>Create <code>src/posts/finding-the-tempo.md</code>:</p>
+<pre data-label="src/posts/finding-the-tempo.md"><code class="language-markdown">---
+title: Finding the tempo of a song
+date: 2026-12-10
+description: Tap along and let the browser count the beats per minute for you.
+tags: [practice, beginners]
+---
+
+&lt;script&gt;
+	import Callout from &#x27;#lib/components/Callout.svelte&#x27;;
+	import TapTempo from &#x27;#lib/components/TapTempo.svelte&#x27;;
+&lt;/script&gt;
+
+Before you practise a song with a metronome, you need its tempo in *beats per minute*
+(BPM). The easiest way is to tap along.
+
+Play the song and tap the button on every beat:
+
+&lt;TapTempo /&gt;
+
+&lt;Callout&gt;
+
+Tap at least eight times. The more taps, the closer the number gets.
+
+&lt;/Callout&gt;</code></pre>
+      <ul>
+        <li><strong>The <code>&lt;script&gt;</code> block</strong> goes after the frontmatter and imports components, exactly as in a <code>.svelte</code> file.</li>
+        <li><strong><code>&lt;TapTempo /&gt;</code></strong> on a line of its own becomes the component. It runs in the browser like any Svelte component: tap the button.</li>
+        <li><strong>Empty lines inside <code>&lt;Callout&gt;</code></strong> make the text a normal Markdown paragraph. Written on one line, like <code>&lt;Callout&gt;Tap *eight* times.&lt;/Callout&gt;</code>, the Markdown still works but stays as a line of text without a paragraph around it.</li>
+      </ul>
+      <p class="docs"><span class="lbl">Official docs</span><a href="https://mdsvex.pngwn.at/docs/learn/markdown#svelte-in-markdown" target="_blank" rel="noopener">mdsvex: Svelte in Markdown</a> · <a href="https://mdsvex.pngwn.at/docs/guides/components" target="_blank" rel="noopener">mdsvex: Custom components</a> · <a href="https://svelte.dev/docs/svelte/$derived" target="_blank" rel="noopener">$derived and $derived.by</a></p>
+    </div>
+    <aside class="check"><p class="tag">Checkpoint</p><p>The new post, <em>Finding the tempo of a song</em>, has a <em>Tap</em> button. Tapping steadily twice a second shows "About 120 BPM". Below it, a box with <strong>Tip</strong> holds the advice.</p></aside>
+    <details class="stuck"><summary>If you get stuck</summary><ul>
+      <li><strong>The component's name shows as text, or nothing appears:</strong> check the <code>&lt;script&gt;</code> import and that the tag's name matches it, capital letter included.</li>
+      <li><strong>The button does nothing:</strong> the page's JavaScript may not have loaded. Check the browser console (F12) for red errors.</li>
+      <li><strong>The callout text isn't styled like the rest of the post:</strong> put an empty line after <code>&lt;Callout&gt;</code> and before <code>&lt;/Callout&gt;</code>.</li>
+    </ul></details>
+    <h3 class="ex">Exercises</h3>
+    <ol>
+      <li>Add a <em>Reset</em> button to <code>TapTempo</code> that empties <code>taps</code>.</li>
+      <li>Use <code>&lt;Callout type="warning"&gt;</code> in the home-recording post for the advice about clipping.</li>
+    </ol>
+    <label class="done"><input type="checkbox" data-ch="10"> I finished this chapter</label>
+  </section>
+
+  <!-- ============ CHAPTER 11 ============ -->
+  <section class="chapter" id="ch-11">
+    <header class="chead"><p class="num">Chapter 11</p><h2>Code blocks and syntax highlighting</h2></header>
+    <aside class="plain"><p class="tag">In plain words</p><p>mdsvex already colours code: it marks every word with a class like <code>keyword</code> or <code>string</code>. What it doesn't do is choose the colours. You install a colour theme, load it once in the layout, and get a title and Copy button on each code block from the plugin you added in Chapter 4.</p></aside>
+    <details class="words" open><summary>New words in this chapter</summary><dl>
+      <div><dt>Syntax highlighting</dt><dd>Colouring code so its parts are easy to tell apart.</dd></div>
+      <div><dt>Code fence</dt><dd>A code block in Markdown, between two lines of three backticks. The word after the first backticks names the language.</dd></div>
+      <div><dt>twinkleplop</dt><dd>The highlighter mdsvex uses. Its themes are packages named <code>@twinkleplop/theme-...</code>.</dd></div>
+      <div><dt><code>@import</code></dt><dd>A CSS rule that loads another stylesheet. It can carry a media query so it only applies in some cases, such as dark mode.</dd></div>
+    </dl></details>
+    <div class="body">
+      <h3>Step 1: install a theme</h3>
+<pre data-label="Terminal"><code class="language-bash">npm install --save-dev @twinkleplop/theme-github</code></pre>
+      <h3>Step 2: load it in the layout</h3>
+      <p>The theme comes in a light and a dark version. Load the light one in <code>src/routes/+layout.svelte</code>, before <code>app.css</code>:</p>
+<pre data-label="src/routes/+layout.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import &#x27;@twinkleplop/theme-github/light&#x27;;
+	import &#x27;../app.css&#x27;;
+	import favicon from &#x27;#lib/assets/favicon.svg&#x27;;
+	import { page } from &#x27;$app/state&#x27;;
+	import { resolve } from &#x27;$app/paths&#x27;;
+	import { site } from &#x27;#lib/site.js&#x27;;
+	import type { LayoutProps } from &#x27;./$types&#x27;;
+
+	let { children }: LayoutProps = $props();
+
+	const links = [
+		{ route: &#x27;/&#x27;, label: &#x27;Home&#x27; },
+		{ route: &#x27;/blog&#x27;, label: &#x27;Blog&#x27; },
+		{ route: &#x27;/about&#x27;, label: &#x27;About&#x27; }
+	] as const;
+&lt;/script&gt;
+
+&lt;svelte:head&gt;
+	&lt;link rel=&quot;icon&quot; href={favicon} /&gt;
+&lt;/svelte:head&gt;
+
+&lt;header class=&quot;site-header&quot;&gt;
+	&lt;a class=&quot;brand&quot; href={resolve(&#x27;/&#x27;)}&gt;{site.title}&lt;/a&gt;
+	&lt;nav&gt;
+		{#each links as link (link.route)}
+			&lt;a href={resolve(link.route)} aria-current={page.route.id === link.route ? &#x27;page&#x27; : undefined}&gt;
+				{link.label}
+			&lt;/a&gt;
+		{/each}
+	&lt;/nav&gt;
+&lt;/header&gt;
+
+&lt;main&gt;
+	{@render children()}
+&lt;/main&gt;
+
+&lt;footer class=&quot;site-footer&quot;&gt;
+	&lt;p&gt;© {new Date().getFullYear()} {site.author}&lt;/p&gt;
+&lt;/footer&gt;</code></pre>
+      <h3>Step 3: dark colours and the code box</h3>
+      <p>Add the dark version at the very top of <code>src/app.css</code>, with a media query so it only applies when the reader's device is in dark mode, and add styles for the code blocks at the end. The full file:</p>
+<pre data-label="src/app.css"><code class="language-css">/* Code colours for dark mode. This line must stay at the top of the file. */
+@import &#x27;@twinkleplop/theme-github/dark&#x27; (prefers-color-scheme: dark);
+
+/* Colours for the whole site, in one place. */
+:root {
+	--bg: #fffdf8;
+	--text: #1d1b16;
+	--muted: #6b665c;
+	--line: #e6e0d4;
+	--panel: #f4efe4;
+	--accent: #c2410c;
+}
+
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+	font: 18px/1.65 Georgia, &#x27;Times New Roman&#x27;, serif;
+}
+
+a {
+	color: inherit;
+	text-decoration-color: var(--accent);
+	text-underline-offset: 3px;
+}
+
+h1,
+h2,
+h3 {
+	font-family: system-ui, sans-serif;
+	line-height: 1.2;
+}
+
+.site-header,
+main,
+.site-footer {
+	max-width: 42rem;
+	margin: 0 auto;
+	padding: 0 1.25rem;
+}
+
+.site-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	padding-top: 1.25rem;
+	padding-bottom: 1.25rem;
+	font-family: system-ui, sans-serif;
+}
+
+.brand {
+	font-weight: 700;
+	font-size: 1.2rem;
+	text-decoration: none;
+}
+
+.site-header nav {
+	display: flex;
+	gap: 1rem;
+}
+
+.site-header nav a {
+	text-decoration: none;
+	color: var(--muted);
+}
+
+.site-header nav a[aria-current=&#x27;page&#x27;] {
+	color: var(--text);
+	text-decoration: underline;
+	text-decoration-color: var(--accent);
+}
+
+main {
+	padding-bottom: 3rem;
+}
+
+.site-footer {
+	padding-top: 1rem;
+	padding-bottom: 2rem;
+	border-top: 1px solid var(--line);
+	color: var(--muted);
+	font-size: 0.9rem;
+}
+
+/* Code blocks from the code-blocks plugin */
+.code-block {
+	margin: 1.5rem 0;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	overflow: hidden;
+	font-size: 0.9rem;
+}
+
+.code-block-title {
+	padding: 0.4rem 0.8rem;
+	border-bottom: 1px solid var(--line);
+	background: var(--panel);
+	font-family: system-ui, sans-serif;
+}
+
+.code-block-body {
+	position: relative;
+}
+
+.code-block-actions {
+	position: absolute;
+	top: 0.4rem;
+	right: 0.4rem;
+}
+
+.code-block pre {
+	margin: 0;
+	padding: 0.8rem;
+	overflow-x: auto;
+	background: var(--twp-background);
+}</code></pre>
+      <p>The theme only colours the words. It provides a background colour in <code>--twp-background</code> but doesn't apply it, so the <code>.code-block pre</code> rule does.</p>
+      <h3>Step 4: a code block with a title</h3>
+      <p>Add a section to the end of <code>src/posts/finding-the-tempo.md</code>. The whole file is now:</p>
+<pre data-label="src/posts/finding-the-tempo.md"><code class="language-markdown">---
+title: Finding the tempo of a song
+date: 2026-12-10
+description: Tap along and let the browser count the beats per minute for you.
+tags: [practice, beginners]
+---
+
+&lt;script&gt;
+	import Callout from &#x27;#lib/components/Callout.svelte&#x27;;
+	import TapTempo from &#x27;#lib/components/TapTempo.svelte&#x27;;
+&lt;/script&gt;
+
+Before you practise a song with a metronome, you need its tempo in *beats per minute*
+(BPM). The easiest way is to tap along.
+
+Play the song and tap the button on every beat:
+
+&lt;TapTempo /&gt;
+
+&lt;Callout&gt;
+
+Tap at least eight times. The more taps, the closer the number gets.
+
+&lt;/Callout&gt;
+
+## Doing the maths yourself
+
+If you want to know how the button works, it measures the time between taps in
+milliseconds and divides a minute by the average gap:
+
+```ts title=&quot;How BPM is worked out&quot;
+const average = gaps.reduce((sum, gap) =&gt; sum + gap, 0) / gaps.length;
+const bpm = Math.round(60000 / average);
+```
+
+A gap of 500 ms means 120 BPM.</code></pre>
+      <p>The code-blocks plugin reads <code>title="..."</code> after the language and shows it above the code, with a Copy button. A <code>caption="..."</code> works the same way and appears below.</p>
+      <p class="docs"><span class="lbl">Official docs</span><a href="https://mdsvex.pngwn.at/docs/reference/highlighting" target="_blank" rel="noopener">mdsvex: Syntax highlighting</a> · <a href="https://mdsvex.pngwn.at/docs/plugins" target="_blank" rel="noopener">mdsvex: Plugins</a></p>
+    </div>
+    <aside class="check"><p class="tag">Checkpoint</p><p>The tempo post ends with a boxed code block titled <em>How BPM is worked out</em>, with <code>const</code> in red and numbers in blue, and a <em>Copy</em> button in its top-right corner.</p></aside>
+    <details class="stuck"><summary>If you get stuck</summary><ul>
+      <li><strong>The code is all one colour:</strong> the theme isn't loaded. Check the import in the layout and restart the dev server after installing.</li>
+      <li><strong>Dark mode colours never appear:</strong> the <code>@import</code> line must be the first rule in <code>app.css</code>; CSS ignores <code>@import</code> after other rules.</li>
+      <li><strong>The code is plain text with backticks around it:</strong> the fence needs three backticks, each on its own line. Indented code and <code>~~~</code> don't make code blocks in mdsvex.</li>
+    </ul></details>
+    <h3 class="ex">Exercises</h3>
+    <ol>
+      <li>Add a <code>caption="..."</code> to the code block.</li>
+      <li>Add a second code block in the language <code>bash</code> with the command <code>npm run dev</code>.</li>
+    </ol>
+    <label class="done"><input type="checkbox" data-ch="11"> I finished this chapter</label>
+  </section>
+
+  <!-- ============ CHAPTER 12 ============ -->
+  <section class="chapter" id="ch-12">
+    <header class="chead"><p class="num">Chapter 12</p><h2>Tags</h2></header>
+    <aside class="plain"><p class="tag">In plain words</p><p>Every post already has tags. You add a page listing all tags with a count, and a page per tag at <code>/tags/beginners</code> that lists its posts. It's the same pattern as Chapter 8: a dynamic route, a load function and a 404 for unknown tags.</p></aside>
+    <details class="words" open><summary>New words in this chapter</summary><dl>
+      <div><dt><code>Map</code></dt><dd>A JavaScript object for counting or looking things up by key. <code>counts.get(tag)</code> reads, <code>counts.set(tag, n)</code> writes.</dd></div>
+      <div><dt>Destructuring</dt><dd>Taking parts out of an object by name: <code>{#each data.tags as { tag, count }}</code>.</dd></div>
+    </dl></details>
+    <div class="body">
+      <h3>Step 1: count the tags</h3>
+      <p>Add <code>getTags</code> to the end of <code>src/lib/posts.ts</code>. The whole file is now:</p>
+<pre data-label="src/lib/posts.ts"><code class="language-ts">import { dev } from &#x27;$app/env&#x27;;
+import type { Component } from &#x27;svelte&#x27;;
+
+// What every post looks like once we have checked its frontmatter.
+export type Post = {
+	slug: string;
+	title: string;
+	date: string;
+	description: string;
+	tags: string[];
+	draft: boolean;
+	minutes: number;
+};
+
+// What a &quot;?data&quot; import of a Markdown file gives us.
+type PostData = {
+	metadata?: Record&lt;string, unknown&gt;;
+	plugin_data?: { page?: { minutes?: number } };
+};
+
+// The frontmatter of every file in src/posts, read when the site is built.
+const data = import.meta.glob&lt;PostData&gt;(&#x27;/src/posts/*.md&#x27;, {
+	query: &#x27;?data&#x27;,
+	import: &#x27;default&#x27;,
+	eager: true
+});
+
+// The content of every post, loaded only when a page asks for it.
+const components = import.meta.glob&lt;Component&gt;(&#x27;/src/posts/*.md&#x27;, { import: &#x27;default&#x27; });
+
+// Checks one post&#x27;s frontmatter and turns it into a Post.
+function toPost(path: string, { metadata = {}, plugin_data }: PostData): Post {
+	const slug = path.split(&#x27;/&#x27;).pop()!.replace(/\.md$/, &#x27;&#x27;);
+	const { title, date, description, tags = [], draft = false } = metadata;
+
+	if (typeof title !== &#x27;string&#x27;) throw new Error(`${path}: &quot;title&quot; is missing`);
+	if (typeof date !== &#x27;string&#x27; || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+		throw new Error(`${path}: &quot;date&quot; must look like 2026-12-30`);
+	}
+	if (typeof description !== &#x27;string&#x27;) throw new Error(`${path}: &quot;description&quot; is missing`);
+	if (!Array.isArray(tags) || !tags.every((t) =&gt; typeof t === &#x27;string&#x27;)) {
+		throw new Error(`${path}: &quot;tags&quot; must be a list of words`);
+	}
+	if (typeof draft !== &#x27;boolean&#x27;) throw new Error(`${path}: &quot;draft&quot; must be true or false`);
+
+	const minutes = plugin_data?.page?.minutes ?? 1;
+	return { slug, title, date, description, tags, draft, minutes };
+}
+
+const all = Object.entries(data).map(([path, d]) =&gt; toPost(path, d));
+
+// All posts you can see, newest first. Drafts show only while you run `npm run dev`.
+export function getPosts(): Post[] {
+	return all
+		.filter((post) =&gt; dev || !post.draft)
+		.sort((a, b) =&gt; b.date.localeCompare(a.date));
+}
+
+// One post and its content, or undefined if there is no such post.
+export async function getPost(slug: string) {
+	const post = getPosts().find((p) =&gt; p.slug === slug);
+	const load = components[`/src/posts/${slug}.md`];
+	if (!post || !load) return undefined;
+	return { post, content: await load() };
+}
+
+// Every tag, with how many posts use it, most used first.
+export function getTags(): { tag: string; count: number }[] {
+	const counts = new Map&lt;string, number&gt;();
+	for (const post of getPosts()) {
+		for (const tag of post.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+	}
+	return [...counts]
+		.map(([tag, count]) =&gt; ({ tag, count }))
+		.sort((a, b) =&gt; b.count - a.count || a.tag.localeCompare(b.tag));
+}</code></pre>
+      <p>It counts how many visible posts use each tag, then sorts by count and, for equal counts, alphabetically.</p>
+      <h3>Step 2: the tags page</h3>
+      <p>Create <code>src/routes/tags/+page.ts</code> and <code>+page.svelte</code>:</p>
+<pre data-label="src/routes/tags/+page.ts"><code class="language-ts">import { getTags } from &#x27;#lib/posts.js&#x27;;
+import type { PageLoad } from &#x27;./$types&#x27;;
+
+export const load: PageLoad = () =&gt; {
+	return { tags: getTags() };
+};</code></pre>
+<pre data-label="src/routes/tags/+page.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import { resolve } from &#x27;$app/paths&#x27;;
+	import type { PageProps } from &#x27;./$types&#x27;;
+
+	let { data }: PageProps = $props();
+&lt;/script&gt;
+
+&lt;h1&gt;Tags&lt;/h1&gt;
+&lt;ul class=&quot;tag-list&quot;&gt;
+	{#each data.tags as { tag, count } (tag)}
+		&lt;li&gt;&lt;a href={resolve(&#x27;/tags/[tag]&#x27;, { tag })}&gt;#{tag}&lt;/a&gt; ({count})&lt;/li&gt;
+	{/each}
+&lt;/ul&gt;</code></pre>
+      <h3>Step 3: one page per tag</h3>
+      <p>Create the folder <code>src/routes/tags/[tag]</code> with:</p>
+<pre data-label="src/routes/tags/[tag]/+page.ts"><code class="language-ts">import { error } from &#x27;@sveltejs/kit&#x27;;
+import { getPosts } from &#x27;#lib/posts.js&#x27;;
+import type { PageLoad } from &#x27;./$types&#x27;;
+
+export const load: PageLoad = ({ params }) =&gt; {
+	const posts = getPosts().filter((post) =&gt; post.tags.includes(params.tag));
+	if (posts.length === 0) error(404, &#x27;No posts with this tag&#x27;);
+	return { tag: params.tag, posts };
+};</code></pre>
+<pre data-label="src/routes/tags/[tag]/+page.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import PostList from &#x27;#lib/components/PostList.svelte&#x27;;
+	import type { PageProps } from &#x27;./$types&#x27;;
+
+	let { data }: PageProps = $props();
+&lt;/script&gt;
+
+&lt;h1&gt;#{data.tag}&lt;/h1&gt;
+&lt;PostList posts={data.posts} /&gt;</code></pre>
+      <h3>Step 4: link to it</h3>
+      <p>In the Post template, turn each tag into a link. The whole file:</p>
+<pre data-label="src/lib/templates/Post.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import type { Snippet } from &#x27;svelte&#x27;;
+	import { resolve } from &#x27;$app/paths&#x27;;
+	import { formatDate } from &#x27;#lib/format.js&#x27;;
+
+	// mdsvex passes every frontmatter key as a prop, plus the post itself as `children`.
+	type Props = {
+		title: string;
+		date: string;
+		tags?: string[];
+		plugin_data?: { page?: { minutes?: number } };
+		children: Snippet;
+	};
+
+	let { title, date, tags = [], plugin_data, children }: Props = $props();
+	let minutes = $derived(plugin_data?.page?.minutes ?? 1);
+&lt;/script&gt;
+
+&lt;article&gt;
+	&lt;header&gt;
+		&lt;h1&gt;{title}&lt;/h1&gt;
+		&lt;p class=&quot;meta&quot;&gt;{formatDate(date)} · {minutes} min read&lt;/p&gt;
+		{#if tags.length &gt; 0}
+			&lt;ul class=&quot;tags&quot;&gt;
+				{#each tags as tag (tag)}
+					&lt;li&gt;&lt;a href={resolve(&#x27;/tags/[tag]&#x27;, { tag })}&gt;#{tag}&lt;/a&gt;&lt;/li&gt;
+				{/each}
+			&lt;/ul&gt;
+		{/if}
+	&lt;/header&gt;
+
+	&lt;div class=&quot;prose&quot;&gt;
+		{@render children()}
+	&lt;/div&gt;
+&lt;/article&gt;
+
+&lt;style&gt;
+	header {
+		margin-bottom: 2rem;
+		padding-bottom: 1rem;
+		border-bottom: 1px solid var(--line);
+	}
+	h1 {
+		margin: 0 0 0.4rem;
+		font-size: clamp(2rem, 6vw, 2.8rem);
+		line-height: 1.1;
+	}
+	.meta {
+		margin: 0;
+		color: var(--muted);
+	}
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		list-style: none;
+		padding: 0;
+		margin: 0.75rem 0 0;
+	}
+	.tags a {
+		font-size: 0.9rem;
+		color: var(--accent);
+	}
+&lt;/style&gt;</code></pre>
+      <p>And add <em>Tags</em> to the header links in <code>src/routes/+layout.svelte</code>:</p>
+<pre data-label="src/routes/+layout.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import &#x27;@twinkleplop/theme-github/light&#x27;;
+	import &#x27;../app.css&#x27;;
+	import favicon from &#x27;#lib/assets/favicon.svg&#x27;;
+	import { page } from &#x27;$app/state&#x27;;
+	import { resolve } from &#x27;$app/paths&#x27;;
+	import { site } from &#x27;#lib/site.js&#x27;;
+	import type { LayoutProps } from &#x27;./$types&#x27;;
+
+	let { children }: LayoutProps = $props();
+
+	const links = [
+		{ route: &#x27;/&#x27;, label: &#x27;Home&#x27; },
+		{ route: &#x27;/blog&#x27;, label: &#x27;Blog&#x27; },
+		{ route: &#x27;/tags&#x27;, label: &#x27;Tags&#x27; },
+		{ route: &#x27;/about&#x27;, label: &#x27;About&#x27; }
+	] as const;
+&lt;/script&gt;
+
+&lt;svelte:head&gt;
+	&lt;link rel=&quot;icon&quot; href={favicon} /&gt;
+&lt;/svelte:head&gt;
+
+&lt;header class=&quot;site-header&quot;&gt;
+	&lt;a class=&quot;brand&quot; href={resolve(&#x27;/&#x27;)}&gt;{site.title}&lt;/a&gt;
+	&lt;nav&gt;
+		{#each links as link (link.route)}
+			&lt;a href={resolve(link.route)} aria-current={page.route.id === link.route ? &#x27;page&#x27; : undefined}&gt;
+				{link.label}
+			&lt;/a&gt;
+		{/each}
+	&lt;/nav&gt;
+&lt;/header&gt;
+
+&lt;main&gt;
+	{@render children()}
+&lt;/main&gt;
+
+&lt;footer class=&quot;site-footer&quot;&gt;
+	&lt;p&gt;© {new Date().getFullYear()} {site.author}&lt;/p&gt;
+&lt;/footer&gt;</code></pre>
+      <p class="docs"><span class="lbl">Official docs</span><a href="https://svelte.dev/docs/kit/advanced-routing" target="_blank" rel="noopener">Advanced routing</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map" target="_blank" rel="noopener">MDN: Map</a></p>
+    </div>
+    <aside class="check"><p class="tag">Checkpoint</p><p>The header has a <em>Tags</em> link. <code>/tags</code> lists the tags with counts, <em>#beginners (2)</em> first. Clicking a tag on a post opens a page listing the posts with that tag, and <code>/tags/nope</code> shows a 404.</p></aside>
+    <details class="stuck"><summary>If you get stuck</summary><ul>
+      <li><strong>A tag page is empty or a 404:</strong> tags are case-sensitive; <code>Live</code> and <code>live</code> are different tags. Pick one spelling.</li>
+      <li><strong>A tag with a space gives an odd address:</strong> use hyphens in tags, like <code>home-studio</code>.</li>
+    </ul></details>
+    <h3 class="ex">Exercises</h3>
+    <ol>
+      <li>Show each post's tags in <code>PostList</code> as small links.</li>
+      <li>On a tag page, show "2 posts" (or "1 post") under the heading.</li>
+    </ol>
+    <label class="done"><input type="checkbox" data-ch="12"> I finished this chapter</label>
+  </section>
+
+  <div class="part" id="part-4"><h2>Part 4</h2><p>Make it look good, help search engines and feed readers find it, and put it online.</p></div>
+
+  <!-- ============ CHAPTER 13 ============ -->
+  <section class="chapter" id="ch-13">
+    <header class="chead"><p class="num">Chapter 13</p><h2>Styling and dark mode</h2></header>
+    <aside class="plain"><p class="tag">In plain words</p><p>The site's colours are CSS variables in one place. Dark mode is a second set of values for the same variables, used when the reader's device is in dark mode. You also style what Markdown produces, like quotes and inline code, through the <code>.prose</code> wrapper from the Post template.</p></aside>
+    <details class="words" open><summary>New words in this chapter</summary><dl>
+      <div><dt>CSS variable</dt><dd>A named value such as <code>--accent: #c2410c</code>, used with <code>var(--accent)</code>. Change it once and everything using it changes.</dd></div>
+      <div><dt><code>prefers-color-scheme</code></dt><dd>A media query that is <code>dark</code> when the reader's device is set to dark mode.</dd></div>
+      <div><dt><code>color-scheme</code></dt><dd>A CSS property that tells the browser your page supports light and dark, so form controls and scrollbars match.</dd></div>
+      <div><dt>Scoped vs global</dt><dd>A component's <code>&lt;style&gt;</code> only reaches its own markup. <code>app.css</code> reaches everything, including HTML that came from Markdown.</dd></div>
+    </dl></details>
+    <div class="body">
+      <h3>Where each style lives</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>What</th><th>Where</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Colours, fonts, page width, header and footer</td><td><code>src/app.css</code></td><td>Shared by every page</td></tr>
+          <tr><td>Post text from Markdown (quotes, code, images)</td><td><code>.prose</code> rules in <code>app.css</code></td><td>Markdown output has no component of its own to hold styles</td></tr>
+          <tr><td>The post list, the post header, the callout</td><td>The component's own <code>&lt;style&gt;</code></td><td>Kept next to the markup it styles</td></tr>
+        </tbody></table></div>
+      <h3>Step 1: the finished stylesheet</h3>
+      <p>Replace <code>src/app.css</code>. The new parts are the dark colours in the <code>@media</code> block, <code>color-scheme</code>, the <code>.prose</code> rules and the tag list.</p>
+<pre data-label="src/app.css"><code class="language-css">/* Code colours for dark mode. This line must stay at the top of the file. */
+@import &#x27;@twinkleplop/theme-github/dark&#x27; (prefers-color-scheme: dark);
+
+/* Colours for light mode, then for dark mode. */
+:root {
+	--bg: #fffdf8;
+	--text: #1d1b16;
+	--muted: #6b665c;
+	--line: #e6e0d4;
+	--panel: #f4efe4;
+	--accent: #c2410c;
+	color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--bg: #17150f;
+		--text: #f1ece2;
+		--muted: #a8a194;
+		--line: #2f2b22;
+		--panel: #221f17;
+		--accent: #fb923c;
+	}
+}
+
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+	font: 18px/1.65 Georgia, &#x27;Times New Roman&#x27;, serif;
+}
+
+a {
+	color: inherit;
+	text-decoration-color: var(--accent);
+	text-underline-offset: 3px;
+}
+
+h1,
+h2,
+h3 {
+	font-family: system-ui, sans-serif;
+	line-height: 1.2;
+}
+
+.site-header,
+main,
+.site-footer {
+	max-width: 42rem;
+	margin: 0 auto;
+	padding: 0 1.25rem;
+}
+
+.site-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	padding-top: 1.25rem;
+	padding-bottom: 1.25rem;
+	font-family: system-ui, sans-serif;
+}
+
+.brand {
+	font-weight: 700;
+	font-size: 1.2rem;
+	text-decoration: none;
+}
+
+.site-header nav {
+	display: flex;
+	gap: 1rem;
+}
+
+.site-header nav a {
+	text-decoration: none;
+	color: var(--muted);
+}
+
+.site-header nav a[aria-current=&#x27;page&#x27;] {
+	color: var(--text);
+	text-decoration: underline;
+	text-decoration-color: var(--accent);
+}
+
+main {
+	padding-bottom: 3rem;
+}
+
+.site-footer {
+	padding-top: 1rem;
+	padding-bottom: 2rem;
+	border-top: 1px solid var(--line);
+	color: var(--muted);
+	font-size: 0.9rem;
+}
+
+/* Post content written in Markdown */
+.prose img {
+	max-width: 100%;
+	height: auto;
+}
+
+.prose blockquote {
+	margin: 1.5rem 0;
+	padding-left: 1rem;
+	border-left: 4px solid var(--line);
+	color: var(--muted);
+}
+
+.prose :not(pre) &gt; code {
+	padding: 0.1em 0.3em;
+	border-radius: 4px;
+	background: var(--panel);
+	font-size: 0.9em;
+}
+
+/* Code blocks from the code-blocks plugin */
+.code-block {
+	margin: 1.5rem 0;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	overflow: hidden;
+	font-size: 0.9rem;
+}
+
+.code-block-title {
+	padding: 0.4rem 0.8rem;
+	border-bottom: 1px solid var(--line);
+	background: var(--panel);
+	font-family: system-ui, sans-serif;
+}
+
+.code-block-body {
+	position: relative;
+}
+
+.code-block-actions {
+	position: absolute;
+	top: 0.4rem;
+	right: 0.4rem;
+}
+
+.code-block pre {
+	margin: 0;
+	padding: 0.8rem;
+	overflow-x: auto;
+	background: var(--twp-background);
+}
+
+.tag-list {
+	padding-left: 1.2rem;
+}</code></pre>
+      <p>Every colour in the components is already a variable, such as <code>var(--muted)</code> in <code>PostList</code>, so they switch to the dark values without any change.</p>
+      <h3>Step 2: try dark mode</h3>
+      <p>Switch your computer to dark mode, or in Chrome's DevTools open the <em>Rendering</em> panel and set <em>Emulate CSS media feature prefers-color-scheme</em> to <em>dark</em>. The page, the code blocks and the accent colour all change together.</p>
+      <p class="docs"><span class="lbl">Official docs</span><a href="https://svelte.dev/docs/svelte/scoped-styles" target="_blank" rel="noopener">Svelte: Scoped styles</a> · <a href="https://svelte.dev/docs/svelte/global-styles" target="_blank" rel="noopener">Svelte: Global styles</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme" target="_blank" rel="noopener">MDN: prefers-color-scheme</a></p>
+    </div>
+    <aside class="check"><p class="tag">Checkpoint</p><p>In light mode the site is warm white with orange accents. In dark mode the background turns dark brown, text turns light, and the code block switches to dark colours. A quote in the home-recording post has a line on its left.</p></aside>
+    <details class="stuck"><summary>If you get stuck</summary><ul>
+      <li><strong>Only part of the page turns dark:</strong> something uses a fixed colour instead of a variable. Search your files for <code>#</code> colours outside <code>:root</code>.</li>
+      <li><strong>A style in a component doesn't reach the Markdown:</strong> that's scoping. Put the rule in <code>app.css</code> under <code>.prose</code>, or use <code>:global(...)</code> as the Callout does.</li>
+    </ul></details>
+    <h3 class="ex">Exercises</h3>
+    <ol>
+      <li>Pick your own accent colours for both modes.</li>
+      <li>Add a <code>.prose h2</code> rule that gives section headings more space above them.</li>
+    </ol>
+    <label class="done"><input type="checkbox" data-ch="13"> I finished this chapter</label>
+  </section>
+
+  <!-- ============ CHAPTER 14 ============ -->
+  <section class="chapter" id="ch-14">
+    <header class="chead"><p class="num">Chapter 14</p><h2>Page titles and link previews</h2></header>
+    <aside class="plain"><p class="tag">In plain words</p><p>Every page needs a title for the browser tab and search results, a short description, and a few tags that chat apps and social sites read to show a link preview. One small component, <code>Seo</code>, writes them all into the page's <code>&lt;head&gt;</code>, and each page passes it its own title and description.</p></aside>
+    <details class="words" open><summary>New words in this chapter</summary><dl>
+      <div><dt>SEO</dt><dd>Search engine optimisation: helping search engines understand and show your pages.</dd></div>
+      <div><dt><code>&lt;svelte:head&gt;</code></dt><dd>A special Svelte element whose contents go into the page's <code>&lt;head&gt;</code>.</dd></div>
+      <div><dt>Open Graph</dt><dd>Meta tags starting with <code>og:</code> that apps such as WhatsApp, Slack and Facebook read to build a link preview.</dd></div>
+      <div><dt>Canonical URL</dt><dd>The one official address of a page, so search engines don't count copies separately.</dd></div>
+    </dl></details>
+    <div class="body">
+      <h3>Step 1: the site's address</h3>
+      <p>Search engines and previews need full addresses, so add <code>url</code> to <code>src/lib/site.ts</code>. Use <code>https://example.com</code> for now; Chapter 16 tells you the real one.</p>
+<pre data-label="src/lib/site.ts"><code class="language-ts">// Facts about the whole site, in one place.
+export const site = {
+	title: &#x27;Liner Notes&#x27;,
+	description: &#x27;Notes on writing, recording and playing music.&#x27;,
+	author: &#x27;Your Name&#x27;,
+	// The address where the site will live, with no slash at the end.
+	url: &#x27;https://example.com&#x27;
+};</code></pre>
+      <h3>Step 2: the Seo component</h3>
+      <p>Create <code>src/lib/components/Seo.svelte</code>:</p>
+<pre data-label="src/lib/components/Seo.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import { page } from &#x27;$app/state&#x27;;
+	import { site } from &#x27;#lib/site.js&#x27;;
+
+	let { title, description = site.description }: { title?: string; description?: string } =
+		$props();
+
+	let fullTitle = $derived(title ? `${title} · ${site.title}` : site.title);
+	let url = $derived(site.url + page.url.pathname);
+&lt;/script&gt;
+
+&lt;svelte:head&gt;
+	&lt;title&gt;{fullTitle}&lt;/title&gt;
+	&lt;meta name=&quot;description&quot; content={description} /&gt;
+	&lt;link rel=&quot;canonical&quot; href={url} /&gt;
+	&lt;meta property=&quot;og:title&quot; content={fullTitle} /&gt;
+	&lt;meta property=&quot;og:description&quot; content={description} /&gt;
+	&lt;meta property=&quot;og:url&quot; content={url} /&gt;
+	&lt;meta property=&quot;og:type&quot; content=&quot;website&quot; /&gt;
+&lt;/svelte:head&gt;</code></pre>
+      <p>Without a <code>title</code> it uses the site's name alone, for the home page. <code>page.url.pathname</code> is the open page's path, so each page gets its own canonical address.</p>
+      <h3>Step 3: use it on every page</h3>
+      <p>Add <code>&lt;Seo /&gt;</code> to each page. The home page:</p>
+<pre data-label="src/routes/+page.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import { resolve } from &#x27;$app/paths&#x27;;
+	import PostList from &#x27;#lib/components/PostList.svelte&#x27;;
+	import Seo from &#x27;#lib/components/Seo.svelte&#x27;;
+	import { site } from &#x27;#lib/site.js&#x27;;
+	import type { PageProps } from &#x27;./$types&#x27;;
+
+	let { data }: PageProps = $props();
+&lt;/script&gt;
+
+&lt;Seo /&gt;
+
+&lt;section class=&quot;intro&quot;&gt;
+	&lt;h1&gt;{site.title}&lt;/h1&gt;
+	&lt;p&gt;{site.description}&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;h2&gt;Latest posts&lt;/h2&gt;
+&lt;PostList posts={data.posts} /&gt;
+&lt;p&gt;&lt;a href={resolve(&#x27;/blog&#x27;)}&gt;All posts →&lt;/a&gt;&lt;/p&gt;</code></pre>
+      <p>The Blog page:</p>
+<pre data-label="src/routes/blog/+page.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import PostList from &#x27;#lib/components/PostList.svelte&#x27;;
+	import Seo from &#x27;#lib/components/Seo.svelte&#x27;;
+	import type { PageProps } from &#x27;./$types&#x27;;
+
+	let { data }: PageProps = $props();
+&lt;/script&gt;
+
+&lt;Seo title=&quot;Blog&quot; description=&quot;Every post on Liner Notes, newest first.&quot; /&gt;
+
+&lt;h1&gt;Blog&lt;/h1&gt;
+&lt;PostList posts={data.posts} /&gt;</code></pre>
+      <p>A post page, using the post's own title and description from its frontmatter:</p>
+<pre data-label="src/routes/blog/[slug]/+page.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import Seo from &#x27;#lib/components/Seo.svelte&#x27;;
+	import type { PageProps } from &#x27;./$types&#x27;;
+
+	let { data }: PageProps = $props();
+&lt;/script&gt;
+
+&lt;Seo title={data.post.title} description={data.post.description} /&gt;
+
+&lt;data.content /&gt;</code></pre>
+      <p>The two tag pages:</p>
+<pre data-label="src/routes/tags/+page.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import { resolve } from &#x27;$app/paths&#x27;;
+	import Seo from &#x27;#lib/components/Seo.svelte&#x27;;
+	import type { PageProps } from &#x27;./$types&#x27;;
+
+	let { data }: PageProps = $props();
+&lt;/script&gt;
+
+&lt;Seo title=&quot;Tags&quot; description=&quot;Every topic on Liner Notes.&quot; /&gt;
+
+&lt;h1&gt;Tags&lt;/h1&gt;
+&lt;ul class=&quot;tag-list&quot;&gt;
+	{#each data.tags as { tag, count } (tag)}
+		&lt;li&gt;&lt;a href={resolve(&#x27;/tags/[tag]&#x27;, { tag })}&gt;#{tag}&lt;/a&gt; ({count})&lt;/li&gt;
+	{/each}
+&lt;/ul&gt;</code></pre>
+<pre data-label="src/routes/tags/[tag]/+page.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import PostList from &#x27;#lib/components/PostList.svelte&#x27;;
+	import Seo from &#x27;#lib/components/Seo.svelte&#x27;;
+	import type { PageProps } from &#x27;./$types&#x27;;
+
+	let { data }: PageProps = $props();
+&lt;/script&gt;
+
+&lt;Seo title=&quot;#{data.tag}&quot; description=&quot;Posts tagged {data.tag}.&quot; /&gt;
+
+&lt;h1&gt;#{data.tag}&lt;/h1&gt;
+&lt;PostList posts={data.posts} /&gt;</code></pre>
+      <p>And the About page, which is Markdown, so it imports the component in a <code>&lt;script&gt;</code> block:</p>
+<pre data-label="src/routes/about/+page.md"><code class="language-markdown">---
+title: About
+---
+
+&lt;script&gt;
+	import Seo from &#x27;#lib/components/Seo.svelte&#x27;;
+&lt;/script&gt;
+
+&lt;Seo title={metadata.title} description=&quot;Who writes Liner Notes, and why.&quot; /&gt;
+
+# {metadata.title}
+
+Hi! I write songs, record them at home and play them live when I can.
+*Liner Notes* is where I write down what I learn along the way.
+
+This site is built with [SvelteKit](https://svelte.dev/docs/kit) and
+[mdsvex](https://mdsvex.pngwn.at/docs). Every post is a Markdown file.</code></pre>
+      <h3>Step 4: check it</h3>
+      <p>Open a post, right-click, choose <em>View Page Source</em>, and look near the top for the <code>&lt;title&gt;</code>. The browser tab shows it too: <em>What I learned from my first gig · Liner Notes</em>.</p>
+      <p class="docs"><span class="lbl">Official docs</span><a href="https://svelte.dev/docs/kit/seo" target="_blank" rel="noopener">SvelteKit: SEO</a> · <a href="https://svelte.dev/docs/svelte/svelte-head" target="_blank" rel="noopener">&lt;svelte:head&gt;</a> · <a href="https://ogp.me/" target="_blank" rel="noopener">The Open Graph protocol</a></p>
+    </div>
+    <aside class="check"><p class="tag">Checkpoint</p><p>Every page has its own browser tab title ending in <em>· Liner Notes</em>, except the home page, which is just <em>Liner Notes</em>. The page source of a post shows its description in <code>&lt;meta name="description"&gt;</code>.</p></aside>
+    <details class="stuck"><summary>If you get stuck</summary><ul>
+      <li><strong>Two <code>&lt;title&gt;</code> tags or the wrong one:</strong> only one component per page should set the title. Check you didn't add <code>&lt;Seo /&gt;</code> to the layout as well.</li>
+      <li><strong>The About page shows the word "Seo" or an error:</strong> the <code>&lt;script&gt;</code> must come after the frontmatter, and the import path must be <code>'#lib/components/Seo.svelte'</code>.</li>
+    </ul></details>
+    <h3 class="ex">Exercises</h3>
+    <ol>
+      <li>Add an <code>image</code> prop to <code>Seo</code> that writes <code>&lt;meta property="og:image"&gt;</code>, and pass it a picture from <code>static/</code>.</li>
+      <li>For posts, set <code>og:type</code> to <code>article</code> instead of <code>website</code>.</li>
+    </ol>
+    <label class="done"><input type="checkbox" data-ch="14"> I finished this chapter</label>
+  </section>
+
+  <!-- ============ CHAPTER 15 ============ -->
+  <section class="chapter" id="ch-15">
+    <header class="chead"><p class="num">Chapter 15</p><h2>An RSS feed</h2></header>
+    <aside class="plain"><p class="tag">In plain words</p><p>An RSS feed is a file listing your latest posts in a standard format, so readers can follow the blog in a feed reader app. In SvelteKit, a <code>+server.ts</code> file makes an address that returns any kind of file, not a page. You make <code>/rss.xml</code>.</p></aside>
+    <details class="words" open><summary>New words in this chapter</summary><dl>
+      <div><dt>RSS</dt><dd>A standard XML format for a list of posts. Feed readers check it for new posts.</dd></div>
+      <div><dt>XML</dt><dd>A text format with tags like HTML, used for data.</dd></div>
+      <div><dt>Server route</dt><dd>A <code>+server.ts</code> file. Instead of a page, it exports functions such as <code>GET</code> that return a <code>Response</code>.</dd></div>
+      <div><dt><code>Response</code></dt><dd>The standard web object for an answer to a request: a body plus headers such as <code>Content-Type</code>.</dd></div>
+      <div><dt>Escaping</dt><dd>Replacing characters such as <code>&amp;</code> and <code>&lt;</code> so they can't break the XML.</dd></div>
+    </dl></details>
+    <div class="body">
+      <h3>Step 1: the feed</h3>
+      <p>Create the folder <code>src/routes/rss.xml</code> (yes, a folder with a dot in its name) and in it <code>+server.ts</code>:</p>
+<pre data-label="src/routes/rss.xml/+server.ts"><code class="language-ts">import { getPosts } from &#x27;#lib/posts.js&#x27;;
+import { site } from &#x27;#lib/site.js&#x27;;
+import type { RequestHandler } from &#x27;./$types&#x27;;
+
+export const prerender = true;
+
+// Makes text safe to put inside XML.
+function escape(text: string): string {
+	return text
+		.replaceAll(&#x27;&amp;&#x27;, &#x27;&amp;amp;&#x27;)
+		.replaceAll(&#x27;&lt;&#x27;, &#x27;&amp;lt;&#x27;)
+		.replaceAll(&#x27;&gt;&#x27;, &#x27;&amp;gt;&#x27;)
+		.replaceAll(&#x27;&quot;&#x27;, &#x27;&amp;quot;&#x27;);
+}
+
+export const GET: RequestHandler = ({ url }) =&gt; {
+	// The address of the blog, with the base path if there is one.
+	const home = site.url + url.pathname.replace(/\/rss\.xml$/, &#x27;&#x27;);
+
+	const items = getPosts()
+		.map(
+			(post) =&gt; `
+		&lt;item&gt;
+			&lt;title&gt;${escape(post.title)}&lt;/title&gt;
+			&lt;link&gt;${home}/blog/${post.slug}&lt;/link&gt;
+			&lt;guid&gt;${home}/blog/${post.slug}&lt;/guid&gt;
+			&lt;description&gt;${escape(post.description)}&lt;/description&gt;
+			&lt;pubDate&gt;${new Date(post.date + &#x27;T00:00:00Z&#x27;).toUTCString()}&lt;/pubDate&gt;
+		&lt;/item&gt;`
+		)
+		.join(&#x27;&#x27;);
+
+	const xml = `&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;rss version=&quot;2.0&quot;&gt;
+	&lt;channel&gt;
+		&lt;title&gt;${escape(site.title)}&lt;/title&gt;
+		&lt;link&gt;${home}&lt;/link&gt;
+		&lt;description&gt;${escape(site.description)}&lt;/description&gt;${items}
+	&lt;/channel&gt;
+&lt;/rss&gt;`;
+
+	return new Response(xml, {
+		headers: { &#x27;Content-Type&#x27;: &#x27;application/xml; charset=utf-8&#x27; }
+	});
+};</code></pre>
+      <ul>
+        <li><strong><code>GET</code></strong> runs when something asks for <code>/rss.xml</code>. It builds the XML as text with template literals and returns it in a <code>Response</code> with the right <code>Content-Type</code>.</li>
+        <li><strong><code>escape</code></strong> protects the XML: a title like <em>Rock &amp; Roll</em> would otherwise break the file.</li>
+        <li><strong><code>home</code></strong> is worked out from the request's own address, so the links stay right once the site lives under a base path (Chapter 16).</li>
+        <li><strong><code>export const prerender = true</code></strong> turns the feed into a plain file when the site is built.</li>
+      </ul>
+      <aside class="js"><p class="tag">If you know React</p><p>This is SvelteKit's version of a Next.js route handler (<code>route.ts</code>). SvelteKit 3 deprecated its own <code>json()</code> and <code>text()</code> helpers; use <code>new Response(...)</code> or <code>Response.json(...)</code> as here.</p></aside>
+      <h3>Step 2: tell browsers and readers about it</h3>
+      <p>Update <code>src/routes/+layout.svelte</code>: a <code>&lt;link rel="alternate"&gt;</code> in the head lets feed readers find the feed from any page, and the footer gets a visible link.</p>
+<pre data-label="src/routes/+layout.svelte"><code class="language-svelte">&lt;script lang=&quot;ts&quot;&gt;
+	import &#x27;@twinkleplop/theme-github/light&#x27;;
+	import &#x27;../app.css&#x27;;
+	import favicon from &#x27;#lib/assets/favicon.svg&#x27;;
+	import { page } from &#x27;$app/state&#x27;;
+	import { resolve } from &#x27;$app/paths&#x27;;
+	import { site } from &#x27;#lib/site.js&#x27;;
+	import type { LayoutProps } from &#x27;./$types&#x27;;
+
+	let { children }: LayoutProps = $props();
+
+	const links = [
+		{ route: &#x27;/&#x27;, label: &#x27;Home&#x27; },
+		{ route: &#x27;/blog&#x27;, label: &#x27;Blog&#x27; },
+		{ route: &#x27;/tags&#x27;, label: &#x27;Tags&#x27; },
+		{ route: &#x27;/about&#x27;, label: &#x27;About&#x27; }
+	] as const;
+&lt;/script&gt;
+
+&lt;svelte:head&gt;
+	&lt;link rel=&quot;icon&quot; href={favicon} /&gt;
+	&lt;link
+		rel=&quot;alternate&quot;
+		type=&quot;application/rss+xml&quot;
+		title={site.title}
+		href={resolve(&#x27;/rss.xml&#x27;)}
+	/&gt;
+&lt;/svelte:head&gt;
+
+&lt;header class=&quot;site-header&quot;&gt;
+	&lt;a class=&quot;brand&quot; href={resolve(&#x27;/&#x27;)}&gt;{site.title}&lt;/a&gt;
+	&lt;nav&gt;
+		{#each links as link (link.route)}
+			&lt;a href={resolve(link.route)} aria-current={page.route.id === link.route ? &#x27;page&#x27; : undefined}&gt;
+				{link.label}
+			&lt;/a&gt;
+		{/each}
+	&lt;/nav&gt;
+&lt;/header&gt;
+
+&lt;main&gt;
+	{@render children()}
+&lt;/main&gt;
+
+&lt;footer class=&quot;site-footer&quot;&gt;
+	&lt;p&gt;© {new Date().getFullYear()} {site.author} · &lt;a href={resolve(&#x27;/rss.xml&#x27;)}&gt;RSS&lt;/a&gt;&lt;/p&gt;
+&lt;/footer&gt;</code></pre>
+      <p class="docs"><span class="lbl">Official docs</span><a href="https://svelte.dev/docs/kit/routing#server" target="_blank" rel="noopener">Routing: +server</a> · <a href="https://www.rssboard.org/rss-specification" target="_blank" rel="noopener">RSS 2.0 specification</a></p>
+    </div>
+    <aside class="check"><p class="tag">Checkpoint</p><p><code>http://localhost:5173/rss.xml</code> shows XML with one <code>&lt;item&gt;</code> per post, newest first, and the footer of every page has an <em>RSS</em> link.</p></aside>
+    <details class="stuck"><summary>If you get stuck</summary><ul>
+      <li><strong>/rss.xml is a 404:</strong> the folder must be named <code>rss.xml</code> and the file <code>+server.ts</code>, with the plus.</li>
+      <li><strong>The browser downloads the file instead of showing it:</strong> some browsers do that with XML. Open the downloaded file in your editor; if it starts with <code>&lt;?xml</code>, it works.</li>
+      <li><strong>"XML parsing error" in a feed reader:</strong> a title or description contains a character that wasn't escaped. Make sure every value from a post goes through <code>escape()</code>.</li>
+    </ul></details>
+    <h3 class="ex">Exercises</h3>
+    <ol>
+      <li>Limit the feed to the latest 20 posts with <code>.slice(0, 20)</code>.</li>
+      <li>After Chapter 16 puts the site online, add your feed's address to a feed reader app and check that your posts appear.</li>
+    </ol>
+    <label class="done"><input type="checkbox" data-ch="15"> I finished this chapter</label>
+  </section>
+
+  <!-- ============ CHAPTER 16 ============ -->
+  <section class="chapter" id="ch-16">
+    <header class="chead"><p class="num">Chapter 16</p><h2>Build a static site and put it online</h2></header>
+    <aside class="plain"><p class="tag">In plain words</p><p>A blog doesn't need a server. SvelteKit can <em>prerender</em> every page: run it once while building and save the result as an HTML file. A different adapter writes those files to a <code>build</code> folder, which any static host can serve. You set that up and publish the site free on GitHub Pages.</p></aside>
+    <details class="words" open><summary>New words in this chapter</summary><dl>
+      <div><dt>Prerendering</dt><dd>Rendering pages to HTML files at build time instead of when a visitor asks.</dd></div>
+      <div><dt>Adapter</dt><dd>A SvelteKit plugin that turns the build into what a host needs. <code>adapter-static</code> makes plain files.</dd></div>
+      <div><dt>Crawler</dt><dd>During the build, SvelteKit follows the links on each prerendered page to find more pages to prerender.</dd></div>
+      <div><dt><code>entries</code></dt><dd>A list of params a dynamic route exports, so the build knows its pages even if nothing links to them.</dd></div>
+      <div><dt>GitHub Actions</dt><dd>GitHub's way to run commands, such as a build, every time you push code.</dd></div>
+      <div><dt>Environment variable</dt><dd>A named setting passed to a program from outside, such as <code>BASE_PATH</code>.</dd></div>
+    </dl></details>
+    <div class="body">
+      <h3>Step 1: switch the adapter</h3>
+<pre data-label="Terminal"><code class="language-bash">npm uninstall @sveltejs/adapter-auto
+npm install --save-dev @sveltejs/adapter-static @types/node</code></pre>
+      <p><code>@types/node</code> lets TypeScript understand <code>process.env</code>, which the next step reads. (The command <code>npx sv add sveltekit-adapter="adapter:static"</code> also installs the adapter, but you'd still make the other changes below by hand.)</p>
+      <h3>Step 2: the final config</h3>
+      <p>Replace <code>vite.config.ts</code>:</p>
+<pre data-label="vite.config.ts"><code class="language-ts">import { page_data } from &#x27;@mdsvex/plugin-page-data&#x27;;
+import { code_blocks } from &#x27;@mdsvex/plugin-code-blocks&#x27;;
+import { mdsvex } from &#x27;mdsvex&#x27;;
+import adapter from &#x27;@sveltejs/adapter-static&#x27;;
+import { sveltekit } from &#x27;@sveltejs/kit/vite&#x27;;
+import { defineConfig } from &#x27;vite&#x27;;
+
+// On GitHub Pages the site lives at /your-repo-name. The deploy workflow sets BASE_PATH.
+const base = (process.env.BASE_PATH ?? &#x27;&#x27;) as &#x27;&#x27; | `/${string}`;
+
+export default defineConfig({
+	plugins: [
+		mdsvex({
+			extensions: [&#x27;.svx&#x27;, &#x27;.md&#x27;],
+			templates: { post: &#x27;#lib/templates/Post.svelte&#x27; },
+			select_template: (id) =&gt; (id.includes(&#x27;/src/posts/&#x27;) ? &#x27;post&#x27; : undefined),
+			links: { base: { import: &#x27;resolve&#x27;, from: &#x27;$app/paths&#x27; } },
+			plugins: [code_blocks(), page_data()]
+		}),
+		sveltekit({
+			compilerOptions: {
+				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
+				runes: ({ filename }) =&gt;
+					filename.split(/[/\\]/).includes(&#x27;node_modules&#x27;) ? undefined : true
+			},
+			adapter: adapter({ fallback: &#x27;404.html&#x27; }),
+			paths: { base }
+		})
+	]
+});</code></pre>
+      <ul>
+        <li><strong><code>adapter({ fallback: '404.html' })</code></strong> writes the site to <code>build</code> and adds a <code>404.html</code>. GitHub Pages shows that file for any address that doesn't exist, and SvelteKit then shows your <code>+error.svelte</code> page.</li>
+        <li><strong><code>paths: { base }</code></strong> sets the base path. On GitHub Pages your site lives at <code>https://your-name.github.io/liner-notes</code>, so every address needs <code>/liner-notes</code> in front. The deploy workflow passes it in as <code>BASE_PATH</code>; on your computer it's empty. Every link you built with <code>resolve()</code> gets the base path automatically. That's why the handbook used it from Chapter 3.</li>
+        <li><strong><code>links: { base: ... }</code></strong> does the same for links written in Markdown that start with <code>/</code>, such as <code>[my first gig](/blog/first-gig)</code>.</li>
+        <li><strong><code>as '' | `/${string}`</code></strong> tells TypeScript the value is empty or starts with a slash, which is what SvelteKit accepts.</li>
+      </ul>
+      <h3>Step 3: prerender every page</h3>
+      <p>Create <code>src/routes/+layout.ts</code>. Because it's the root layout, the setting applies to every page:</p>
+<pre data-label="src/routes/+layout.ts"><code class="language-ts">// Build every page as a plain HTML file.
+export const prerender = true;</code></pre>
+      <p>The crawler starts at the home page and follows links, so it finds every post and tag through the lists. As a safety net, export <code>entries</code> from both dynamic routes, so pages nothing links to are built too. Replace <code>src/routes/blog/[slug]/+page.ts</code>:</p>
+<pre data-label="src/routes/blog/[slug]/+page.ts"><code class="language-ts">import { error } from &#x27;@sveltejs/kit&#x27;;
+import { getPost, getPosts } from &#x27;#lib/posts.js&#x27;;
+import type { EntryGenerator, PageLoad } from &#x27;./$types&#x27;;
+
+export const load: PageLoad = async ({ params }) =&gt; {
+	const result = await getPost(params.slug);
+	if (!result) error(404, &#x27;Post not found&#x27;);
+	return result;
+};
+
+// Tell the build about every post, even ones no page links to.
+export const entries: EntryGenerator = () =&gt; {
+	return getPosts().map((post) =&gt; ({ slug: post.slug }));
+};</code></pre>
+      <p>and <code>src/routes/tags/[tag]/+page.ts</code>:</p>
+<pre data-label="src/routes/tags/[tag]/+page.ts"><code class="language-ts">import { error } from &#x27;@sveltejs/kit&#x27;;
+import { getPosts, getTags } from &#x27;#lib/posts.js&#x27;;
+import type { EntryGenerator, PageLoad } from &#x27;./$types&#x27;;
+
+export const load: PageLoad = ({ params }) =&gt; {
+	const posts = getPosts().filter((post) =&gt; post.tags.includes(params.tag));
+	if (posts.length === 0) error(404, &#x27;No posts with this tag&#x27;);
+	return { tag: params.tag, posts };
+};
+
+export const entries: EntryGenerator = () =&gt; {
+	return getTags().map(({ tag }) =&gt; ({ tag }));
+};</code></pre>
+      <h3>Step 4: build and preview</h3>
+<pre data-label="Terminal"><code class="language-bash">npm run build</code></pre>
+<pre data-label="Output (last lines)"><code class="language-text">&gt; Using @sveltejs/adapter-static
+Wrote site to &quot;build&quot;
+✔ done</code></pre>
+<div class="tree">build/
+├── 404.html
+├── _app/              ← JavaScript and CSS
+├── about.html
+├── blog.html
+├── blog/
+│   ├── finding-the-tempo.html
+│   ├── first-gig.html
+│   └── home-recording.html
+├── index.html
+├── robots.txt
+├── rss.xml
+├── tags.html
+└── tags/ (one file per tag)</div>
+      <p>The draft isn't there: <code>dev</code> is <code>false</code> during a build, so <code>getPosts()</code> leaves it out and nothing links to it. Look at the finished site with:</p>
+<pre data-label="Terminal"><code class="language-bash">npm run preview</code></pre>
+      <p>It prints an address such as <code>http://localhost:4173</code>. Click around: this is exactly what will go online.</p>
+      <h3>Step 5: the GitHub Pages workflow</h3>
+      <p>Create <code>.github/workflows/deploy.yml</code> in the project folder (note the dot in <code>.github</code>). It follows the workflow in SvelteKit's adapter-static docs: on every push to <code>main</code>, GitHub installs the packages, builds with the right base path and publishes the <code>build</code> folder.</p>
+<pre data-label=".github/workflows/deploy.yml"><code class="language-yaml">name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: &#x27;main&#x27;
+
+permissions:
+  contents: read
+  pages: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build_site:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Read the Pages settings
+        id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Build
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: npm run build
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: &#x27;build/&#x27;
+          include-hidden-files: true
+
+  deploy:
+    needs: build_site
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5</code></pre>
+      <h3>Step 6: publish</h3>
+      <ol>
+        <li>On <a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a>, create an empty public repository named <code>liner-notes</code>.</li>
+        <li>In <code>src/lib/site.ts</code>, set <code>url</code> to <code>https://your-name.github.io</code> with your GitHub user name, and <code>author</code> to your name. Leave out <code>/liner-notes</code>; the base path is added for you.</li>
+        <li>Push the project. In the project folder (replace <code>your-name</code>):
+<pre data-label="Terminal"><code class="language-bash">git init
+git add .
+git commit -m &quot;Liner Notes&quot;
+git branch -M main
+git remote add origin https://github.com/your-name/liner-notes.git
+git push -u origin main</code></pre>
+        </li>
+        <li>On GitHub, open the repository's <strong>Settings</strong>, then <strong>Pages</strong>, and under <em>Build and deployment</em> set <em>Source</em> to <strong>GitHub Actions</strong>.</li>
+        <li>Open the <strong>Actions</strong> tab. If the first run failed because Pages wasn't switched on yet, open it and choose <em>Re-run all jobs</em>. When it's green, your blog is at <code>https://your-name.github.io/liner-notes/</code>.</li>
+      </ol>
+      <p>From now on, writing a post is: add a <code>.md</code> file, commit, push. The site rebuilds itself in a minute or two.</p>
+      <p class="docs"><span class="lbl">Official docs</span><a href="https://svelte.dev/docs/kit/adapter-static" target="_blank" rel="noopener">Static site generation (adapter-static)</a> · <a href="https://svelte.dev/docs/kit/page-options" target="_blank" rel="noopener">Page options (prerender, entries)</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener">GitHub Pages: publishing source</a></p>
+    </div>
+    <aside class="check"><p class="tag">Checkpoint</p><p><code>npm run build</code> ends with <em>Wrote site to "build"</em> and the draft isn't in <code>build/blog</code>. After you push, the Actions run is green and your blog opens at your GitHub Pages address with working links, styles and RSS feed.</p></aside>
+    <details class="stuck"><summary>If you get stuck</summary><ul>
+      <li><strong>"Cannot find name 'process'" in the checker:</strong> install <code>@types/node</code> (Step 1).</li>
+      <li><strong>The build fails, saying some pages couldn't be prerendered or a route was marked prerenderable but not found:</strong> a link points to a page that doesn't exist, or a route can't be prerendered. Read the route the message names.</li>
+      <li><strong>The site online has no styles and broken links:</strong> the base path is missing. Check the <code>BASE_PATH</code> line in the workflow and <code>paths: { base }</code> in <code>vite.config.ts</code>, and that every internal link uses <code>resolve()</code>.</li>
+      <li><strong>The Actions run fails at "Install dependencies" with <code>npm ci</code>:</strong> <code>package-lock.json</code> wasn't committed, or is out of date. Run <code>npm install</code>, commit the lock file and push again.</li>
+      <li><strong>The deploy job says Pages isn't enabled:</strong> set the Pages source to GitHub Actions (Step 6.4) and re-run the jobs.</li>
+    </ul></details>
+    <h3 class="ex">Exercises</h3>
+    <ol>
+      <li>Write a fourth post, push it, and watch it appear online.</li>
+      <li>Run <code>BASE_PATH=/liner-notes npm run build</code> (macOS and Linux) and look at a link in <code>build/blog.html</code>. SvelteKit writes links relative to the page, so they work under any folder.</li>
+    </ol>
+    <label class="done"><input type="checkbox" data-ch="16"> I finished this chapter</label>
+  </section>
+
+  <!-- ============ CHAPTER 17 ============ -->
+  <section class="chapter" id="ch-17">
+    <header class="chead"><p class="num">Chapter 17</p><h2>Where to go next</h2></header>
+    <aside class="plain"><p class="tag">In plain words</p><p>You have a real blog: Markdown posts, live Svelte inside them, tags, a feed and a free host. Here are good next steps, from small to large.</p></aside>
+    <div class="body">
+      <h3>Small improvements to Liner Notes</h3>
+      <ul>
+        <li><strong>More mdsvex plugins.</strong> <code>sv add mdsvex</code> offers more: <em>anchors</em> (a link on each heading), <em>toc</em> (a table of contents), <em>figures</em> (images with captions), <em>external-links</em>, <em>callouts</em> and others. Run <code>npx sv add --help</code> to see the list, and read each plugin's page under <a href="https://mdsvex.pngwn.at/docs/plugins" target="_blank" rel="noopener">mdsvex plugins</a>.</li>
+        <li><strong>Images in posts.</strong> Put a picture next to a post and write <code>![What it shows](./picture.jpg)</code>. mdsvex imports images with a relative address, so Vite adds them to the build and a missing file stops it.</li>
+        <li><strong>Replace HTML elements.</strong> mdsvex's <code>components</code> option lets your own component draw every link or image in your Markdown. See <a href="https://mdsvex.pngwn.at/docs/guides/components" target="_blank" rel="noopener">Custom components</a>.</li>
+        <li><strong>A custom domain</strong> for GitHub Pages. Then the base path is empty again and <code>site.url</code> becomes your domain.</li>
+      </ul>
+      <h3>Learn more Svelte and SvelteKit</h3>
+      <ul>
+        <li>The interactive <a href="https://svelte.dev/tutorial" target="_blank" rel="noopener">Svelte tutorial</a> covers everything in Chapter 2 and much more: transitions, actions, bindings.</li>
+        <li><a href="https://svelte.dev/docs/kit/form-actions" target="_blank" rel="noopener">Form actions</a> and <a href="https://svelte.dev/docs/kit/hooks" target="_blank" rel="noopener">hooks</a> for sites that need a server, such as comments or a newsletter sign-up. Those need a different adapter than <code>adapter-static</code>.</li>
+        <li><a href="https://svelte.dev/docs/svelte/testing" target="_blank" rel="noopener">Testing</a>: <code>npx sv add vitest</code> sets up unit tests and <code>npx sv add playwright</code> browser tests.</li>
+      </ul>
+      <h3>Reading older code</h3>
+      <p>Much of what you'll find online was written for SvelteKit 2 and mdsvex 0.x. This table translates it:</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Older code</th><th>SvelteKit 3 and mdsvex 1</th></tr></thead>
+        <tbody>
+          <tr><td><code>svelte.config.js</code> with <code>kit: { ... }</code></td><td>Options inside <code>sveltekit({ ... })</code> in <code>vite.config.ts</code></td></tr>
+          <tr><td><code>import x from '$lib/x'</code></td><td><code>import x from '#lib/x.js'</code></td></tr>
+          <tr><td><code>$app/environment</code></td><td><code>$app/env</code></td></tr>
+          <tr><td><code>$page</code> from <code>$app/stores</code></td><td><code>page</code> from <code>$app/state</code></td></tr>
+          <tr><td><code>base</code> from <code>$app/paths</code></td><td><code>resolve()</code> and <code>asset()</code></td></tr>
+          <tr><td><code>json(...)</code> from <code>@sveltejs/kit</code></td><td><code>Response.json(...)</code></td></tr>
+          <tr><td>mdsvex in <code>preprocess: [mdsvex()]</code></td><td><code>mdsvex()</code> in Vite's <code>plugins</code></td></tr>
+          <tr><td>mdsvex <code>layout</code> option</td><td><code>templates</code> and <code>select_template</code></td></tr>
+          <tr><td><code>**bold**</code> in mdsvex</td><td><code>*bold*</code> (and <code>_italic_</code>)</td></tr>
+        </tbody></table></div>
+      <p>For a project of your own on the old versions, <code>npx sv migrate sveltekit-3</code> and the <code>@mdsvex/migrate</code> package update most of it for you.</p>
+      <p class="docs"><span class="lbl">Official docs</span><a href="https://svelte.dev/docs/kit/migrating-to-sveltekit-3" target="_blank" rel="noopener">Migrating to SvelteKit 3</a> · <a href="https://mdsvex.pngwn.at/docs/guides/migrating-from-0x" target="_blank" rel="noopener">mdsvex: Migrating from 0.x</a></p>
+    </div>
+    <label class="done"><input type="checkbox" data-ch="17"> I finished this chapter</label>
+  </section>
+
+  <section class="end" id="glossary">
+    <h2>Glossary</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Word</th><th>Meaning</th><th>Chapter</th></tr></thead>
+      <tbody>
+        <tr><td>Adapter</td><td>Plugin that shapes the build for a host. <code>adapter-static</code> makes plain files.</td><td>1, 16</td></tr>
+        <tr><td><code>$app/env</code></td><td>SvelteKit module with <code>dev</code>, <code>browser</code> and <code>building</code>.</td><td>6</td></tr>
+        <tr><td><code>$app/paths</code></td><td>SvelteKit module with <code>resolve()</code> and <code>asset()</code> for addresses.</td><td>3</td></tr>
+        <tr><td><code>$app/state</code></td><td>SvelteKit module with <code>page</code>: the open page's address, route and status.</td><td>3</td></tr>
+        <tr><td>Base path</td><td>Folder in front of every address, like <code>/liner-notes</code>.</td><td>3, 16</td></tr>
+        <tr><td>Component</td><td>One <code>.svelte</code> file; a reusable piece of the page.</td><td>2</td></tr>
+        <tr><td>Crawler</td><td>The build step that follows links to find pages to prerender.</td><td>16</td></tr>
+        <tr><td><code>$derived</code></td><td>Rune for a value worked out from others.</td><td>2, 10</td></tr>
+        <tr><td>Dev server</td><td>Local server for development at <code>localhost:5173</code>.</td><td>1</td></tr>
+        <tr><td>Dynamic route</td><td>A route folder in square brackets, like <code>[slug]</code>.</td><td>8</td></tr>
+        <tr><td><code>entries</code></td><td>List of params a dynamic route exports for prerendering.</td><td>16</td></tr>
+        <tr><td>Frontmatter</td><td>Facts between <code>---</code> lines at the top of a Markdown file.</td><td>4, 5</td></tr>
+        <tr><td>Glob</td><td>File pattern such as <code>*.md</code>; <code>import.meta.glob</code> imports every match.</td><td>6</td></tr>
+        <tr><td><code>#lib</code></td><td>Import alias for <code>src/lib</code> in SvelteKit 3 (formerly <code>$lib</code>).</td><td>1</td></tr>
+        <tr><td>Layout</td><td><code>+layout.svelte</code>: wraps pages.</td><td>3</td></tr>
+        <tr><td>Load function</td><td><code>load</code> in <code>+page.ts</code>; returns the page's <code>data</code>.</td><td>7</td></tr>
+        <tr><td>mdsvex</td><td>Vite plugin that turns Markdown into Svelte components.</td><td>4</td></tr>
+        <tr><td><code>metadata</code></td><td>The frontmatter, as mdsvex exports it.</td><td>4, 5</td></tr>
+        <tr><td>Params</td><td>Changing parts of an address, like <code>params.slug</code>.</td><td>8</td></tr>
+        <tr><td><code>plugin_data</code></td><td>Facts mdsvex plugins worked out, such as reading time.</td><td>6, 9</td></tr>
+        <tr><td>Prerendering</td><td>Rendering pages to HTML files at build time.</td><td>16</td></tr>
+        <tr><td><code>$props</code></td><td>Rune that receives a component's props.</td><td>2</td></tr>
+        <tr><td>Route</td><td>A page and its address; a folder in <code>src/routes</code>.</td><td>1, 3</td></tr>
+        <tr><td>Rune</td><td>Special <code>$</code> word in Svelte 5, such as <code>$state</code>.</td><td>2</td></tr>
+        <tr><td>Server route</td><td><code>+server.ts</code>: returns any file instead of a page.</td><td>15</td></tr>
+        <tr><td>Slug</td><td>Short address name of a post, like <code>first-gig</code>.</td><td>5</td></tr>
+        <tr><td>Snippet</td><td>Markup passed to a component, shown with <code>{@render}</code>.</td><td>9</td></tr>
+        <tr><td><code>$state</code></td><td>Rune for a value that changes and updates the page.</td><td>2</td></tr>
+        <tr><td><code>sv</code></td><td>Svelte's command-line tool: <code>sv create</code>, <code>sv add</code>.</td><td>1, 4</td></tr>
+        <tr><td>Template</td><td>mdsvex component wrapped around a Markdown file.</td><td>9</td></tr>
+        <tr><td>Vite</td><td>Build tool and dev server under SvelteKit.</td><td>1</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="end" id="checked">
+    <h2>What I checked and what I did not</h2>
+    <p><strong>Versions.</strong> Looked up on 30 December 2026 from the npm registry and nodejs.org: SvelteKit (<code>@sveltejs/kit</code>) 3.7.0, Svelte 5.63.1, <code>sv</code> 1.12.1, mdsvex 1.2.0 with <code>@mdsvex/plugin-page-data</code> 0.1.2 and <code>@mdsvex/plugin-code-blocks</code> 0.1.1, <code>@twinkleplop/theme-github</code> 0.2.7, Vite 8.4.6, <code>@sveltejs/vite-plugin-svelte</code> 7.4.0, <code>@sveltejs/adapter-auto</code> 8.0.1, <code>@sveltejs/adapter-static</code> 4.0.2, TypeScript 6.0.3, svelte-check 4.8.2, Node.js 26.15.1 LTS with npm 11.21.3. Setup follows svelte.dev's pages on <code>sv create</code>, <code>sv add mdsvex</code>, adapter-static and Migrating to SvelteKit 3, and mdsvex's quick start, Markdown, frontmatter, templates and highlighting pages as they read that day.</p>
+    <p><strong>Run, on Linux with Node.js 26.15.1:</strong></p>
+    <ul>
+      <li>The project was created with the exact command in Chapter 1, the dev server started and served the starter page, and mdsvex was added with the exact command in Chapter 4.</li>
+      <li>For each of Chapters 1 to 16, the project as it stands at the end of that chapter was type-checked with <code>svelte-check</code> (0 errors, 0 warnings), built, served with <code>vite preview</code>, and its pages fetched to confirm what the checkpoint describes: the right text, links with <code>aria-current</code>, 404 pages for unknown posts and tags, the post header, the callout and tapper markup, coloured code, page titles and the RSS items.</li>
+      <li>The finished project builds with <code>adapter-static</code> to the files listed in Chapter 16, without the draft. With <code>BASE_PATH=/liner-notes</code>, links stay relative, the RSS and canonical addresses include the base path, and <code>404.html</code> points at <code>/liner-notes/_app/</code>. In <code>npm run dev</code>, the draft shows in the list and opens.</li>
+      <li>The tempo tapper and the callout were rendered in jsdom (a fake browser page) by a small hidden test: taps 500 ms apart show "About 120 BPM", and a pause of over two seconds starts again.</li>
+      <li>Every error message quoted on this page (the date check, an unescaped <code>{</code>, a colon in the frontmatter, a route that doesn't exist yet) was copied from a real run.</li>
+    </ul>
+    <p><strong>Not checked:</strong></p>
+    <ul>
+      <li>The site was never opened in a real browser: no browser could be installed where this was written. Clicking links, the Copy button on code blocks, dark mode and the look of the design were not seen; only the HTML they produce was checked.</li>
+      <li>The GitHub Actions workflow was not run and the site was not deployed. The workflow copies the action versions from SvelteKit's adapter-static page as it read on 30 December 2026 (<code>actions/checkout@v7</code>, <code>actions/setup-node@v7</code>, <code>actions/configure-pages@v6</code>, <code>actions/upload-pages-artifact@v5</code>, <code>actions/deploy-pages@v5</code>); the handbook uses <code>npm ci</code> where that page uses <code>npm i</code>.</li>
+      <li>Nothing was tried on Windows or macOS. The Windows tips in Chapter 0 are general advice.</li>
+      <li>The exercises have no solutions here and were not tested.</li>
+      <li>Tool versions move. If a newer version prints something different, trust the official docs linked in each chapter.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Build a blog with SvelteKit and mdsvex. Written on 30 December 2026 for SvelteKit 3.7, Svelte 5.63, mdsvex 1.2 and Node.js 26 LTS. Your progress ticks are saved only in this browser.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var KEY = 'sveltekit-mdsvex-handbook-done-v1';
+  var TOTAL = 18;
+
+  // Code boxes: a label bar and a Copy button above every code block
+  document.querySelectorAll('pre[data-label]').forEach(function (pre) {
+    var label = pre.getAttribute('data-label');
+    var box = document.createElement('div');
+    box.className = 'codebox' + (/^(Output|Browser console)/.test(label) ? ' is-out' : '');
+    var bar = document.createElement('div');
+    bar.className = 'codebar';
+    var name = document.createElement('span');
+    name.textContent = label;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'Copy';
+    btn.setAttribute('aria-label', 'Copy ' + label);
+    btn.addEventListener('click', function () {
+      var text = pre.textContent;
+      var done = function () {
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
+      } else { fallback(text); done(); }
+    });
+    bar.appendChild(name);
+    bar.appendChild(btn);
+    pre.parentNode.insertBefore(box, pre);
+    box.appendChild(bar);
+    box.appendChild(pre);
+  });
+
+  function fallback(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  // Progress: remember finished chapters in this browser
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; }
+  }
+  function save(list) {
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+  }
+  var done = load();
+  var boxes = document.querySelectorAll('label.done input[data-ch]');
+
+  function paint() {
+    document.getElementById('doneCount').textContent = String(done.length);
+    document.querySelectorAll('[data-nav]').forEach(function (a) {
+      a.classList.toggle('is-done', done.indexOf(a.getAttribute('data-nav')) !== -1);
+    });
+    document.querySelectorAll('[data-tick]').forEach(function (t) {
+      t.classList.toggle('on', done.indexOf(t.getAttribute('data-tick')) !== -1);
+    });
+  }
+
+  boxes.forEach(function (box) {
+    var ch = box.getAttribute('data-ch');
+    box.checked = done.indexOf(ch) !== -1;
+    box.addEventListener('change', function () {
+      done = done.filter(function (c) { return c !== ch; });
+      if (box.checked) done.push(ch);
+      done = done.slice(0, TOTAL);
+      save(done);
+      paint();
+    });
+  });
+  paint();
+
+  // Highlight the chapter you're reading in the top bar
+  var links = {};
+  document.querySelectorAll('[data-nav]').forEach(function (a) { links['ch-' + a.getAttribute('data-nav')] = a; });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        Object.keys(links).forEach(function (k) { links[k].classList.remove('is-here'); });
+        var a = links[e.target.id];
+        if (a) {
+          a.classList.add('is-here');
+          a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+      });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    document.querySelectorAll('section.chapter').forEach(function (s) { io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

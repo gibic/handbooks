@@ -22,6 +22,7 @@ HANDBOOKS = [
     ("go", "Go", "Go for beginners"),
     ("laci-api", "Laci API", "Laci API handbook: learn Bun, Hono and SQLite"),
     ("payload-beginners", "Payload CMS", "Payload CMS for beginners"),
+    ("sveltekit-mdsvex", "SvelteKit blog", "Build a blog with SvelteKit and mdsvex"),
 ]
 
 START = "<!-- site-header:start -->"
