@@ -1,8 +1,9 @@
 /* Site-wide sticky header, shared by every page. Prefixed "sh-" so it
-   doesn't clash with each handbook's own styles. */
+   doesn't clash with each handbook's own styles. The bar itself is
+   .sh-bar, not .sh: code blocks for shell commands get class "sh". */
 :root { --sh-height: 46px; }
 
-.sh {
+.sh-bar {
   position: sticky; top: 0; z-index: 1000;
   height: var(--sh-height);
   display: flex; align-items: center; gap: 14px;
@@ -12,7 +13,7 @@
   font: 500 14px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-text-size-adjust: 100%;
 }
-.sh a { color: inherit; text-decoration: none; }
+.sh-bar a { color: inherit; text-decoration: none; }
 .sh-brand {
   flex: 0 0 auto; font-weight: 700; letter-spacing: .01em;
   display: flex; align-items: center; gap: 8px;
@@ -23,7 +24,7 @@
 }
 /* The nav is the flex item; without min-width: 0 it grows to fit every
    link and makes the whole page scroll sideways on narrow screens. */
-.sh > nav { flex: 1 1 auto; min-width: 0; }
+.sh-bar > nav { flex: 1 1 auto; min-width: 0; }
 .sh-links {
   display: flex; gap: 2px; margin: 0; padding: 0; list-style: none;
   overflow-x: auto; scrollbar-width: none; padding-right: 24px;
@@ -40,7 +41,7 @@
 .sh-links a[aria-current="page"] { color: #fff; background: #34373e; box-shadow: inset 0 -2px 0 #e9875a; }
 
 @media (max-width: 640px) {
-  .sh { gap: 8px; padding: 0 10px; }
+  .sh-bar { gap: 8px; padding: 0 10px; }
   .sh-brand-text { display: none; }
   .sh-links a { padding: 8px 8px; }
 }

@@ -67,7 +67,9 @@ img { max-width: 100%; }
 
 /* Code */
 code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .88em; }
-:not(pre) > code { background: var(--inline-code-bg); padding: .1em .35em; border-radius: 4px; }
+/* overflow-wrap lets long commands in a sentence wrap instead of widening
+   the page, which made phones scroll it sideways. */
+:not(pre) > code { background: var(--inline-code-bg); padding: .1em .35em; border-radius: 4px; overflow-wrap: break-word; }
 pre, div.sourceCode {
   background: var(--code-bg) !important; color: #eff0f1;
   border-radius: 8px; overflow-x: auto;

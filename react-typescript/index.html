@@ -131,11 +131,11 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;paddin
   pre{font-size:13px}
 }
 </style>
-<link rel="stylesheet" href="../assets/site-header.css?v=aee47aec">
+<link rel="stylesheet" href="../assets/site-header.css?v=5a006d3b">
 </head>
 <body>
 <!-- site-header:start -->
-<div class="sh" role="banner">
+<div class="sh-bar" role="banner">
   <a class="sh-brand" href="../index.html" aria-label="Handbooks home"><span class="sh-brand-text">Handbooks</span></a>
   <nav aria-label="Handbooks"><ul class="sh-links">
     <li><a href="../index.html" title="All handbooks">All handbooks</a></li>
@@ -3554,7 +3554,10 @@ dist/assets/index-CzQPNkNL.js   225.89 kB │ gzip: 70.85 kB
         var a = links[e.target.id];
         if (a) {
           a.classList.add('is-here');
-          a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          // Move only the chapter bar sideways. scrollIntoView would also move the
+          // page itself, which pulls it back up while you scroll on a phone.
+          var s = a.parentNode;
+          s.scrollLeft += a.getBoundingClientRect().left - s.getBoundingClientRect().left - (s.clientWidth - a.offsetWidth) / 2;
         }
       });
     }, { rootMargin: '-30% 0px -60% 0px' });

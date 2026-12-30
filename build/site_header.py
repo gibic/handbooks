@@ -55,7 +55,7 @@ def header_html(prefix, current):
     )
     return (
         f"{START}\n"
-        f'<div class="sh" role="banner">\n'
+        f'<div class="sh-bar" role="banner">\n'
         f'  <a class="sh-brand" href="{prefix}index.html" aria-label="Handbooks home">'
         f'<span class="sh-brand-text">Handbooks</span></a>\n'
         f'  <nav aria-label="Handbooks"><ul class="sh-links">\n{links}\n  </ul></nav>\n'
