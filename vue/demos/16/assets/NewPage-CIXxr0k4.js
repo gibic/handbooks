@@ -1,0 +1,2 @@
+import{D as e,S as a,V as c,g as r,m as i,t,x as o,y as s}from"./index-DSDsVhXC.js";import{n}from"./useApi-d90e6499-C3hNzz7a.js";import{t as l}from"./SongEditor-CLV2caRr.js";var u=a({__name:`NewPage`,setup(a){let u=n(),d=t(),f={id:crypto.randomUUID(),title:``,artist:``,key:`C`,bpm:90,body:`# Verse
+`};async function p(e){await d.save(e),u.push({name:`song`,params:{id:e.id}})}return(a,t)=>(e(),s(i,null,[t[1]||=r(`h1`,null,`New song`,-1),o(l,{song:f,save:p,onCancel:t[0]||=e=>c(u).push(`/`)})],64))}});export{u as default};

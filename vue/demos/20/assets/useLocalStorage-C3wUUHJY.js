@@ -1,0 +1,1 @@
+import{K as e,z as t}from"./index-BIw6I6Mq.js";function n(n,r){let i=e(function(){try{let e=localStorage.getItem(n);if(e!==null)return JSON.parse(e)}catch{}return r()}());return t(i,e=>{localStorage.setItem(n,JSON.stringify(e))},{deep:!0}),i}export{n as t};

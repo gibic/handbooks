@@ -1,0 +1,2 @@
+import{C as e,E as s,J as c,M as r,T as i,_ as a,b as o,t}from"./index-BIw6I6Mq.js";import{n}from"./useApi-d90e6499-BLGemPcQ.js";import{t as l}from"./SongEditor-BUNHHYde.js";var u=s({__name:`NewPage`,setup(s){let u=n(),d=t(),f={id:crypto.randomUUID(),title:``,artist:``,key:`C`,bpm:90,body:`# Verse
+`};async function p(e){await d.save(e),u.push({name:`song`,params:{id:e.id}})}return(s,t)=>(r(),e(a,null,[t[1]||=o(`h1`,null,`New song`,-1),i(l,{song:f,save:p,onCancel:t[0]||=e=>c(u).push(`/`)})],64))}});export{u as default};
