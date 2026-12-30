@@ -6,7 +6,7 @@ Step-by-step guides for learning web development, published as a static site wit
 | --- | --- |
 | React and TypeScript for beginners | `react-typescript/` |
 | Node.js and Hono for beginners | `node-hono/` |
-| Go for beginners | `go/` |
+| Learn Go by building Pulse | `go/` |
 | Laci API handbook: learn Bun, Hono and SQLite | `laci-api/` |
 | Payload CMS for beginners | `payload-beginners/` |
 | Build a blog with SvelteKit and mdsvex | `sveltekit-mdsvex/` |
