@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # (folder, short label shown in the header, full title)
 HANDBOOKS = [
     ("react-typescript", "React + TypeScript", "Learn React and TypeScript by building Beat Grid"),
+    ("shadcn-nextjs", "shadcn/ui + Next.js", "Learn shadcn/ui and Next.js by building Demo Drop"),
     ("react-query", "TanStack Query", "Learn TanStack Query by building Crate Digger"),
     ("zustand", "Zustand", "Learn Zustand by building Encore"),
     ("vue", "Vue", "Learn Vue by building Chordbook"),

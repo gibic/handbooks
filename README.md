@@ -5,6 +5,7 @@ Step-by-step guides for learning web development, published as a static site wit
 | Handbook | Folder |
 | --- | --- |
 | Learn React and TypeScript by building Beat Grid | `react-typescript/` |
+| Learn shadcn/ui and Next.js by building Demo Drop | `shadcn-nextjs/` |
 | Learn TanStack Query by building Crate Digger | `react-query/` |
 | Learn Zustand by building Encore | `zustand/` |
 | Learn Vue by building Chordbook | `vue/` |
@@ -18,7 +19,7 @@ Step-by-step guides for learning web development, published as a static site wit
 ## How it's built
 
 - The site is plain HTML. There is no build step on GitHub: Pages serves the files on `main` as they are.
-- The beginner handbooks (React, TanStack Query, Zustand, Vue, Angular, Node.js, Go, Payload and SvelteKit) are single HTML pages, kept exactly as written. The React, TanStack Query, Zustand, Vue and Angular ones keep their live demos next to them, in `demos/`.
+- The beginner handbooks (React, shadcn/ui and Next.js, TanStack Query, Zustand, Vue, Angular, Node.js, Go, Payload and SvelteKit) are single HTML pages, kept exactly as written. The React, TanStack Query, Zustand, Vue and Angular ones keep their live demos next to them, in `demos/`; the shadcn/ui and Next.js one keeps its screenshots in `img/`.
 - The Laci API handbook is written in Markdown (`build/src/`). After changing them, rebuild its HTML with [pandoc](https://pandoc.org) installed:
 
   ```sh
