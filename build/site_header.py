@@ -24,6 +24,7 @@ HANDBOOKS = [
     ("vue", "Vue", "Learn Vue by building Chordbook"),
     ("angular", "Angular", "Learn Angular by building Gig Ledger"),
     ("node-hono", "Hono", "Learn Hono by building Show of Hands"),
+    ("drizzle", "Drizzle", "Learn Drizzle by building Spindle"),
     ("go", "Go", "Learn Go by building Pulse"),
     ("laci-api", "Laci API", "Laci API handbook: learn Bun, Hono and SQLite"),
     ("payload-beginners", "Payload CMS", "Payload CMS for beginners"),

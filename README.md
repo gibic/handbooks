@@ -11,6 +11,7 @@ Step-by-step guides for learning web development, published as a static site wit
 | Learn Vue by building Chordbook | `vue/` |
 | Learn Angular by building Gig Ledger | `angular/` |
 | Learn Hono by building Show of Hands | `node-hono/` |
+| Learn Drizzle by building Spindle | `drizzle/` |
 | Learn Go by building Pulse | `go/` |
 | Laci API handbook: learn Bun, Hono and SQLite | `laci-api/` |
 | Payload CMS for beginners | `payload-beginners/` |
@@ -19,7 +20,7 @@ Step-by-step guides for learning web development, published as a static site wit
 ## How it's built
 
 - The site is plain HTML. There is no build step on GitHub: Pages serves the files on `main` as they are.
-- The beginner handbooks (React, shadcn/ui and Next.js, TanStack Query, Zustand, Vue, Angular, Node.js, Go, Payload and SvelteKit) are single HTML pages, kept exactly as written. The React, TanStack Query, Zustand, Vue and Angular ones keep their live demos next to them, in `demos/`; the shadcn/ui and Next.js one keeps its screenshots in `img/`.
+- The beginner handbooks (React, shadcn/ui and Next.js, TanStack Query, Zustand, Vue, Angular, Hono, Drizzle, Go, Payload and SvelteKit) are single HTML pages, kept exactly as written. The React, TanStack Query, Zustand, Vue and Angular ones keep their live demos next to them, in `demos/`; the shadcn/ui and Next.js one keeps its screenshots in `img/`.
 - The Laci API handbook is written in Markdown (`build/src/`). After changing them, rebuild its HTML with [pandoc](https://pandoc.org) installed:
 
   ```sh
